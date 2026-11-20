@@ -5,13 +5,14 @@ manage npmrc, extract secret using sops
 High-level plan. `bootstrap.sh` + `hosts/macbook.ts` (layer -1) and `metal/` (layer 0) are
 done. Layer -1 has been applied for real (2026-07-21): the old repo symlinks are gone, the
 deploy owns the machine's dotfiles/keys/AWS profile as plain files, and a fresh login shell
-sources its config and decrypts the vault from `~/homelab/secrets/credentials.yaml`.
+sources its config and decrypts the vault from `~/homelab/secrets/credentials.yaml`. The recovery
+path passed in a VM (2026-11-19): the one-liner, then a full `bask apply macbook`. Rerun
+`bask vm-test` (see README) after big layer -1 changes. App Store apps are skipped there, because
+the VM has no Apple ID.
 
 ## -1. Macbook — remaining
 
 - **Work through `macbook-audit.md`**: what's on this Mac that `hosts/macbook.ts` doesn't capture yet.
-- **Test the recovery path on a VM**, not on the daily driver. Boot a clean macOS, run the
-  one-liner, and see whether it really comes back. Until that passes, "recoverable" is a claim.
 - The brew package list in `hosts/macbook.ts` came from a `brew bundle dump` snapshot, so it includes
   whatever happened to be installed. Worth a read-through to prune the things you don't actually want re-installed on
   a fresh machine.
@@ -90,12 +91,19 @@ Import the 23 existing containers. Nothing gets deleted.
   `net-br0`).
 - Keep the existing Unifi DNS module.
 
-**Every tofu recipe in the justfile can silently no-op.** They are gated behind
-`aws configure list-profiles | grep -qx adamhl8`, and `run-when` does nothing at all when the
-condition fails. On a machine without that profile, `just prepare` skips `tofu init` and
-`just tofu-check` skips the plan, and both exit clean. `hosts/macbook.ts` now writes
-`~/.aws/config` so the profile exists, but the session still needs `aws sso login`, and an
-expired session fails the same silent way. Worth making that gate loud rather than quiet.
+**Bask's tofu tasks can silently no-op.** `prepare` and `tofu-check` (from
+`@adamhl8/configs/bask`) are gated behind `canRunTofu`, which quietly returns false when the
+`adamhl8` AWS profile is missing (or `aws` isn't installed). Then `prepare` skips `tofu init`,
+`tofu-check` skips the plan, and both exit clean. `hosts/macbook.ts` writes `~/.aws/config`, so
+the profile exists after an apply. An expired SSO session is not silent: the gate only checks that
+the profile exists, so `tofu` runs and fails on the S3 backend. Worth making the gate loud.
+
+**Bask's tofu tasks only see the repo root.** `canRunTofu` globs `*.tofu` in the root, and
+`tofu init` and `tofu plan` run there, so only `github.tofu` gets initialized and planned.
+`tofu/global` and `tofu/unifi` are separate root modules, each with its own S3 backend, and
+nothing initializes, plans, or drift-checks them. That includes `bask build`, which runs
+`tofu-check`. Their `.terraform` folders here come from running `tofu init` by hand. Either loop
+the tasks over every root module, or make them modules of one root.
 
 Decisions needed: `jellyfin2` is intentional, so import it — but it has no note. Is
 `home-assistant.md` (documented, no container) dead?

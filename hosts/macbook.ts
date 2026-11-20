@@ -35,7 +35,7 @@ export default host(
       sudoPassword: h.meta.sudoPassword,
     })
 
-    await bunGlobals(h, "@adamhl8/bask", "@adamhl8/declutter", "delete-refs", "pnpm@11", "turbo")
+    await bunGlobals(h, "@adamhl8/bask", "tsinfra", "@adamhl8/declutter", "delete-refs", "pnpm@11", "turbo")
 
     await iosevkaFonts(h)
 

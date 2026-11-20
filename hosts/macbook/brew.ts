@@ -1,4 +1,4 @@
-import type { BrewPackages } from "#hosts/integrations/brew.ts"
+import type { BrewPackages } from "#hosts/integrations/brew/packages.ts"
 
 export const BREW_PACKAGES = {
   taps: ["mikescher/tap", "adamhl8/inspectarr", "localstack/tap", "openai/tools"],
