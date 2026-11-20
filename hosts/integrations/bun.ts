@@ -30,9 +30,10 @@ const refreshLockfile = async (exec: Exec): Promise<void> => {
   const bunGlobalsOutput = await readGlobals(exec)
   const dir = LIST_HEADER.exec(bunGlobalsOutput)?.groups?.["dir"]
   if (!dir) throw new Error(`no global dir in the '${LIST_COMMAND}' header`)
-  await exec(`rm -rf ${dir}/node_modules`)
-  await exec(`rm -f ${dir}/bun.lock`)
-  await exec(`bun install --cwd ${dir}`)
+  const env = { DIR: dir }
+  await exec('rm -rf "$DIR/node_modules"', { env })
+  await exec('rm -f "$DIR/bun.lock"', { env })
+  await exec('bun install --cwd "$DIR"', { env })
 }
 
 /**

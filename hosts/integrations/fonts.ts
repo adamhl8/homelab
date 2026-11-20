@@ -27,9 +27,6 @@ export const iosevkaFonts = async (h: Host) => {
 
   // GitHub reports each asset's digest as `sha256:<hash>`.
   const latestDigests: Record<string, string> = Object.fromEntries(fonts.map(({ name, digest }) => [name, digest]))
-  const downloadUrls: Record<string, string> = Object.fromEntries(
-    fonts.map(({ name, browser_download_url }) => [name, browser_download_url]),
-  )
   const names = Object.keys(latestDigests)
   const wanted = Object.fromEntries(names.map((name) => [name, "latest"]))
   const files = names.map((name) => `${fontsDir}/${name}`)
@@ -51,8 +48,10 @@ export const iosevkaFonts = async (h: Host) => {
       )
     },
     fix: async ({ exec }, { unmet }) => {
-      for (const name of Object.keys(unmet))
-        await exec(`curl -fsSL --create-dirs -o ${fontsDir}/${name} ${downloadUrls[name]}`)
+      for (const { name, browser_download_url: url } of fonts) {
+        if (!(name in unmet)) continue
+        await exec(`curl -fsSL --create-dirs -o ${fontsDir}/"$NAME" "$URL"`, { env: { NAME: name, URL: url } })
+      }
     },
   })
 }

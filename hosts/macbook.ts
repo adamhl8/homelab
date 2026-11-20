@@ -63,10 +63,9 @@ export default host(
 
     const defaultsResult = await macosDefaults(h, MACOS_DEFAULTS)
 
-    const handlersResult = await fileHandlers(h, {
-      "public.folder": "com.binarynights.ForkLift",
-      "com.adobe.pdf": "com.adobe.Acrobat.Pro",
-    })
+    // Leave out `public.folder`, because macOS lets only Finder handle folders.
+    // `NSFileViewer` in `MACOS_DEFAULTS` sends Reveal in Finder to ForkLift instead.
+    const handlersResult = await fileHandlers(h, { "com.adobe.pdf": "com.adobe.Acrobat.Pro" })
 
     // Leave Ice, AltTab, and Shottr running because `killall` doesn't relaunch them, and they read defaults on launch.
     await h.run(
