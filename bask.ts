@@ -1,37 +1,16 @@
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
-import process from "node:process"
 
 import { task } from "@adamhl8/bask"
 
 export * from "@adamhl8/configs/bask"
 
-const TSINFRA = path.join(import.meta.dir, "node_modules/.bin/tsinfra")
-
-// Give the command the terminal instead of running it through `sh`.
-// `sh` pipes a command's output, and tsinfra only shows its progress line and sudo prompt on a terminal.
-const runInteractive = async (argv: string[]) => {
-  const subprocess = Bun.spawn(argv, { stdio: ["inherit", "inherit", "inherit"] })
-  const exitCode = await subprocess.exited
-  // Exit with the command's code, like 2 for drift in `plan`, because bask sets 0 after a task that doesn't throw.
-  if (exitCode !== 0) process.exit(exitCode)
-}
-
-const runTsinfra = async (command: "plan" | "apply", hosts: string[]) => runInteractive([TSINFRA, command, ...hosts])
-
-export const plan = task(
-  { desc: "Show what tsinfra would change on the given hosts", positionals: true },
-  async ({ positionals }) => runTsinfra("plan", positionals),
-)
-
-export const apply = task(
-  { desc: "Apply tsinfra changes to the given hosts", positionals: true },
-  async ({ positionals }) => runTsinfra("apply", positionals),
-)
-
-export const vmTest = task({ desc: "Set up a throwaway macOS VM to run the layer -1 recovery path in" }, async () =>
-  runInteractive(["bun", path.join(import.meta.dir, "vm/recovery-test.ts")]),
+export const vmTest = task(
+  { desc: "Set up a throwaway macOS VM to run the layer -1 recovery path in" },
+  async ({ sh }) => {
+    await sh`bun ${path.join(import.meta.dir, "vm/recovery-test.ts")}`
+  },
 )
 
 export const tvBuild = task(

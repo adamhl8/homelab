@@ -72,11 +72,11 @@ export const ensureBrewPackages = async (h: Host, packages: BrewPackages, option
       return installed.union(skipped)
     },
     fix: async ({ exec }, { missing, extra }) => {
-      if (missing.length > 0) await exec(`${sudo.prefix}brew bundle install${forceFlag} --file=-`, { input: brewfile })
-      if (extra.length > 0) await exec(`${sudo.prefix}brew bundle cleanup --force --file=-`, { input: brewfile })
+      const bundleOptions = { input: brewfile, secretEnv: sudo.secretEnv }
+      if (missing.length > 0) await exec(`${sudo.prefix}brew bundle install${forceFlag} --file=-`, bundleOptions)
+      if (extra.length > 0) await exec(`${sudo.prefix}brew bundle cleanup --force --file=-`, bundleOptions)
     },
     // Keep this step from upgrading, so the plan shows upgrades only in the upgrade step.
     env: { HOMEBREW_BUNDLE_NO_UPGRADE: "1" },
-    secretEnv: sudo.secretEnv,
   })
 }

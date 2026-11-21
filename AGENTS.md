@@ -2,6 +2,10 @@
 
 ## tsinfra
 
+- **Run tsinfra directly, never through a bask task.** The global `tsinfra` that `hosts/macbook.ts` installs starts the
+  project's copy from `node_modules`, so `tsinfra plan macbook` runs the version in `bun.lock` and keeps its exit codes,
+  like 2 for drift. The bootstrap command is the exception: it uses `bunx tsinfra apply macbook`, because a fresh Mac
+  has no global tsinfra until that first apply installs it.
 - **Put values in the command text, and quote them by hand when the quoting is simple.** A value we wrote ourselves,
   like an app path with a space, goes in as `"${app}"`. Use `env` for anything that needs real escaping, like a script
   full of quotes and `$`, and for anything whose shape we can't know, like data from an API or a path parsed from

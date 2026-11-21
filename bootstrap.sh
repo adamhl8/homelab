@@ -37,4 +37,4 @@ fi
 # Have it load `brew shellenv` because this script can't change the PATH of the shell that ran it.
 echo "Bootstrap done. Run this to apply the macbook host:"
 # shellcheck disable=SC2016 # Print the command literally, for the user's shell to expand.
-echo '  cd ~/homelab && eval "$(/opt/homebrew/bin/brew shellenv)" && bunx bask apply macbook'
+echo '  cd ~/homelab && eval "$(/opt/homebrew/bin/brew shellenv)" && bunx tsinfra apply macbook'

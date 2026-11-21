@@ -40,8 +40,8 @@ where they differ. The ones with no Linux equivalent, like the Dock and `default
 `hosts/<host>/files/` when only one host uses them.
 
 ```sh
-bask plan macbook    # dry-run, with diffs
-bask apply macbook
+tsinfra plan macbook    # dry-run, with diffs
+tsinfra apply macbook
 ```
 
 ## Bootstrapping a machine from nothing
@@ -80,7 +80,7 @@ there.
 Bootstrap ends by printing the one command to paste next:
 
 ```sh
-cd ~/homelab && eval "$(/opt/homebrew/bin/brew shellenv)" && bunx bask apply macbook
+cd ~/homelab && eval "$(/opt/homebrew/bin/brew shellenv)" && bunx tsinfra apply macbook
 ```
 
 It loads Homebrew's PATH itself because bootstrap can't. The script runs as its own process, so the
@@ -108,8 +108,8 @@ to be a long diceware phrase, not a good password.
 ## Layer -1: this macbook
 
 `hosts/macbook.ts` owns the machine you run everything else _from_. It targets `@local`, so run
-`bask plan macbook` before every `bask apply macbook`: `@local` pointed at `$HOME` means a careless
-file step overwrites real state with no undo.
+`tsinfra plan macbook` before every `tsinfra apply macbook`: `@local` pointed at `$HOME` means a
+careless file step overwrites real state with no undo.
 
 It manages:
 
@@ -148,7 +148,7 @@ That config sets `commit.gpgsign = true` with `~/.ssh/id_ed25519.pub` as the sig
 writing it first would break every `git commit` on the machine until the key showed up.
 
 Brew converges in both directions: apply installs what the package list names, and runs
-`brew bundle cleanup --force` on anything installed outside them. `bask plan macbook` lists both
+`brew bundle cleanup --force` on anything installed outside them. `tsinfra plan macbook` lists both
 before anything is installed or removed.
 
 ### Testing recovery in a VM

@@ -7,6 +7,7 @@ import type { Platform } from "#hosts/lib/facts.ts"
 import { hostPlatform } from "#hosts/lib/facts.ts"
 
 // Read the public releases API with `curl`, because `gh` needs a login even for a public repo.
+// A token raises GitHub's rate limit from 60 to 5,000 requests an hour.
 const LATEST_RELEASE_URL = "https://api.github.com/repos/adamhl8/font-iosevka/releases/latest"
 const FONTS_DIRS: Record<Platform, string> = { macos: "~/Library/Fonts", linux: "~/.local/share/fonts" }
 // Use `shasum` on macOS because it has no `sha256sum` out of the box.
@@ -18,11 +19,19 @@ const Release = type("string.json.parse").to({
   assets: type({ name: "string", digest: "string", browser_download_url: "string" }).array(),
 })
 
+interface IosevkaFontsOptions {
+  githubToken?: string
+}
+
 /** Installs the `.ttf` files from the latest `adamhl8/font-iosevka` release, and replaces any that are out of date. */
-export const iosevkaFonts = async (h: Host) => {
+export const iosevkaFonts = async (h: Host, { githubToken }: IosevkaFontsOptions = {}) => {
   const platform = await hostPlatform(h)
   const fontsDir = FONTS_DIRS[platform]
-  const releaseJson = await h.read(`curl -fsSL ${LATEST_RELEASE_URL}`)
+  const releaseJson = githubToken
+    ? await h.read(`curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" ${LATEST_RELEASE_URL}`, {
+        secretEnv: { GITHUB_TOKEN: githubToken },
+      })
+    : await h.read(`curl -fsSL ${LATEST_RELEASE_URL}`)
   const fonts = Release.assert(releaseJson).assets.filter(({ name }) => name.endsWith(".ttf"))
 
   // GitHub reports each asset's digest as `sha256:<hash>`.

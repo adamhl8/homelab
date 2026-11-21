@@ -139,7 +139,7 @@ Not a prerequisite for anything above. Do it per-service, when you want the guar
 The test that proves the whole stack is real:
 
 ```sh
-incus delete jellyfin && tofu apply && bask apply jellyfin
+incus delete jellyfin && tofu apply && tsinfra apply jellyfin
 ```
 
 If Jellyfin comes back with its metadata, the IaC describes reality. Until something like

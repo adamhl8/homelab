@@ -53,7 +53,7 @@ const checkBrewDependencies = async (): Promise<Result> => {
     if (!(await bun.file(binPath).exists())) missingFormulas.push(name)
 
   if (missingFormulas.length > 0)
-    return err(`missing ${missingFormulas.join(", ")}: run \`bask apply macbook\``, undefined)
+    return err(`missing ${missingFormulas.join(", ")}: run \`tsinfra apply macbook\``, undefined)
 }
 
 const installSdkPackages = async (): Promise<Result> => {

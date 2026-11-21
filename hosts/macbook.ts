@@ -37,7 +37,7 @@ export default host(
 
     await bunGlobals(h, "@adamhl8/bask", "tsinfra", "@adamhl8/declutter", "delete-refs", "pnpm@11", "turbo")
 
-    await iosevkaFonts(h)
+    await iosevkaFonts(h, { githubToken: await secret("gh_token") })
 
     await dock(
       h,
