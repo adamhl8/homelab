@@ -27,6 +27,12 @@ the VM has no Apple ID.
   gone from the vault. If images still get pushed there, pipe a token into
   `docker login ghcr.io --password-stdin`: `gh auth token` if `gh_token` has `write:packages`,
   or a new vault entry.
+- **Set `DISPLAY` in the brew integration's sudo prefix.** `mas` runs `/usr/bin/sudo` without
+  `-A`, so it ignores `SUDO_ASKPASS` and prompts `Password:` on the terminal, mid-report. Once
+  tsinfra starts local commands with no terminal (its roadmap's "Commands with no terminal"),
+  sudo falls back to askpass, but only when `DISPLAY` is set, to any value. Add it next to
+  `SUDO_ASKPASS` in `setUpBrewSudo` (`hosts/integrations/brew/sudo.ts`), with a why-comment.
+  Wait for that tsinfra release, because until then sudo still prompts on the terminal.
 
 ## 0. Backups — do this regardless of the IaC work
 

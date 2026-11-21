@@ -4,7 +4,6 @@ export const BREW_PACKAGES = {
   taps: ["mikescher/tap", "adamhl8/inspectarr", "localstack/tap", "openai/tools"],
   brews: [
     "git",
-    "git-delta",
 
     "fish",
     "starship",
@@ -26,7 +25,6 @@ export const BREW_PACKAGES = {
 
     "bun",
     "fnm",
-    "rustup",
     "uv",
 
     "awscli",
@@ -37,7 +35,6 @@ export const BREW_PACKAGES = {
     "gh",
     "git-cliff",
     "lefthook",
-    "just",
     "actionlint",
     "shellcheck",
     "shfmt",
@@ -79,8 +76,6 @@ export const BREW_PACKAGES = {
     "ghostty",
     "zed",
     "orbstack",
-    "utm",
-    "bruno",
 
     "zen",
     "google-chrome",
@@ -126,9 +121,7 @@ export const BREW_PACKAGES = {
     "Color Picker": "1545870783",
     KeepTop: "6739556266",
     Keka: "470158793",
-    "Key Codes": "414568915",
     "Menu Bar Calendar": "1558360383",
-    Onigiri: "1639917298",
     "Pure Paste": "1611378436",
     "Signal Shifter": "6446061552",
   },
