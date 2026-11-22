@@ -9,7 +9,7 @@
 - **Put values in the command text, and quote them by hand when the quoting is simple.** A value we wrote ourselves,
   like an app path with a space, goes in as `"${app}"`. Use `env` for anything that needs real escaping, like a script
   full of quotes and `$`, and for anything whose shape we can't know, like data from an API or a path parsed from
-  command output. Don't pull in an escaping helper like `Bun.$.escape`. This is looser than tsinfra's README, which
+  command output. Command output in a known format, like package names, can go in as `"${name}"` too. Don't pull in an escaping helper like `Bun.$.escape`. This is looser than tsinfra's README, which
   sends a path with spaces through `env` too.
 
 ## macOS (`hosts/macbook`)
