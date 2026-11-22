@@ -1,4 +1,4 @@
-import type { MacosDefaults } from "#hosts/integrations/macos/defaults.ts"
+import type { MacosDefaults } from "#hosts/integrations/macos/defaults/value.ts"
 
 export const MACOS_DEFAULTS = {
   NSGlobalDomain: {
@@ -51,7 +51,7 @@ export const MACOS_DEFAULTS = {
   },
   "com.apple.menuextra.clock": {
     ShowAMPM: true,
-    ShowDate: false,
+    ShowDate: 0,
     ShowDayOfWeek: true,
     TimeAnnouncementsEnabled: false,
   },
@@ -99,7 +99,7 @@ export const MACOS_DEFAULTS = {
     realPixels: false,
     saveFormat: "Auto",
     saveOnEsc: false,
-    showMenubarIcon: true,
+    showMenubarIcon: 1,
     snappingMode: 2,
     uploadMode: "none",
     windowShadow: "transparent",

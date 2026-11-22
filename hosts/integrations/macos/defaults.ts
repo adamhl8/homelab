@@ -1,48 +1,31 @@
 import type { Host } from "tsinfra"
 
-type DefaultsValue = boolean | number | string
-export type MacosDefaults = Record<string, Record<string, DefaultsValue>>
+import { readPreferences, storedDefaultsSchema } from "#hosts/integrations/macos/defaults/read.ts"
+import type { MacosDefaults } from "#hosts/integrations/macos/defaults/value.ts"
+import { toCheckRecord, toDriftedKeys, toReadKeys } from "#hosts/integrations/macos/defaults/value.ts"
+import { writePreferences } from "#hosts/integrations/macos/defaults/write.ts"
+import { OSASCRIPT, toJxa } from "#hosts/integrations/macos/shared/jxa.ts"
 
-// Reads a `defaults read` value as the type of its wanted value.
-// `defaults read` prints a boolean as `1` or `0`.
-const parseValue = (output: string, wanted: DefaultsValue): DefaultsValue => {
-  if (typeof wanted === "boolean") return output === "1"
-  if (typeof wanted === "number") return Number(output)
-  return output
-}
-
-const writeArgs = (value: DefaultsValue): string => {
-  if (typeof value === "boolean") return `-bool ${value}`
-  if (typeof value === "number") return Number.isInteger(value) ? `-int ${value}` : `-float ${value}`
-  // Quote a string because a value like `#221448` would start a shell comment.
-  return `-string "${value}"`
-}
-
-/** Sets each `defaults` key in `settings`, given as `{ domain: { key: value } }`. */
+/**
+ * Sets each `defaults` key in `settings`, given as `{ domain: { key: value } }`, with `-currentHost` ones under
+ * `currentHost`. A dict sets only its listed entries and leaves the rest of the stored dict alone. Every other value
+ * replaces the stored one.
+ */
 export const macosDefaults = async (h: Host, settings: MacosDefaults) => {
-  const entries = Object.entries(settings).flatMap(([domain, keys]) =>
-    Object.entries(keys).map(([key, value]) => ({ id: `${domain} ${key}`, domain, key, value })),
-  )
-  const entryById = new Map(entries.map((entry) => [entry.id, entry]))
-  const wanted = Object.fromEntries(entries.map(({ id, value }) => [id, value]))
+  const keys = toReadKeys(settings)
 
   return h.ensure("macOS defaults", {
-    want: wanted,
-    check: async ({ inspect }) => {
-      const results = await Promise.all(
-        entries.map(async (entry) => ({ entry, result: await inspect(`defaults read ${entry.domain} ${entry.key}`) })),
-      )
-      // Leave out an unset key, because `defaults read` exits 1 for it.
-      const setResults = results.filter(({ result }) => result.exitCode === 0)
-      return Object.fromEntries(
-        setResults.map(({ entry, result }) => [entry.id, parseValue(result.stdout, entry.value)]),
-      )
+    want: settings,
+    check: async ({ read }) => {
+      const script = toJxa(readPreferences, keys)
+      const output = await read(OSASCRIPT, { env: { SCRIPT: script } })
+      const validStored = storedDefaultsSchema.assert(output)
+      return toCheckRecord(settings, validStored)
     },
-    fix: async ({ exec }, { unmet }) => {
-      for (const [id, value] of Object.entries(unmet)) {
-        const entry = entryById.get(id)
-        if (entry) await exec(`defaults write ${entry.domain} ${entry.key} ${writeArgs(value)}`)
-      }
+    fix: async ({ exec }, { changed }) => {
+      const writes = toDriftedKeys(settings, changed)
+      const script = toJxa(writePreferences, writes)
+      await exec(OSASCRIPT, { env: { SCRIPT: script } })
     },
   })
 }

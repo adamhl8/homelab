@@ -18,5 +18,10 @@ export const setUpBrewSudo = async (h: Host, sudoPassword: string | undefined): 
   if (sudoPassword === undefined) return { prefix: "", secretEnv: {} }
   // Point brew's own `sudo` calls at the helper, because tsinfra's `sudo` function doesn't reach them.
   await h.file(ASKPASS_PATH, ASKPASS_HELPER, { mode: PUBLIC_EXECUTABLE_MODE })
-  return { prefix: `SUDO_ASKPASS=${ASKPASS_PATH} `, secretEnv: { HOMEBREW_SUDO_PASSWORD: sudoPassword } }
+  // Set `DISPLAY` because `mas` runs `sudo` without `-A`.
+  // With no terminal, `sudo` uses `SUDO_ASKPASS` only when `DISPLAY` is set, to any value.
+  return {
+    prefix: `SUDO_ASKPASS=${ASKPASS_PATH} DISPLAY=none `,
+    secretEnv: { HOMEBREW_SUDO_PASSWORD: sudoPassword },
+  }
 }

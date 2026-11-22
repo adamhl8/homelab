@@ -13,6 +13,13 @@ the VM has no Apple ID.
 ## -1. Macbook — remaining
 
 - **Work through `macbook-audit.md`**: what's on this Mac that `hosts/macbook.ts` doesn't capture yet.
+- **Warn when a defaults key is in the other host scope, once tsinfra's step logger ships.** tsinfra's roadmap
+  has a logger for check, fix, and run functions ("A logger for a step's functions"). When it's out, have
+  `macosDefaults`' read script also read each key from the other scope (normal vs `-currentHost`), in the same
+  `osascript` call. When a key is unset where `macos-defaults.ts` declares it but set in the other scope, the check
+  warns that it probably belongs under (or out of) `currentHost`. Warn only in that case, not whenever both scopes
+  have it, because some settings legitimately live in both. Add an end-to-end test that sets a key under
+  `-currentHost` only, declares it as a normal key, and expects `plan` to show the warning.
 - The brew package list in `hosts/macbook.ts` came from a `brew bundle dump` snapshot, so it includes
   whatever happened to be installed. Worth a read-through to prune the things you don't actually want re-installed on
   a fresh machine.
@@ -27,12 +34,6 @@ the VM has no Apple ID.
   gone from the vault. If images still get pushed there, pipe a token into
   `docker login ghcr.io --password-stdin`: `gh auth token` if `gh_token` has `write:packages`,
   or a new vault entry.
-- **Set `DISPLAY` in the brew integration's sudo prefix.** `mas` runs `/usr/bin/sudo` without
-  `-A`, so it ignores `SUDO_ASKPASS` and prompts `Password:` on the terminal, mid-report. Once
-  tsinfra starts local commands with no terminal (its roadmap's "Commands with no terminal"),
-  sudo falls back to askpass, but only when `DISPLAY` is set, to any value. Add it next to
-  `SUDO_ASKPASS` in `setUpBrewSudo` (`hosts/integrations/brew/sudo.ts`), with a why-comment.
-  Wait for that tsinfra release, because until then sudo still prompts on the terminal.
 
 ## 0. Backups — do this regardless of the IaC work
 

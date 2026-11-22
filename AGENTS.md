@@ -18,9 +18,26 @@
   and overwrites `com.apple.launchservices.secure.plist` from that state, so a `defaults write ... LSHandlers` entry it
   didn't load reads as set until `lsd` next saves, then vanishes. `fileHandlers` calls
   `LSCopyDefaultRoleHandlerForContentType` and `LSSetDefaultRoleHandlerForContentType` through JXA instead.
-- **Write JXA as typed TypeScript functions, not strings.** `toJxa` in `file-handlers.ts` sends `fn.toString()` to
-  `osascript` through `env`, because Bun strips the types on load. Each function must be self-contained, because only
-  its own source reaches `osascript`.
+- **Write JXA as typed TypeScript functions, not strings.** `toJxa` in `hosts/integrations/macos/shared/jxa.ts` sends
+  `fn.toString()` to `osascript` through `env`, because Bun strips the types on load. Each function must be
+  self-contained, because only its own source reaches `osascript`.
+- **`macosDefaults` reads and writes through `CFPreferences` in JXA, never the `defaults` CLI.** Values travel as JSON in
+  the `SCRIPT` env var, so a key or a string needs no quoting. Types compare exactly, so a stored `1` doesn't match a
+  wanted `true`. Check what an app stores with `defaults read-type` before declaring a key. A 32-bit float, like the
+  Dock's `autohide-delay`, is read at its own precision, so `0.2` matches.
+- **Put `-currentHost` defaults under `currentHost` in `macos-defaults.ts`.** They belong to this Mac's hardware and live
+  in `~/Library/Preferences/ByHost`, and macOS reads each setting from only one of the two places. Nothing can detect
+  which one a setting uses, so it has to be declared. `bask defaults-diff` shows which one a settings toggle wrote.
+- **A dict value in `macos-defaults.ts` merges.** The check narrows the stored dict to the listed entries, and the fix
+  sets only those. Each listed entry is replaced whole, and unlisted entries are left alone. Every other value,
+  arrays included, replaces the stored one.
+- **Sandboxed apps keep their defaults in their container.** `CFPreferences` only looks in `~/Library/Preferences`, so
+  the scripts address a domain by its plist path under `~/Library/Containers/<domain>/Data/Library/Preferences` when
+  that folder exists. Shottr is one of these. Group containers aren't handled. `-currentHost` defaults for a sandboxed
+  app throw, because `CFPreferences` ignores the host for a plist path.
+- **`defaults.test.ts` runs the real `tsinfra` against throwaway `dev.homelab.defaults-test.*` domains.** Each test
+  deletes its domain, its `ByHost` plist, and any container folder it made. It's skipped off macOS, because CI runs on
+  Ubuntu.
 - **Only Finder can handle `public.folder`.** Since macOS 26.6.2, Launch Services rejects any other app for it with
   status `-50`, and the log says `bindable public.folder failed validation`. ForkLift's docs still suggest the
   `LSHandlers` trick, but it never takes effect. `NSFileViewer` in `MACOS_DEFAULTS` is what sends Reveal in Finder to
