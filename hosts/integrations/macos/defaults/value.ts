@@ -1,7 +1,5 @@
 import { Buffer } from "node:buffer"
 
-import { deepEquals } from "bun"
-
 import type { ScopedDomains, StoredDefaults, StoredValue } from "#hosts/integrations/macos/defaults/read.ts"
 
 /**
@@ -29,8 +27,13 @@ export interface DefaultsData {
   readonly [dataBrand]: true
 }
 
-/** The fix's `changed` from tsinfra, of which only each changed key's checked value is read. */
-type ChangedKeys = Record<string, { got: unknown }>
+/** The parts of tsinfra's record difference that `toWrites` reads. */
+interface DefaultsDifference {
+  unmet: Record<string, unknown>
+  nestedExtra: readonly { path: readonly string[] }[]
+}
+
+type KeyPath = readonly [domain: string, key: string]
 
 const WHITESPACE = /\s/gv
 
@@ -94,8 +97,7 @@ const toCheckedDomains = (wanted: DomainDefaults, stored: StoredDefaults["anyHos
 
 /**
  * Returns what the check reports, in the shape of `settings`: each set key's stored value, with a stored dict narrowed
- * to the wanted dict's keys. Every wanted domain stays, even with nothing set, so a drifted domain is always in
- * tsinfra's `changed`, which `toDriftedKeys` reads.
+ * to the wanted dict's keys.
  */
 export const toCheckRecord = (settings: MacosDefaults, stored: StoredDefaults): MacosDefaults => {
   const { anyHost, currentHost } = toScopedDomains(settings)
@@ -104,34 +106,41 @@ export const toCheckRecord = (settings: MacosDefaults, stored: StoredDefaults): 
   return { ...checked, currentHost: toCheckedDomains(currentHost, stored.currentHost) }
 }
 
-const toDriftedDomains = (wanted: DomainDefaults, got: Record<string, unknown>): DomainDefaults =>
-  Object.fromEntries(
-    Object.entries(wanted).flatMap(([domain, values]) => {
-      if (!Object.hasOwn(got, domain)) return []
-      const gotDomain = got[domain]
-      const gotValues = isPlainObject(gotDomain) ? gotDomain : {}
-      const driftedValues = Object.fromEntries(
-        Object.entries(values).filter(([key, value]) => !deepEquals(gotValues[key], value)),
-      )
-      return Object.keys(driftedValues).length === 0 ? [] : [[domain, driftedValues]]
-    }),
+const toUnmetKeyPaths = (unmetDomains: Record<string, unknown>): KeyPath[] =>
+  Object.entries(unmetDomains).flatMap(([domain, values]) =>
+    Object.keys(isPlainObject(values) ? values : {}).map((key): KeyPath => [domain, key]),
   )
 
-/**
- * Returns the keys to write: each wanted key whose checked value in `changed` differs from it. tsinfra hands the fix a
- * drifted domain whole, so this finds its keys again with `deepEquals`. If that ever disagreed with tsinfra, a key
- * would go unwritten and tsinfra's check after the fix would fail the step.
- */
-export const toDriftedKeys = (
-  settings: MacosDefaults,
-  changed: ChangedKeys,
-): ScopedDomains<Record<string, DefaultsValue>> => {
-  const { anyHost, currentHost } = toScopedDomains(settings)
-  const got = Object.fromEntries(Object.entries(changed).map(([key, values]) => [key, values.got]))
-  const gotCurrentHost = got["currentHost"]
-  const gotCurrentHostDomains = isPlainObject(gotCurrentHost) ? gotCurrentHost : {}
-  return {
-    anyHost: toDriftedDomains(anyHost, got),
-    currentHost: toDriftedDomains(currentHost, gotCurrentHostDomains),
+const pickKeyPaths = (wanted: DomainDefaults, keyPaths: KeyPath[]): DomainDefaults => {
+  const picked: DomainDefaults = {}
+  for (const [domain, key] of keyPaths) {
+    const value = wanted[domain]?.[key]
+    if (value !== undefined) (picked[domain] ??= {})[key] = value
   }
+  return picked
+}
+
+/**
+ * Returns the keys to write, each with its whole wanted value: the keys in `unmet`, and the keys a `nestedExtra` entry
+ * sits under. A dict entry that only gained a nested key shows up in `nestedExtra` alone.
+ */
+export const toWrites = (
+  settings: MacosDefaults,
+  difference: DefaultsDifference,
+): ScopedDomains<Record<string, DefaultsValue>> => {
+  const { unmet, nestedExtra } = difference
+  const { anyHost, currentHost } = toScopedDomains(settings)
+  const { currentHost: unmetCurrentHost, ...unmetAnyHost } = unmet
+  const unmetCurrentHostDomains = isPlainObject(unmetCurrentHost) ? unmetCurrentHost : {}
+
+  const anyHostPaths = toUnmetKeyPaths(unmetAnyHost)
+  const currentHostPaths = toUnmetKeyPaths(unmetCurrentHostDomains)
+  for (const { path } of nestedExtra) {
+    const isCurrentHost = path[0] === "currentHost"
+    const [domain = "", key = ""] = isCurrentHost ? path.slice(1) : path
+    const keyPaths = isCurrentHost ? currentHostPaths : anyHostPaths
+    keyPaths.push([domain, key])
+  }
+
+  return { anyHost: pickKeyPaths(anyHost, anyHostPaths), currentHost: pickKeyPaths(currentHost, currentHostPaths) }
 }

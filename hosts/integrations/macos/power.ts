@@ -53,13 +53,9 @@ export const power = async (h: Host, settings: PowerSettings) => {
       // Keep only the managed keys, because `pmset` reports every setting.
       return pickSettings(current, want)
     },
-    // Write only the drifted keys, because `unmet` holds every wanted key of a drifted source.
-    fix: async ({ exec }, { unmet, changed }) => {
+    fix: async ({ exec }, { unmet }) => {
       for (const source of SOURCES) {
-        const got = changed[source]?.got ?? {}
-        const args = Object.entries(unmet[source] ?? {})
-          .filter(([key, value]) => got[key] !== value)
-          .map(([key, value]) => `${key} ${value}`)
+        const args = Object.entries(unmet[source] ?? {}).map(([key, value]) => `${key} ${value}`)
         if (args.length > 0) await exec(`sudo pmset ${SOURCE_FLAGS[source]} ${args.join(" ")}`)
       }
     },

@@ -15,7 +15,7 @@ const HASH_COMMANDS: Record<Platform, string> = { macos: "shasum -a 256", linux:
 // Matches a `shasum` or `sha256sum` line, like `50f83fdd...  /Users/adam/Library/Fonts/IosevkaNerdFont-Regular.ttf`.
 const SHASUM_LINE = /^(?<hash>[0-9a-f]{64})\s+(?<file>\S+)$/v
 
-const Release = type("string.json.parse").to({
+const releaseSchema = type("string.json.parse").to({
   assets: type({ name: "string", digest: "string", browser_download_url: "string" }).array(),
 })
 
@@ -24,18 +24,21 @@ interface IosevkaFontsOptions {
 }
 
 /** Installs the `.ttf` files from the latest `adamhl8/font-iosevka` release, and replaces any that are out of date. */
-export const iosevkaFonts = async (h: Host, { githubToken }: IosevkaFontsOptions = {}) => {
+export const iosevkaFonts = async (h: Host, options: IosevkaFontsOptions = {}) => {
+  const { githubToken } = options
   const platform = await hostPlatform(h)
   const fontsDir = FONTS_DIRS[platform]
-  const releaseJson = githubToken
-    ? await h.read(`curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" ${LATEST_RELEASE_URL}`, {
-        secretEnv: { GITHUB_TOKEN: githubToken },
-      })
-    : await h.read(`curl -fsSL ${LATEST_RELEASE_URL}`)
-  const fonts = Release.assert(releaseJson).assets.filter(({ name }) => name.endsWith(".ttf"))
+  const authHeader = githubToken ? ' -H "Authorization: Bearer $GITHUB_TOKEN"' : ""
+  const secretEnv = githubToken ? { GITHUB_TOKEN: githubToken } : {}
+  const releaseJson = await h.read(`curl -fsSL${authHeader} ${LATEST_RELEASE_URL}`, { secretEnv })
+  const validRelease = releaseSchema.assert(releaseJson)
+  const fonts = validRelease.assets.filter(({ name }) => name.endsWith(".ttf"))
 
   // GitHub reports each asset's digest as `sha256:<hash>`.
   const latestDigests: Record<string, string> = Object.fromEntries(fonts.map(({ name, digest }) => [name, digest]))
+  const downloadUrls: Record<string, string> = Object.fromEntries(
+    fonts.map(({ name, browser_download_url: url }) => [name, url]),
+  )
   const names = Object.keys(latestDigests)
   const wanted = Object.fromEntries(names.map((name) => [name, "latest"]))
   const files = names.map((name) => `${fontsDir}/${name}`)
@@ -57,8 +60,9 @@ export const iosevkaFonts = async (h: Host, { githubToken }: IosevkaFontsOptions
       )
     },
     fix: async ({ exec }, { unmet }) => {
-      for (const { name, browser_download_url: url } of fonts) {
-        if (!(name in unmet)) continue
+      for (const name of Object.keys(unmet)) {
+        const url = downloadUrls[name]
+        if (url === undefined) continue
         await exec(`curl -fsSL --create-dirs -o ${fontsDir}/"$NAME" "$URL"`, { env: { NAME: name, URL: url } })
       }
     },

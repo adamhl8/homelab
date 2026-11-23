@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test"
 
 import type { MacosDefaults } from "#hosts/integrations/macos/defaults/value.ts"
-import { data, toCheckRecord, toDriftedKeys, toReadKeys } from "#hosts/integrations/macos/defaults/value.ts"
+import { data, toCheckRecord, toReadKeys, toWrites } from "#hosts/integrations/macos/defaults/value.ts"
 
 const SETTINGS = {
   "com.example": {
@@ -78,41 +78,29 @@ describe("toCheckRecord", () => {
   })
 })
 
-describe("toDriftedKeys", () => {
-  it("should keep only the keys that differ in a changed domain", () => {
-    const got = { flag: true, list: ["a", "b"], blob: { $data: "AAEC" } }
-    expect(toDriftedKeys(SETTINGS, { "com.example": { got } })).toStrictEqual({
+describe("toWrites", () => {
+  it("should write each key in unmet with its whole wanted value", () => {
+    const unmet = { "com.example": { list: ["b", "a"], hotkeys: { "64": { enabled: false } } } }
+    expect(toWrites(SETTINGS, { unmet, nestedExtra: [] })).toStrictEqual({
       anyHost: { "com.example": { list: ["b", "a"], hotkeys: SETTINGS["com.example"].hotkeys } },
       currentHost: {},
     })
   })
 
-  it("should count a narrowed dict that matches as unchanged", () => {
-    const got = { flag: false, list: ["b", "a"], blob: { $data: "AAEC" }, hotkeys: SETTINGS["com.example"].hotkeys }
-    expect(toDriftedKeys(SETTINGS, { "com.example": { got } })).toStrictEqual({
-      anyHost: { "com.example": { flag: true } },
+  it("should write the key a nestedExtra entry sits under", () => {
+    const nestedExtra = [{ path: ["com.example", "hotkeys", "64", "parameters"] }]
+    expect(toWrites(SETTINGS, { unmet: {}, nestedExtra })).toStrictEqual({
+      anyHost: { "com.example": { hotkeys: SETTINGS["com.example"].hotkeys } },
       currentHost: {},
     })
   })
 
-  it("should count 1 and true as different", () => {
-    const got = { flag: 1, list: ["b", "a"], blob: { $data: "AAEC" }, hotkeys: SETTINGS["com.example"].hotkeys }
-    expect(toDriftedKeys(SETTINGS, { "com.example": { got } })).toStrictEqual({
-      anyHost: { "com.example": { flag: true } },
-      currentHost: {},
-    })
-  })
-
-  it("should take the currentHost drift from its own entry", () => {
-    const got = { "com.example": { tap: 0 } }
-    expect(toDriftedKeys(SETTINGS, { currentHost: { got } })).toStrictEqual({
+  it("should take the currentHost keys from its own scope", () => {
+    const unmet = { currentHost: { "com.example": { tap: 1 } } }
+    const nestedExtra = [{ path: ["currentHost", "com.example", "tap", "extra"] }]
+    expect(toWrites(SETTINGS, { unmet, nestedExtra })).toStrictEqual({
       anyHost: {},
       currentHost: { "com.example": { tap: 1 } },
     })
-  })
-
-  it("should drop a domain with nothing drifted", () => {
-    const got = { "com.example": { tap: 1 } }
-    expect(toDriftedKeys(SETTINGS, { currentHost: { got } })).toStrictEqual({ anyHost: {}, currentHost: {} })
   })
 })

@@ -61,8 +61,10 @@ export const fileHandlers = async (h: Host, handlers: Record<string, string>) =>
       return toLowercaseBundleIds(validHandlers)
     },
     fix: async ({ exec }, { unmet }) => {
-      for (const [contentType, bundleId] of Object.entries(handlers)) {
-        if (!Object.hasOwn(unmet, contentType)) continue
+      // Set the bundle ID as `handlers` gives it, because `unmet` holds the lowercased one.
+      for (const contentType of Object.keys(unmet)) {
+        const bundleId = handlers[contentType]
+        if (bundleId === undefined) continue
         const script = toJxa(setHandler, contentType, bundleId)
         await exec(OSASCRIPT, { env: { SCRIPT: script } })
       }

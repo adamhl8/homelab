@@ -1,5 +1,6 @@
 import path from "node:path"
 
+import bun from "bun"
 import type { Host } from "tsinfra"
 
 import type { Platform } from "#hosts/lib/facts.ts"
@@ -20,7 +21,7 @@ const FISHER_URL = "https://raw.githubusercontent.com/jorgebucaran/fisher/main/f
  */
 export const fish = async (h: Host) => {
   const platform = await hostPlatform(h)
-  const pluginsText = await Bun.file(path.join(HOSTS, "files/fish_plugins")).text()
+  const pluginsText = await bun.file(path.join(HOSTS, "files/fish_plugins")).text()
   const plugins = new Set(pluginsText.split("\n").filter(Boolean))
   const fishPath = await h.read("command -v fish")
   const shellenv = await h.read("brew shellenv fish")

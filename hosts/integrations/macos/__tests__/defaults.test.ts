@@ -133,6 +133,40 @@ describe.skipIf(process.platform !== "darwin")("macosDefaults", () => {
   )
 
   it(
+    "should rewrite a dict entry that only gained a nested key",
+    async () =>
+      withDomain(async (domain, dir) => {
+        expectExit(await runTsinfra("apply", domain), 0)
+        // Write the entry as plist XML because the old-style `{ nested = 1; }` form stores strings.
+        const keep = "<dict><key>nested</key><integer>1</integer><key>added</key><integer>2</integer></dict>"
+        await $`defaults write ${domain} dict -dict-add keep ${keep}`.quiet()
+        expectExit(await runTsinfra("plan", domain), 2)
+
+        expectExit(await runTsinfra("apply", domain), 0)
+        const plutil = await exportToPlutil(domain, dir)
+        expect(await plutil("-extract", "dict.keep", "json", "-o", "-")).toBe('{"nested":1}')
+        expectExit(await runTsinfra("plan", domain), 0)
+      }),
+    TIMEOUT_MS,
+  )
+
+  it(
+    "should rewrite a dict entry whole when one of its keys drifts",
+    async () =>
+      withDomain(async (domain, dir) => {
+        expectExit(await runTsinfra("apply", domain), 0)
+        await $`defaults write ${domain} dict -dict-add shortcut "{ secureData = <000102>; string = changed; }"`.quiet()
+        expectExit(await runTsinfra("apply", domain), 0)
+
+        const plutil = await exportToPlutil(domain, dir)
+        expect(await plutil("-extract", "dict.shortcut.secureData", "raw")).toBe("AAEC")
+        expect(await plutil("-extract", "dict.shortcut.string", "raw")).toBe("⌘")
+        expectExit(await runTsinfra("plan", domain), 0)
+      }),
+    TIMEOUT_MS,
+  )
+
+  it(
     "should replace a non-dict value with the listed entries",
     async () =>
       withDomain(async (domain, dir) => {

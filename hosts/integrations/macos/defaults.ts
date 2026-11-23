@@ -2,7 +2,7 @@ import type { Host } from "tsinfra"
 
 import { readPreferences, storedDefaultsSchema } from "#hosts/integrations/macos/defaults/read.ts"
 import type { MacosDefaults } from "#hosts/integrations/macos/defaults/value.ts"
-import { toCheckRecord, toDriftedKeys, toReadKeys } from "#hosts/integrations/macos/defaults/value.ts"
+import { toCheckRecord, toReadKeys, toWrites } from "#hosts/integrations/macos/defaults/value.ts"
 import { writePreferences } from "#hosts/integrations/macos/defaults/write.ts"
 import { OSASCRIPT, toJxa } from "#hosts/integrations/macos/shared/jxa.ts"
 
@@ -22,8 +22,8 @@ export const macosDefaults = async (h: Host, settings: MacosDefaults) => {
       const validStored = storedDefaultsSchema.assert(output)
       return toCheckRecord(settings, validStored)
     },
-    fix: async ({ exec }, { changed }) => {
-      const writes = toDriftedKeys(settings, changed)
+    fix: async ({ exec }, difference) => {
+      const writes = toWrites(settings, difference)
       const script = toJxa(writePreferences, writes)
       await exec(OSASCRIPT, { env: { SCRIPT: script } })
     },
