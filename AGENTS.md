@@ -28,6 +28,8 @@
 - **Put `-currentHost` defaults under `currentHost` in `macos-defaults.ts`.** They belong to this Mac's hardware and live
   in `~/Library/Preferences/ByHost`, and macOS reads each setting from only one of the two places. Nothing can detect
   which one a setting uses, so it has to be declared. `bask defaults-diff` shows which one a settings toggle wrote.
+  The check reads each key from both places and warns, through `h.log.warn`, about one that's set only in the place it
+  isn't declared in. A key set in both gets no warning, because some settings live in both.
 - **A dict value in `macos-defaults.ts` merges.** The check narrows the stored dict to the listed entries, and the fix
   sets only those. Each listed entry is replaced whole, and unlisted entries are left alone. Every other value,
   arrays included, replaces the stored one.

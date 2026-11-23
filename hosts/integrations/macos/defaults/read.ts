@@ -27,7 +27,10 @@ export type StoredDefaults = typeof storedValueScope.storedDefaults.infer
 
 export const storedDefaultsSchema = type("string.json.parse").to(storedValueScope.storedDefaults)
 
-/** Reads each domain's keys in `keys`, and returns the set ones by domain and key. */
+/**
+ * Reads each domain's keys in `keys` from both host scopes, and returns the set ones by domain and key. Reading the
+ * other scope too lets the check spot a key that's set only where it isn't declared.
+ */
 export const readPreferences = (jxa: PreferencesJxa, keys: ScopedDomains<string[]>) => {
   const { $, ObjC } = jxa
   ObjC.bindFunction("CFPreferencesCopyValue", ["id", ["id", "id", "id", "id"]])
@@ -36,16 +39,11 @@ export const readPreferences = (jxa: PreferencesJxa, keys: ScopedDomains<string[
   const user = $("kCFPreferencesCurrentUser")
   const toHost = (isCurrentHost: boolean) => $(isCurrentHost ? "kCFPreferencesCurrentHost" : "kCFPreferencesAnyHost")
   // Address a sandboxed app by its container's plist path, because CFPreferences only looks in ~/Library/Preferences.
-  const toApplication = (domain: string, isCurrentHost: boolean) => {
-    if (domain === "NSGlobalDomain") return $("kCFPreferencesAnyApplication")
+  const toContainerPlist = (domain: string) => {
     const homeDirectory = $.NSHomeDirectory().js
     const containerPreferences = `${homeDirectory}/Library/Containers/${domain}/Data/Library/Preferences`
     const hasContainer = $.NSFileManager.defaultManager.fileExistsAtPath($(containerPreferences))
-    // Refuse because CFPreferences ignores the host for a plist path, so the value would land in the app's normal plist.
-    if (isCurrentHost && hasContainer)
-      throw new Error(`Current host defaults for sandboxed app '${domain}' aren't supported`)
-    const applicationId = hasContainer ? `${containerPreferences}/${domain}` : domain
-    return $(applicationId)
+    return hasContainer ? `${containerPreferences}/${domain}` : undefined
   }
 
   // Match `kCFNumberFloat32Type` and `kCFNumberFloatType`, the two 32-bit float types.
@@ -84,11 +82,23 @@ export const readPreferences = (jxa: PreferencesJxa, keys: ScopedDomains<string[
     return ObjC.deepUnwrap(object)
   }
 
-  const readDomains = (domainKeys: Record<string, string[]>, isCurrentHost: boolean) => {
+  const domains = new Set([...Object.keys(keys.anyHost), ...Object.keys(keys.currentHost)])
+
+  const readDomains = (isCurrentHost: boolean) => {
     const host = toHost(isCurrentHost)
     const storedDomains: Record<string, Record<string, unknown>> = {}
-    for (const [domain, keyNames] of Object.entries(domainKeys)) {
-      const application = toApplication(domain, isCurrentHost)
+    for (const domain of domains) {
+      const containerPlist = toContainerPlist(domain)
+      if (isCurrentHost && containerPlist !== undefined) {
+        // Refuse because CFPreferences ignores the host for a plist path, so the value would land in the app's normal plist.
+        if (Object.hasOwn(keys.currentHost, domain))
+          throw new Error(`Current host defaults for sandboxed app '${domain}' aren't supported`)
+        // Skip the other-scope read, because it would read the app's normal plist again.
+        continue
+      }
+      const applicationId = domain === "NSGlobalDomain" ? "kCFPreferencesAnyApplication" : (containerPlist ?? domain)
+      const application = $(applicationId)
+      const keyNames = new Set([...(keys.anyHost[domain] ?? []), ...(keys.currentHost[domain] ?? [])])
       const storedKeys: Record<string, unknown> = {}
       for (const keyName of keyNames) {
         const value = $.CFPreferencesCopyValue($(keyName), application, user, host)
@@ -99,5 +109,5 @@ export const readPreferences = (jxa: PreferencesJxa, keys: ScopedDomains<string[
     return storedDomains
   }
 
-  return { anyHost: readDomains(keys.anyHost, false), currentHost: readDomains(keys.currentHost, true) }
+  return { anyHost: readDomains(false), currentHost: readDomains(true) }
 }

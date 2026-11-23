@@ -9,7 +9,8 @@ import { data } from "#hosts/integrations/macos/defaults/value.ts"
 const domain = process.env["DEFAULTS_TEST_DOMAIN"]
 if (domain === undefined) throw new Error("DEFAULTS_TEST_DOMAIN is not set")
 
-export default host({ name: "defaults-test", target: "@local" }, async (h) => {
+// Put the domain in the host name, because tsinfra keeps saved state by host name and the tests run concurrently.
+export default host({ name: `defaults-test-${domain}`, target: "@local" }, async (h) => {
   await macosDefaults(h, {
     [domain]: {
       flag: true,

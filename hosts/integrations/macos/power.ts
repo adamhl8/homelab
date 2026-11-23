@@ -7,6 +7,21 @@ type PowerValues = Record<string, number>
 const SOURCES = ["ac", "battery"] as const
 type PowerSource = (typeof SOURCES)[number]
 
+/** A declared setting that `power` skips, because this Mac's `pmset` doesn't report it. */
+interface SkippedSetting {
+  source: PowerSource
+  key: string
+  reason: SkipReason
+}
+
+/** Why a setting is skipped: this Mac has no such power source, or `pmset` doesn't report the key under one it has. */
+type SkipReason = "noSource" | "unreported"
+
+interface SkipRules {
+  level: keyof Host["log"]
+  toMessage: (setting: SkippedSetting) => string
+}
+
 const SOURCE_FLAGS: Record<PowerSource, string> = { ac: "-c", battery: "-b" }
 const SOURCE_HEADERS: Record<string, PowerSource> = { "AC Power:": "ac", "Battery Power:": "battery" }
 // Matches a setting line of `pmset -g custom`, like ` displaysleep         10`.
@@ -25,6 +40,19 @@ const parsePmset = (output: string): PowerSettings => {
   return settings
 }
 
+// Log a missing source as info, because a Mac without a battery is expected.
+// Log an unreported key as a warning, because it's usually a typo.
+const SKIP_RULES: Record<SkipReason, SkipRules> = {
+  noSource: {
+    level: "info",
+    toMessage: ({ source, key }) => `This Mac has no '${source}' power source, so '${key}' under it isn't set`,
+  },
+  unreported: {
+    level: "warn",
+    toMessage: ({ source, key }) => `'${key}' under '${source}' isn't a setting pmset reports, so it isn't set`,
+  },
+}
+
 // Keeps each source's settings that `keys` also has, and drops a source with none left.
 const pickSettings = (settings: PowerSettings, keys: PowerSettings): PowerSettings => {
   const picked: PowerSettings = {}
@@ -36,14 +64,28 @@ const pickSettings = (settings: PowerSettings, keys: PowerSettings): PowerSettin
   return picked
 }
 
+// Returns each setting in `settings` that `supported` doesn't have, which `pickSettings` drops.
+const toSkippedSettings = (settings: PowerSettings, supported: PowerSettings): SkippedSetting[] =>
+  SOURCES.flatMap((source) => {
+    const supportedValues = supported[source]
+    const reason = supportedValues === undefined ? "noSource" : "unreported"
+    return Object.keys(settings[source] ?? {})
+      .filter((key) => supportedValues === undefined || !Object.hasOwn(supportedValues, key))
+      .map((key): SkippedSetting => ({ source, key, reason }))
+  })
+
 /**
  * Sets `pmset` settings for each power source, like `{ ac: { sleep: 0 }, battery: { displaysleep: 2 } }`. It skips
- * settings this Mac doesn't report, like battery settings on a Mac without a battery.
+ * settings this Mac doesn't report, like battery settings on a Mac without a battery, and logs each one it skips.
  */
 export const power = async (h: Host, settings: PowerSettings) => {
   // Read the supported settings first, because `pmset` exits 0 for a setting the hardware can't hold and saves nothing.
   const supported = parsePmset(await h.read("pmset -g custom"))
   const want = pickSettings(settings, supported)
+  for (const skipped of toSkippedSettings(settings, supported)) {
+    const { level, toMessage } = SKIP_RULES[skipped.reason]
+    h.log[level](toMessage(skipped))
+  }
 
   return h.ensure("Power settings", {
     want,

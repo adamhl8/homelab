@@ -79,28 +79,36 @@ describe("toCheckRecord", () => {
 })
 
 describe("toWrites", () => {
-  it("should write each key in unmet with its whole wanted value", () => {
-    const unmet = { "com.example": { list: ["b", "a"], hotkeys: { "64": { enabled: false } } } }
-    expect(toWrites(SETTINGS, { unmet, nestedExtra: [] })).toStrictEqual({
+  it("should write each marked key with its whole wanted value", () => {
+    const differing = { "com.example": { list: true, hotkeys: { "64": { enabled: true } } } } as const
+    expect(toWrites(SETTINGS, differing)).toStrictEqual({
       anyHost: { "com.example": { list: ["b", "a"], hotkeys: SETTINGS["com.example"].hotkeys } },
       currentHost: {},
     })
   })
 
-  it("should write the key a nestedExtra entry sits under", () => {
-    const nestedExtra = [{ path: ["com.example", "hotkeys", "64", "parameters"] }]
-    expect(toWrites(SETTINGS, { unmet: {}, nestedExtra })).toStrictEqual({
-      anyHost: { "com.example": { hotkeys: SETTINGS["com.example"].hotkeys } },
+  it("should write every wanted key of a domain marked whole", () => {
+    expect(toWrites(SETTINGS, { "com.example": true })).toStrictEqual({
+      anyHost: { "com.example": SETTINGS["com.example"] },
       currentHost: {},
     })
   })
 
   it("should take the currentHost keys from its own scope", () => {
-    const unmet = { currentHost: { "com.example": { tap: 1 } } }
-    const nestedExtra = [{ path: ["currentHost", "com.example", "tap", "extra"] }]
-    expect(toWrites(SETTINGS, { unmet, nestedExtra })).toStrictEqual({
+    expect(toWrites(SETTINGS, { currentHost: { "com.example": { tap: true } } })).toStrictEqual({
       anyHost: {},
       currentHost: { "com.example": { tap: 1 } },
+    })
+  })
+
+  it("should write all of currentHost when it's marked whole", () => {
+    expect(toWrites(SETTINGS, { currentHost: true })).toStrictEqual({ anyHost: {}, currentHost: SETTINGS.currentHost })
+  })
+
+  it("should skip a marked key that isn't wanted", () => {
+    expect(toWrites(SETTINGS, { "com.example": { gone: true } })).toStrictEqual({
+      anyHost: { "com.example": {} },
+      currentHost: {},
     })
   })
 })

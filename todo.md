@@ -13,13 +13,6 @@ the VM has no Apple ID.
 ## -1. Macbook — remaining
 
 - **Work through `macbook-audit.md`**: what's on this Mac that `hosts/macbook.ts` doesn't capture yet.
-- **Warn when a defaults key is in the other host scope, once tsinfra's step logger ships.** tsinfra's roadmap
-  has a logger for check, fix, and run functions ("A logger for a step's functions"). When it's out, have
-  `macosDefaults`' read script also read each key from the other scope (normal vs `-currentHost`), in the same
-  `osascript` call. When a key is unset where `macos-defaults.ts` declares it but set in the other scope, the check
-  warns that it probably belongs under (or out of) `currentHost`. Warn only in that case, not whenever both scopes
-  have it, because some settings legitimately live in both. Add an end-to-end test that sets a key under
-  `-currentHost` only, declares it as a normal key, and expects `plan` to show the warning.
 - The brew package list in `hosts/macbook.ts` came from a `brew bundle dump` snapshot, so it includes
   whatever happened to be installed. Worth a read-through to prune the things you don't actually want re-installed on
   a fresh machine.

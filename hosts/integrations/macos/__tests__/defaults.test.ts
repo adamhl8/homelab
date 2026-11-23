@@ -21,11 +21,13 @@ interface TsinfraRun {
   output: string
 }
 
+// Name the host as the fixture does, by its file name and the domain.
 const runTsinfra = async (
   command: "apply" | "plan",
   domain: string,
-  hostName = "defaults-test",
+  fixture: "defaults-test" | "defaults-test-current-host" = "defaults-test",
 ): Promise<TsinfraRun> => {
+  const hostName = `${fixture}-${domain}`
   const result = await $`bunx tsinfra ${command} ${hostName} --hosts-dir ${FIXTURE_HOSTS}`
     .env({ ...process.env, DEFAULTS_TEST_DOMAIN: domain })
     .nothrow()
@@ -215,6 +217,20 @@ describe.skipIf(process.platform !== "darwin")("macosDefaults", () => {
         const run = await runTsinfra("apply", domain, "defaults-test-current-host")
         expect(run.exitCode).toBe(1)
         expect(run.output).toContain(`Current host defaults for sandboxed app '${domain}' aren't supported`)
+      }),
+    TIMEOUT_MS,
+  )
+
+  it(
+    "should warn about a key set only in the other host scope",
+    async () =>
+      withDomain(async (domain) => {
+        await $`defaults -currentHost write ${domain} count -int 2`.quiet()
+        const run = await runTsinfra("plan", domain)
+        expectExit(run, 2)
+        expect(run.output).toContain(
+          `warning: 'count' in '${domain}' is set only with -currentHost, so it probably belongs under currentHost`,
+        )
       }),
     TIMEOUT_MS,
   )

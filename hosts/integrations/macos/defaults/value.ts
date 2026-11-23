@@ -1,5 +1,7 @@
 import { Buffer } from "node:buffer"
 
+import { pick } from "es-toolkit"
+
 import type { ScopedDomains, StoredDefaults, StoredValue } from "#hosts/integrations/macos/defaults/read.ts"
 
 /**
@@ -27,13 +29,12 @@ export interface DefaultsData {
   readonly [dataBrand]: true
 }
 
-/** The parts of tsinfra's record difference that `toWrites` reads. */
-interface DefaultsDifference {
-  unmet: Record<string, unknown>
-  nestedExtra: readonly { path: readonly string[] }[]
-}
+/** A mark in tsinfra's `differing`: `true` where a value differs whole, or the marks of a record's differing keys. */
+type DifferingMark = true | DifferingMarks
 
-type KeyPath = readonly [domain: string, key: string]
+interface DifferingMarks {
+  readonly [key: string]: DifferingMark
+}
 
 const WHITESPACE = /\s/gv
 
@@ -62,7 +63,8 @@ export const data = (base64: string): DefaultsData => {
   return { $data: compactBase64 } as DefaultsData
 }
 
-const toScopedDomains = (settings: MacosDefaults): ScopedDomains<Record<string, DefaultsValue>> => {
+/** Splits `settings` by host scope. */
+export const toScopedDomains = (settings: MacosDefaults): ScopedDomains<Record<string, DefaultsValue>> => {
   const { currentHost = {}, ...anyHost } = settings
   return { anyHost, currentHost }
 }
@@ -106,41 +108,28 @@ export const toCheckRecord = (settings: MacosDefaults, stored: StoredDefaults): 
   return { ...checked, currentHost: toCheckedDomains(currentHost, stored.currentHost) }
 }
 
-const toUnmetKeyPaths = (unmetDomains: Record<string, unknown>): KeyPath[] =>
-  Object.entries(unmetDomains).flatMap(([domain, values]) =>
-    Object.keys(isPlainObject(values) ? values : {}).map((key): KeyPath => [domain, key]),
+// Rewrite every wanted key under a `true` mark, because it marks the whole value.
+const toDomainWrites = (wanted: DomainDefaults, differing: DifferingMark | undefined): DomainDefaults => {
+  if (differing === undefined) return {}
+  if (differing === true) return wanted
+  return Object.fromEntries(
+    Object.entries(differing).map(([domain, keys]) => {
+      const wantedValues = wanted[domain] ?? {}
+      const values = keys === true ? wantedValues : pick(wantedValues, Object.keys(keys))
+      return [domain, values]
+    }),
   )
-
-const pickKeyPaths = (wanted: DomainDefaults, keyPaths: KeyPath[]): DomainDefaults => {
-  const picked: DomainDefaults = {}
-  for (const [domain, key] of keyPaths) {
-    const value = wanted[domain]?.[key]
-    if (value !== undefined) (picked[domain] ??= {})[key] = value
-  }
-  return picked
 }
 
-/**
- * Returns the keys to write, each with its whole wanted value: the keys in `unmet`, and the keys a `nestedExtra` entry
- * sits under. A dict entry that only gained a nested key shows up in `nestedExtra` alone.
- */
+/** Returns each key `differing` marks, with its whole wanted value, split by host scope. */
 export const toWrites = (
   settings: MacosDefaults,
-  difference: DefaultsDifference,
+  differing: DifferingMarks,
 ): ScopedDomains<Record<string, DefaultsValue>> => {
-  const { unmet, nestedExtra } = difference
   const { anyHost, currentHost } = toScopedDomains(settings)
-  const { currentHost: unmetCurrentHost, ...unmetAnyHost } = unmet
-  const unmetCurrentHostDomains = isPlainObject(unmetCurrentHost) ? unmetCurrentHost : {}
-
-  const anyHostPaths = toUnmetKeyPaths(unmetAnyHost)
-  const currentHostPaths = toUnmetKeyPaths(unmetCurrentHostDomains)
-  for (const { path } of nestedExtra) {
-    const isCurrentHost = path[0] === "currentHost"
-    const [domain = "", key = ""] = isCurrentHost ? path.slice(1) : path
-    const keyPaths = isCurrentHost ? currentHostPaths : anyHostPaths
-    keyPaths.push([domain, key])
+  const { currentHost: differingCurrentHost, ...differingAnyHost } = differing
+  return {
+    anyHost: toDomainWrites(anyHost, differingAnyHost),
+    currentHost: toDomainWrites(currentHost, differingCurrentHost),
   }
-
-  return { anyHost: pickKeyPaths(anyHost, anyHostPaths), currentHost: pickKeyPaths(currentHost, currentHostPaths) }
 }

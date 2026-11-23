@@ -20,7 +20,7 @@
         "oxfmt": "^0.79.0",
         "oxlint": "^1.94.0",
         "oxlint-tsgolint": "^7.0.2008",
-        "tsinfra": "^0.14.0",
+        "tsinfra": "^0.16.0",
         "typescript": "7.1.0-beta",
       },
     },
@@ -790,7 +790,7 @@
 
     "ts-pattern": ["ts-pattern@5.9.2", "", {}, "sha512-qAf+7M7Jjk7uebZeIo9uEzyintfuRtgHdzM9dqxRKcMi2dt76Ec+FH2wW3bnU9TuGLkZIJLoLs7cCQnU7Tu8ig=="],
 
-    "tsinfra": ["tsinfra@0.14.0", "", { "dependencies": { "@optique/core": "^1.4.0", "@optique/run": "^1.4.0", "arkregex": "^0.0.15", "arktype": "^2.2.10", "diff": "^9.0.0", "fast-equals": "^6.2.2", "picocolors": "^1.1.1", "pretty-bytes": "^7.2.0", "ts-explicit-errors": "^5.0.1" }, "bin": { "tsinfra": "dist/cli.js" } }, "sha512-K45NY2EmPn7IlppslOqyxZYwLgSWAMZHKB9Yppi8Wgquu96l79S0nINKuIAsp6VzrMz+xJBe7GmflVJjDOh3sA=="],
+    "tsinfra": ["tsinfra@0.16.0", "", { "dependencies": { "@optique/core": "^1.4.0", "@optique/run": "^1.4.0", "arkregex": "^0.0.15", "arktype": "^2.2.10", "diff": "^9.0.0", "fast-equals": "^6.2.2", "picocolors": "^1.1.1", "pretty-bytes": "^7.2.0", "ts-explicit-errors": "^5.0.1" }, "bin": { "tsinfra": "dist/cli.js" } }, "sha512-LQ2bHsdSZBGy7d3otLcbqLnnFF0q32vHNyos/RXpiuHwbZRTOF1bGJbUvFcqcxfz2syFAwZYjruAWx9qJA+3qw=="],
 
     "tslib": ["tslib@2.9.1", "", {}, "sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA=="],
 
