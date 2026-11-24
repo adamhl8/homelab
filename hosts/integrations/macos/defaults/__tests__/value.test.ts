@@ -1,7 +1,8 @@
+// oxlint-disable unicorn/no-null - `null` is how a setting removes a key
 import { describe, expect, it } from "bun:test"
 
 import type { MacosDefaults } from "#hosts/integrations/macos/defaults/value.ts"
-import { data, toCheckRecord, toReadKeys, toWrites } from "#hosts/integrations/macos/defaults/value.ts"
+import { data, toCheckRecord, toReadKeys } from "#hosts/integrations/macos/defaults/value.ts"
 
 const SETTINGS = {
   "com.example": {
@@ -62,6 +63,36 @@ describe("toCheckRecord", () => {
     })
   })
 
+  it("should narrow a nested dict to the listed entries", () => {
+    const hotkeys = { "64": { enabled: false, value: { type: "standard" } } }
+    const stored = { anyHost: { "com.example": { hotkeys } }, currentHost: {} }
+    expect(toCheckRecord(ANY_HOST_SETTINGS, stored)).toStrictEqual({
+      "com.example": { hotkeys: { "64": { enabled: false } } },
+    })
+  })
+
+  it("should report null for a key that's wanted removed and unset", () => {
+    const settings = { "com.example": { gone: null, dict: { stale: null } } } satisfies MacosDefaults
+    const stored = { anyHost: { "com.example": { dict: { kept: 1 } } }, currentHost: {} }
+    expect(toCheckRecord(settings, stored)).toStrictEqual({ "com.example": { gone: null, dict: { stale: null } } })
+  })
+
+  it("should report the stored value of a key that's wanted removed", () => {
+    const settings = { "com.example": { gone: null } } satisfies MacosDefaults
+    const stored = { anyHost: { "com.example": { gone: { nested: 1 } } }, currentHost: {} }
+    expect(toCheckRecord(settings, stored)).toStrictEqual({ "com.example": { gone: { nested: 1 } } })
+  })
+
+  it("should report an unset dict's removals as done", () => {
+    const settings = { "com.example": { dict: { nested: { stale: null } } } } satisfies MacosDefaults
+    expect(toCheckRecord(settings, { anyHost: {}, currentHost: {} })).toStrictEqual(settings)
+  })
+
+  it("should leave out an unset dict that's wanted empty", () => {
+    const settings = { "com.example": { dict: {} } } satisfies MacosDefaults
+    expect(toCheckRecord(settings, { anyHost: {}, currentHost: {} })).toStrictEqual({ "com.example": {} })
+  })
+
   it("should pass a stored non-dict through for a wanted dict", () => {
     const stored = { anyHost: { "com.example": { hotkeys: "oops" } }, currentHost: {} }
     expect(toCheckRecord(ANY_HOST_SETTINGS, stored)).toStrictEqual({ "com.example": { hotkeys: "oops" } })
@@ -75,40 +106,5 @@ describe("toCheckRecord", () => {
   it("should pass stored types through unchanged", () => {
     const stored = { anyHost: { "com.example": { flag: 1, list: ["a", "b"] } }, currentHost: {} }
     expect(toCheckRecord(ANY_HOST_SETTINGS, stored)).toStrictEqual({ "com.example": { flag: 1, list: ["a", "b"] } })
-  })
-})
-
-describe("toWrites", () => {
-  it("should write each marked key with its whole wanted value", () => {
-    const differing = { "com.example": { list: true, hotkeys: { "64": { enabled: true } } } } as const
-    expect(toWrites(SETTINGS, differing)).toStrictEqual({
-      anyHost: { "com.example": { list: ["b", "a"], hotkeys: SETTINGS["com.example"].hotkeys } },
-      currentHost: {},
-    })
-  })
-
-  it("should write every wanted key of a domain marked whole", () => {
-    expect(toWrites(SETTINGS, { "com.example": true })).toStrictEqual({
-      anyHost: { "com.example": SETTINGS["com.example"] },
-      currentHost: {},
-    })
-  })
-
-  it("should take the currentHost keys from its own scope", () => {
-    expect(toWrites(SETTINGS, { currentHost: { "com.example": { tap: true } } })).toStrictEqual({
-      anyHost: {},
-      currentHost: { "com.example": { tap: 1 } },
-    })
-  })
-
-  it("should write all of currentHost when it's marked whole", () => {
-    expect(toWrites(SETTINGS, { currentHost: true })).toStrictEqual({ anyHost: {}, currentHost: SETTINGS.currentHost })
-  })
-
-  it("should skip a marked key that isn't wanted", () => {
-    expect(toWrites(SETTINGS, { "com.example": { gone: true } })).toStrictEqual({
-      anyHost: { "com.example": {} },
-      currentHost: {},
-    })
   })
 })

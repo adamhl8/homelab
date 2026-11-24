@@ -14,6 +14,19 @@
 
 ## macOS (`hosts/macbook`)
 
+- **Only declare a setting in `macos-defaults.ts` that was chosen on purpose and differs from macOS's default.** Leave out
+  keys macOS writes by itself, and settings whose real key is unclear. Work those out with `bask defaults-diff` later.
+- **Keep `hosts/integrations/macos/defaults/README.md` current, and only about usage.** It's for someone calling
+  `macosDefaults`, which is meant to become shared. How it works goes here or in the code.
+- **Declare system hotkeys under `hotkeys` in `macos-defaults.ts`.** Use `com.apple.symbolichotkeys` only for one
+  `hotkeys` can't express, like one with an arrow key.
+- **A shortcut names a character, and the host's layout decides which key types it.** A character code says which
+  character, a key code says which physical key, and a layout maps key codes to characters. macOS stores a shortcut as
+  the character code, the key code, and the modifiers. The character is the one the key types without Shift, like `/`
+  for Cmd-?. `lookUpKeyCodes` finds the key code on the host, so nothing depends on a U.S. layout. Keys that don't type a
+  character, like the arrows, aren't supported, because macOS stores an extra modifier flag for some of them.
+- **Run `bask hotkeys-generate` after a macOS upgrade and read the diff for new hotkeys.** It rewrites `ids.json` in
+  `hosts/integrations/macos/defaults/hotkeys` from Apple's shortcut tables.
 - **Set file handlers through the Launch Services API, never by editing its plist.** `lsd` keeps handlers in memory
   and overwrites `com.apple.launchservices.secure.plist` from that state, so a `defaults write ... LSHandlers` entry it
   didn't load reads as set until `lsd` next saves, then vanishes. `fileHandlers` calls
@@ -30,9 +43,12 @@
   which one a setting uses, so it has to be declared. `bask defaults-diff` shows which one a settings toggle wrote.
   The check reads each key from both places and warns, through `h.log.warn`, about one that's set only in the place it
   isn't declared in. A key set in both gets no warning, because some settings live in both.
-- **A dict value in `macos-defaults.ts` merges.** The check narrows the stored dict to the listed entries, and the fix
-  sets only those. Each listed entry is replaced whole, and unlisted entries are left alone. Every other value,
-  arrays included, replaces the stored one.
+- **A dict value in `macos-defaults.ts` merges at every level.** The check narrows the stored dict to the listed keys,
+  and the fix sets only those. Unlisted keys are left alone, and `null` removes a key. Every other value, arrays
+  included, replaces the stored one. The lint config bans `null`, so each one needs an inline `unicorn/no-null`
+  suppression.
+- **Convert `count` with `Number` in the JXA scripts.** The bridge hands it back as a string, so `count === 0` is never
+  true.
 - **Sandboxed apps keep their defaults in their container.** `CFPreferences` only looks in `~/Library/Preferences`, so
   the scripts address a domain by its plist path under `~/Library/Containers/<domain>/Data/Library/Preferences` when
   that folder exists. Shottr is one of these. Group containers aren't handled. `-currentHost` defaults for a sandboxed

@@ -1,17 +1,16 @@
 // oxlint-disable new-cap - CFPreferences and Foundation name their functions in PascalCase
 import type { NSObjectRef, PreferencesJxa } from "#hosts/integrations/macos/defaults/bridge.ts"
 import type { ScopedDomains } from "#hosts/integrations/macos/defaults/read.ts"
-import type { DefaultsData, DefaultsDict, DefaultsValue } from "#hosts/integrations/macos/defaults/value.ts"
-
-/** Where a domain's preferences live: its application id for `CFPreferences`, and its host. */
-interface PreferenceLocation {
-  application: NSObjectRef
-  host: NSObjectRef
-}
+import type {
+  DefaultsData,
+  DefaultsDict,
+  DefaultsItem,
+  DefaultsValue,
+} from "#hosts/integrations/macos/defaults/value.ts"
 
 /**
  * Sets each domain's keys in `writes`, then saves the domain, and throws when one fails to save. A dict merges into the
- * stored dict, and every other value replaces the stored one.
+ * stored dict at every level, `null` removes the key, and every other value replaces the stored one.
  */
 export const writePreferences = (jxa: PreferencesJxa, writes: ScopedDomains<Record<string, DefaultsValue>>) => {
   const { $, ObjC } = jxa
@@ -39,11 +38,11 @@ export const writePreferences = (jxa: PreferencesJxa, writes: ScopedDomains<Reco
     typeof value.$data === "string" && Object.keys(value).length === 1
   // Keep this in step with `isDict` in `value.ts`, which narrows the check to the same dicts this merges.
   const isDict = (value: DefaultsValue): value is DefaultsDict =>
-    typeof value === "object" && !Array.isArray(value) && !isData(value)
+    typeof value === "object" && value !== null && !Array.isArray(value) && !isData(value)
 
   // Keep this converter here, not shared, because only this function's source reaches `osascript`.
   // Build each number with its type, because the bridge would pick one on its own.
-  const toObject = (value: DefaultsValue): NSObjectRef => {
+  const toObject = (value: DefaultsItem): NSObjectRef => {
     if (typeof value === "boolean") return $.NSNumber.numberWithBool(value)
     if (typeof value === "number")
       return Number.isInteger(value) ? $.NSNumber.numberWithLongLong(value) : $.NSNumber.numberWithDouble(value)
@@ -59,25 +58,36 @@ export const writePreferences = (jxa: PreferencesJxa, writes: ScopedDomains<Reco
     return dict
   }
 
-  // Start from the stored dict, or an empty one when the stored value isn't a dict, and set the listed entries.
-  const toMergedDict = (key: NSObjectRef, dict: DefaultsDict, location: PreferenceLocation) => {
-    const { application, host } = location
-    const stored = $.CFPreferencesCopyValue(key, application, user, host)
+  // Returns undefined for a value to remove.
+  const toMergedObject = (stored: NSObjectRef, value: DefaultsValue): NSObjectRef | undefined => {
+    if (value === null) return undefined
+    if (!isDict(value)) return toObject(value)
+
+    // Start from the stored dict, or an empty one when the stored value isn't a dict, and set the listed entries.
     const isStoredDict = !stored.isNil() && stored.isKindOfClass($.NSDictionary)
     const mergedDict = isStoredDict ? stored.mutableCopy : $.NSMutableDictionary.dictionary
-    for (const [entryKey, entryValue] of Object.entries(dict))
-      mergedDict.setObjectForKey(toObject(entryValue), $(entryKey))
-    return mergedDict
+    const entries = Object.entries(value)
+    for (const [entryName, entryValue] of entries) {
+      const entryKey = $(entryName)
+      const entryObject = toMergedObject(mergedDict.objectForKey(entryKey), entryValue)
+      if (entryObject === undefined) mergedDict.removeObjectForKey(entryKey)
+      else mergedDict.setObjectForKey(entryObject, entryKey)
+    }
+
+    // Leave an unset dict unset when its entries only remove keys.
+    const onlyRemovesKeys = entries.length > 0 && Number(mergedDict.count) === 0
+    return stored.isNil() && onlyRemovesKeys ? undefined : mergedDict
   }
 
   const writeDomains = (domains: Record<string, Record<string, DefaultsValue>>, isCurrentHost: boolean) => {
     const host = toHost(isCurrentHost)
     for (const [domain, values] of Object.entries(domains)) {
       const application = toApplication(domain, isCurrentHost)
-      const location = { application, host }
       for (const [keyName, value] of Object.entries(values)) {
         const key = $(keyName)
-        const object = isDict(value) ? toMergedDict(key, value, location) : toObject(value)
+        const stored = $.CFPreferencesCopyValue(key, application, user, host)
+        // Pass `nil` for an undefined object because CFPreferences removes the key then.
+        const object = toMergedObject(stored, value) ?? $()
         $.CFPreferencesSetValue(key, object, application, user, host)
       }
       const isSaved = $.CFPreferencesSynchronize(application, user, host)

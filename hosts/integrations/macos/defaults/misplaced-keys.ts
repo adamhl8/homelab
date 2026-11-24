@@ -1,5 +1,5 @@
 import type { ScopedDomains, StoredDefaults } from "#hosts/integrations/macos/defaults/read.ts"
-import type { MacosDefaults } from "#hosts/integrations/macos/defaults/value.ts"
+import type { PlainDefaults } from "#hosts/integrations/macos/defaults/value.ts"
 import { toScopedDomains } from "#hosts/integrations/macos/defaults/value.ts"
 
 type HostScope = keyof ScopedDomains<unknown>
@@ -35,7 +35,7 @@ const HOST_SCOPES = ["anyHost", "currentHost"] as const satisfies HostScope[]
  * usually means it's declared in the wrong scope. A key set in both scopes isn't one, because some settings live in
  * both.
  */
-export const toMisplacedKeys = (settings: MacosDefaults, stored: StoredDefaults): MisplacedKey[] => {
+export const toMisplacedKeys = (settings: PlainDefaults, stored: StoredDefaults): MisplacedKey[] => {
   const scopedSettings = toScopedDomains(settings)
   return HOST_SCOPES.flatMap((scope) => {
     const storedHere = stored[scope]

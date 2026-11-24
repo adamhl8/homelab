@@ -14,6 +14,9 @@ const FIXTURE_HOSTS = path.join(import.meta.dir, "fixtures/hosts")
 const PREFERENCES = path.join(os.homedir(), "Library/Preferences")
 const CONTAINERS = path.join(os.homedir(), "Library/Containers")
 const TIMEOUT_MS = 30_000
+// Match the declared hotkey's ID, with only the space bar's character code, key code, and every modifier.
+const HOTKEY_PLAN =
+  /133:\s+enabled: \(none\) -> true\s+value:\s+type: \(none\) -> standard\s+parameters:\s+\+32\s+\+49\s+\+1966080\s+99999:/v
 const TRAILING_NEWLINE = /\n$/v
 
 interface TsinfraRun {
@@ -25,7 +28,7 @@ interface TsinfraRun {
 const runTsinfra = async (
   command: "apply" | "plan",
   domain: string,
-  fixture: "defaults-test" | "defaults-test-current-host" = "defaults-test",
+  fixture: "defaults-test" | "defaults-test-current-host" | "defaults-test-hotkeys" = "defaults-test",
 ): Promise<TsinfraRun> => {
   const hostName = `${fixture}-${domain}`
   const result = await $`bunx tsinfra ${command} ${hostName} --hosts-dir ${FIXTURE_HOSTS}`
@@ -135,25 +138,28 @@ describe.skipIf(process.platform !== "darwin")("macosDefaults", () => {
   )
 
   it(
-    "should rewrite a dict entry that only gained a nested key",
+    "should leave an unlisted nested key alone",
     async () =>
       withDomain(async (domain, dir) => {
         expectExit(await runTsinfra("apply", domain), 0)
         // Write the entry as plist XML because the old-style `{ nested = 1; }` form stores strings.
-        const keep = "<dict><key>nested</key><integer>1</integer><key>added</key><integer>2</integer></dict>"
-        await $`defaults write ${domain} dict -dict-add keep ${keep}`.quiet()
-        expectExit(await runTsinfra("plan", domain), 2)
+        const gained = "<dict><key>nested</key><integer>1</integer><key>added</key><integer>2</integer></dict>"
+        await $`defaults write ${domain} dict -dict-add keep ${gained}`.quiet()
+        expectExit(await runTsinfra("plan", domain), 0)
 
+        const drifted = "<dict><key>nested</key><integer>3</integer><key>added</key><integer>2</integer></dict>"
+        await $`defaults write ${domain} dict -dict-add keep ${drifted}`.quiet()
         expectExit(await runTsinfra("apply", domain), 0)
         const plutil = await exportToPlutil(domain, dir)
-        expect(await plutil("-extract", "dict.keep", "json", "-o", "-")).toBe('{"nested":1}')
+        expect(await plutil("-extract", "dict.keep.nested", "raw")).toBe("1")
+        expect(await plutil("-extract", "dict.keep.added", "raw")).toBe("2")
         expectExit(await runTsinfra("plan", domain), 0)
       }),
     TIMEOUT_MS,
   )
 
   it(
-    "should rewrite a dict entry whole when one of its keys drifts",
+    "should fix every listed nested key that drifts",
     async () =>
       withDomain(async (domain, dir) => {
         expectExit(await runTsinfra("apply", domain), 0)
@@ -163,6 +169,36 @@ describe.skipIf(process.platform !== "darwin")("macosDefaults", () => {
         const plutil = await exportToPlutil(domain, dir)
         expect(await plutil("-extract", "dict.shortcut.secureData", "raw")).toBe("AAEC")
         expect(await plutil("-extract", "dict.shortcut.string", "raw")).toBe("⌘")
+        expectExit(await runTsinfra("plan", domain), 0)
+      }),
+    TIMEOUT_MS,
+  )
+
+  it(
+    "should remove the keys set to null",
+    async () =>
+      withDomain(async (domain, dir) => {
+        expectExit(await runTsinfra("apply", domain), 0)
+        await $`defaults write ${domain} gone -string x`.quiet()
+        await $`defaults write ${domain} dict -dict-add cleanup "{ stale = x; kept = y; }"`.quiet()
+        expectExit(await runTsinfra("plan", domain), 2)
+
+        expectExit(await runTsinfra("apply", domain), 0)
+        const plutil = await exportToPlutil(domain, dir)
+        expect(await plutil("-extract", "dict.cleanup", "json", "-o", "-")).toBe('{"kept":"y"}')
+        expect((await $`defaults read ${domain} gone`.nothrow().quiet()).exitCode).toBe(1)
+        expectExit(await runTsinfra("plan", domain), 0)
+      }),
+    TIMEOUT_MS,
+  )
+
+  it(
+    "should not create a dict only to remove keys from it",
+    async () =>
+      withDomain(async (domain, dir) => {
+        expectExit(await runTsinfra("apply", domain), 0)
+        const plutil = await exportToPlutil(domain, dir)
+        expect(await plutil("-p")).not.toContain("cleanup")
         expectExit(await runTsinfra("plan", domain), 0)
       }),
     TIMEOUT_MS,
@@ -231,6 +267,19 @@ describe.skipIf(process.platform !== "darwin")("macosDefaults", () => {
         expect(run.output).toContain(
           `warning: 'count' in '${domain}' is set only with -currentHost, so it probably belongs under currentHost`,
         )
+      }),
+    TIMEOUT_MS,
+  )
+
+  // Only plan, because applying would change this Mac's own hotkeys.
+  it(
+    "should plan the hotkeys section over the same raw hotkey",
+    async () =>
+      withDomain(async (domain) => {
+        const run = await runTsinfra("plan", domain, "defaults-test-hotkeys")
+        expectExit(run, 2)
+        expect(run.output).toMatch(HOTKEY_PLAN)
+        expect(run.output).toContain("enabled: (none) -> raw")
       }),
     TIMEOUT_MS,
   )

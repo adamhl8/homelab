@@ -1,8 +1,26 @@
 import type { MacosDefaults } from "#hosts/integrations/macos/defaults/value.ts"
 
 export const MACOS_DEFAULTS = {
+  hotkeys: {
+    // Disable this one because AltTab uses the shortcut.
+    moveFocusToNextWindow: { enabled: false },
+    // Disable the screenshot hotkeys because Shottr takes screenshots instead.
+    savePictureOfScreenAsAFile: { enabled: false },
+    copyPictureOfScreenToTheClipboard: { enabled: false },
+    savePictureOfSelectedAreaAsAFile: { enabled: false },
+    copyPictureOfSelectedAreaToTheClipboard: { enabled: false },
+    // Disable this one because Raycast uses the shortcut.
+    showSpotlightSearch: { enabled: false },
+    showFinderSearchWindow: { enabled: false },
+    dictation: { enabled: false },
+    gameOverlay: { enabled: false },
+    // Move this one off its default, Cmd-Shift-Space, because 1Password's Quick Access uses that.
+    askSiriAboutActiveWindow: { enabled: true, shortcut: ["control", "option", "command", "`"] },
+  },
   NSGlobalDomain: {
     AppleActionOnDoubleClick: "None",
+    // Keep the default icon style in its light variant, even though the interface is Dark.
+    AppleIconAppearanceTheme: "RegularLight",
     AppleInterfaceStyle: "Dark",
     AppleKeyboardUIMode: 1,
     ApplePressAndHoldEnabled: false,
@@ -18,7 +36,9 @@ export const MACOS_DEFAULTS = {
     "com.apple.swipescrolldirection": false,
     "com.apple.trackpad.forceClick": false,
   },
+  // Set both `ActuateDetents` and `ForceSuppressed` because "Force Click and haptic feedback" is stored as the two.
   "com.apple.AppleMultitouchTrackpad": {
+    ActuateDetents: 0,
     Clicking: true,
     ForceSuppressed: true,
   },
@@ -104,5 +124,10 @@ export const MACOS_DEFAULTS = {
     uploadMode: "none",
     windowShadow: "transparent",
     windowSolidColor: "#404448",
+  },
+  currentHost: {
+    "com.apple.screensaver": {
+      idleTime: 0,
+    },
   },
 } satisfies MacosDefaults

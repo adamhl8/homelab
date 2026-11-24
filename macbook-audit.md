@@ -24,7 +24,7 @@ destination, and Desktop/Documents are not in iCloud.
 
 ## 1. New integrations (or extensions of existing ones)
 
-- [ ] **Extend `macosDefaults` to cover what it can't write today.** It handles scalar values in
+- [x] **Extend `macosDefaults` to cover what it can't write today.** It handles scalar values in
       the normal domain only. Several items below need more:
   - `-currentHost` domains (modifier remap, screensaver idle time, tap to click)
   - dict and array values (symbolic hotkeys, Color Picker formats, IINA plugin order)
@@ -44,22 +44,26 @@ destination, and Desktop/Documents are not in iCloud.
       Leave out Drata Agent and Acrobat Collaboration Synchronizer, which their installers add.
       The list also has five apps you no longer have (section 6).
 
-- [ ] **System keyboard shortcuts** (`com.apple.symbolichotkeys`, `AppleSymbolicHotKeys`). These
+- [x] **System keyboard shortcuts** (`com.apple.symbolichotkeys`, `AppleSymbolicHotKeys`). These
       are the ones you changed. Copy each entry's exact value from
       `defaults read com.apple.symbolichotkeys`, then run
       `/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u`
       so they apply without a logout.
-  - 64 and 65 disabled: Spotlight (Cmd-Space) and Finder search (Cmd-Opt-Space). Raycast's hotkey
-    is Cmd-Space, so this one matters.
-  - 28 to 31 disabled: the Cmd-Shift-3/4 screenshot shortcuts, for Shottr.
-  - 27 disabled: move focus to next window (Cmd-`). 263 enabled with Cmd-Opt-Shift-`.
-  - 61 enabled: select next input source (Ctrl-Opt-Space). Confirm.
-  - 164, 176 (Siri), 260 disabled. I couldn't identify 164 and 260 with confidence.
+  - [x] 64 and 65 disabled: Spotlight (Cmd-Space) and Finder search (Cmd-Opt-Space). Raycast's
+        hotkey is Cmd-Space, so this one matters. The defaults integration runs `activateSettings -u`
+        after a hotkey change.
+  - [x] 28 to 31 disabled: the Cmd-Shift-3/4 screenshot shortcuts, for Shottr.
+  - [x] 27 disabled: move focus to next window (Cmd-`), which AltTab uses.
+  - [x] 263 enabled on Ctrl-Opt-Cmd-`: "Ask Siri about active window". Moved off its default,
+        Cmd-Shift-Space, which 1Password's Quick Access uses.
+  - [x] Left out: 61, select next input source (Ctrl-Opt-Space), which is macOS's default shortcut.
+  - [x] 260 (Game Overlay, Cmd-Esc) and 164 disabled. 164 is probably Dictation, but Apple's table
+        doesn't list it.
+  - [x] Deferred: 176, with the rest of Siri (section 3).
+  - Names and default shortcuts for most IDs:
+    `/System/Library/ExtensionKit/Extensions/KeyboardSettings.appex/Contents/Resources/en.lproj/DefaultShortcutsTable.xml`
 
-- [ ] **Modifier key remap for the Logitech keyboard.** Cmd and Option are swapped on both sides
-      for vendor 1133, product 49948. It lives in `-currentHost` `NSGlobalDomain` as
-      `com.apple.keyboard.modifiermapping.1133-49948-0`. It takes effect after the keyboard
-      reconnects or you log in again.
+- [x] Left out: the Cmd and Option swap for the Logitech keyboard. Not used anymore.
 
 - [ ] **Printer.** Canon TS6400 over AirPrint, so it's one `lpadmin` call:
       `lpadmin -p Canon_TS6400_series -E -v 'dnssd://Canon%20TS6400%20series._ipps._tcp.local./?uuid=00000000-0000-1000-8000-0018d310e9c4' -m everywhere`.
@@ -120,16 +124,24 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
 
 **macOS**
 
-- [ ] `com.apple.AppleMultitouchTrackpad` `ActuateDetents: 0`
-- [ ] `-currentHost` `NSGlobalDomain` `com.apple.mouse.tapBehavior: 1` (tap to click at the
-      login window, the partner of the `Clicking` you already set, needs `-currentHost`)
-- [ ] `-currentHost` `com.apple.screensaver` `idleTime: 0` (screensaver never starts, needs
-      `-currentHost`)
-- [ ] Confirm: `NSGlobalDomain` `NSAutoFillHeuristicControllerEnabled: false`,
-      `shouldShowRSVPDataDetectors: false`, `AppleIconAppearanceTheme: "RegularLight"`
-- [ ] Confirm: Siri. `com.apple.Siri` has `VoiceTriggerUserEnabled: false` and its keyboard
-      shortcut disabled, but `com.apple.assistant.support` `Assistant Enabled` is `true`. Decide
-      what you want, then write those.
+- [x] `com.apple.AppleMultitouchTrackpad` `ActuateDetents: 0` (the other half of "Force Click and
+      haptic feedback" off, with `ForceSuppressed`)
+- [x] Left out: `-currentHost` `NSGlobalDomain` `com.apple.mouse.tapBehavior: 1`. `Clicking` is the
+      tap to click setting. This one is a user default, which the login window can't read before
+      login, and nothing shows it's needed. If tap to click is off after a reinstall, add it.
+- [x] `-currentHost` `com.apple.screensaver` `idleTime: 0` (Lock Screen, "Start Screen Saver when
+      inactive": Never)
+- [x] `NSGlobalDomain` `AppleIconAppearanceTheme: "RegularLight"` (Icon & widget style, light
+      variant). The other two keys aren't settings: `NSAutoFillHeuristicControllerEnabled` is dead
+      on macOS 27 (section 6), and `shouldShowRSVPDataDetectors` is a cache iCloud's
+      `CloudSubscriptionFeatures` daemon writes.
+- [ ] Deferred to the next macOS reinstall: Siri. Want "Listen for" and the keyboard shortcut off.
+      `Assistant Enabled` isn't managed. Until then, set both by hand. Run `bask defaults-diff`
+      while toggling each one, then test that writing the keys works.
+  - "Listen for": `com.apple.Siri` `VoiceTriggerUserEnabled` or `com.apple.voicetrigger`
+    `VoiceTrigger Enabled`. CIS's macOS 26 benchmark says only the GUI can turn it off.
+  - Shortcut: `com.apple.Siri` `KeyboardShortcutSAE`, `KeyboardShortcutPreSAE`, or symbolic hotkey
+    176, which has the same shape as `KeyboardShortcutSAE`.
 
 **Already-managed apps, keys not yet in the file**
 
@@ -225,6 +237,9 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
 - Fish: the `sponge_*` universal variables (sponge isn't in `fish_plugins`), five stale
   `fishd.tmp.*` files, and `fish_user_paths` (`config.fish` already adds `~/.local/bin`).
 - `~/.config/zed/settings_backup.json`.
+- `NSAutoFillHeuristicControllerEnabled` in `NSGlobalDomain`: a global copy of the macOS 26.0
+  AutoFill lag workaround. macOS 27's AppKit doesn't read it (it reads `NSAutoFillHeuristicsEnabled`).
+  `defaults delete -g NSAutoFillHeuristicControllerEnabled`.
 
 ## 7. Looked at and skipped
 

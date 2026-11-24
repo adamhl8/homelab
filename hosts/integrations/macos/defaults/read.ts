@@ -22,6 +22,8 @@ const storedValueScope = scope({
 /** A stored preference value as the read script prints it, with data as `{ $data: base64 }`. */
 export type StoredValue = typeof storedValueScope.storedValue.infer
 
+export type StoredDict = typeof storedValueScope.storedDict.infer
+
 /** What the read script prints: each domain's stored values by key, leaving out an unset key. */
 export type StoredDefaults = typeof storedValueScope.storedDefaults.infer
 
@@ -71,14 +73,14 @@ export const readPreferences = (jxa: PreferencesJxa, keys: ScopedDomains<string[
     if (object.isKindOfClass($.NSDictionary)) {
       const dict: Record<string, unknown> = {}
       const dictKeys = object.allKeys
-      for (let index = 0; index < dictKeys.count; index++) {
+      for (let index = 0; index < Number(dictKeys.count); index++) {
         const dictKey = dictKeys.objectAtIndex(index)
         dict[dictKey.js] = toStored(object.objectForKey(dictKey))
       }
       return dict
     }
     if (object.isKindOfClass($.NSArray))
-      return Array.from({ length: object.count }, (_, index) => toStored(object.objectAtIndex(index)))
+      return Array.from({ length: Number(object.count) }, (_, index) => toStored(object.objectAtIndex(index)))
     return ObjC.deepUnwrap(object)
   }
 

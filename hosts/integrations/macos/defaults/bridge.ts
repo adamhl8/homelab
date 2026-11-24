@@ -3,7 +3,8 @@ import type { ObjCBridge, ObjCRef } from "#hosts/integrations/macos/shared/jxa.t
 /** The parts of the JXA bridge that the preferences scripts use. */
 export interface PreferencesJxa {
   $: {
-    (value: string): NSObjectRef
+    /** Returns `nil` when called without a value. */
+    (value?: string): NSObjectRef
     NSArray: ObjCRef
     NSDictionary: ObjCRef
     NSData: ObjCRef & {
@@ -48,7 +49,9 @@ export interface NSObjectRef extends ObjCRef {
   objectForKey: (key: NSObjectRef) => NSObjectRef
   mutableCopy: NSObjectRef
   setObjectForKey: (value: NSObjectRef, key: NSObjectRef) => void
-  count: number
+  removeObjectForKey: (key: NSObjectRef) => void
+  // Type this as `unknown` because the bridge hands back a string for it.
+  count: unknown
   objectAtIndex: (index: number) => NSObjectRef
   addObject: (value: NSObjectRef) => void
 }

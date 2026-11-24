@@ -11,6 +11,7 @@ const config = knipConfig({
     "hosts/*.ts!",
     "hosts/files/.prettierrc.mjs!",
     "hosts/files/bin/*.ts!",
+    "hosts/integrations/macos/defaults/hotkeys/generate.ts!",
     "incus/homepage/env.ts!",
     "metal/serve.ts!",
     "tv/build.ts!",

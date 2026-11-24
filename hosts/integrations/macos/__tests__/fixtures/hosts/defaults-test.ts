@@ -21,7 +21,14 @@ export default host({ name: `defaults-test-${domain}`, target: "@local" }, async
       text: 'q"$\\\n⌘',
       list: ["b", "a"],
       blob: data("AAEC"),
-      dict: { keep: { nested: 1 }, shortcut: { secureData: data("AAEC"), string: "⌘" } },
+      // oxlint-disable-next-line unicorn/no-null - `null` is how a setting removes a key
+      gone: null,
+      dict: {
+        keep: { nested: 1 },
+        shortcut: { secureData: data("AAEC"), string: "⌘" },
+        // oxlint-disable-next-line unicorn/no-null - `null` is how a setting removes a key
+        cleanup: { stale: null },
+      },
     },
   })
 })
