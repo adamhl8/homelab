@@ -31,6 +31,13 @@
   and overwrites `com.apple.launchservices.secure.plist` from that state, so a `defaults write ... LSHandlers` entry it
   didn't load reads as set until `lsd` next saves, then vanishes. `fileHandlers` calls
   `LSCopyDefaultRoleHandlerForContentType` and `LSSetDefaultRoleHandlerForContentType` through JXA instead.
+- **Keep `fileHandlers` to lists of extensions, and decide which ones in `hosts/macbook/file-handlers.ts`.** No rule for
+  "everything an app opens" fits every app. IINA's document types rank GIFs and folders as its default, so its rule
+  reads its imported types instead, like its own button does. `readInfoPlist` only fetches a key, and each app's rule is
+  its own function.
+- **Set only an extension's preferred type,** because that's the type its files get. The other types that list it can be
+  the preferred type of another extension.
+- **Keka comes from its cask, not the App Store,** because the VM test skips App Store apps.
 - **Write JXA as typed TypeScript functions, not strings.** `toJxa` in `hosts/integrations/macos/shared/jxa.ts` sends
   `fn.toString()` to `osascript` through `env`, because Bun strips the types on load. Each function must be
   self-contained, because only its own source reaches `osascript`.

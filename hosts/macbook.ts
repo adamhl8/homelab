@@ -19,6 +19,7 @@ import { HOSTS, REPO } from "#hosts/lib/paths.ts"
 import { secret } from "#hosts/lib/sops.ts"
 import { BREW_PACKAGES } from "#hosts/macbook/brew.ts"
 import { DOTFILES } from "#hosts/macbook/dotfiles.ts"
+import { readFileHandlers } from "#hosts/macbook/file-handlers.ts"
 import { MACOS_DEFAULTS } from "#hosts/macbook/macos-defaults.ts"
 
 export default host(
@@ -27,7 +28,7 @@ export default host(
     await hostname(h, "adam-macbook", "Adam’s MacBook Pro")
 
     // Install brew packages first because later steps use tools from them, like `gh`, `dockutil`, and `fish`.
-    await brewPackages(h, BREW_PACKAGES, {
+    const brewResult = await brewPackages(h, BREW_PACKAGES, {
       updateBrew: true,
       upgrade: true,
       greedy: true,
@@ -63,9 +64,9 @@ export default host(
 
     const defaultsResult = await macosDefaults(h, MACOS_DEFAULTS)
 
-    // Leave out `public.folder`, because macOS lets only Finder handle folders.
+    // Leave out folders, because macOS lets only Finder handle them.
     // `NSFileViewer` in `MACOS_DEFAULTS` sends Reveal in Finder to ForkLift instead.
-    const handlersResult = await fileHandlers(h, { "com.adobe.pdf": "com.adobe.Acrobat.Pro" })
+    const handlersResult = await fileHandlers(h, await readFileHandlers(h), { needs: [brewResult] })
 
     // Leave Ice, AltTab, and Shottr running because `killall` doesn't relaunch them, and they read defaults on launch.
     await h.run(

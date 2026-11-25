@@ -18,10 +18,6 @@ the VM has no Apple ID.
   a fresh machine.
 - Not covered by layer -1, by nature: `aws sso login --profile adamhl8` (browser), and the
   passphrase itself.
-- **Make Keka the default for archives.** The 2024 installer ran Keka's external helper
-  (`https://d.keka.io/helper`) with `--set-as-default`. This Mac has Keka (`com.aone.keka`) on
-  ~85 archive types, but `fileHandlers` only sets folders and PDF, so a fresh machine won't get
-  it. Either run the helper once as a step, or add the main archive UTIs to `fileHandlers`.
 - **Log Docker into `ghcr.io`.** Every installer from 2023 to 2024 did this. This Mac still has
   the login in its keychain, but nothing sets it up on a fresh one, and `github_ghcr_token` is
   gone from the vault. If images still get pushed there, pipe a token into

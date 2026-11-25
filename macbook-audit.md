@@ -32,9 +32,9 @@ destination, and Desktop/Documents are not in iCloud.
   - keys with spaces need quoting in the `defaults write` command
 
 - [ ] **Login items** (System Settings, General, Login Items, "Open at Login"). Nothing manages
-      this list today. Want these 7:
+      this list today. Want these 6:
 
-      Raycast, Shottr, OrbStack, Pure Paste, Menu Bar Calendar, Onigiri, Signal Shifter
+      Raycast, Shottr, OrbStack, Pure Paste, Menu Bar Calendar, Signal Shifter
 
       System Events can read and write the list:
       `osascript -e 'tell application "System Events" to get the name of every login item'` to
@@ -42,7 +42,7 @@ destination, and Desktop/Documents are not in iCloud.
       to add. On a fresh Mac, the first run asks permission for the terminal to control System
       Events. That's one click, and it belongs in section 5.
       Leave out Drata Agent and Acrobat Collaboration Synchronizer, which their installers add.
-      The list also has five apps you no longer have (section 6).
+      The list also has six apps you no longer have (section 6).
 
 - [x] **System keyboard shortcuts** (`com.apple.symbolichotkeys`, `AppleSymbolicHotKeys`). These
       are the ones you changed. Copy each entry's exact value from
@@ -145,40 +145,50 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
 
 **Already-managed apps, keys not yet in the file**
 
-- [ ] Shottr: the hotkeys `KeyboardShortcuts_area`, `_anyWindow`, `_scrolling`, `_ocr` (JSON
-      strings), `KeyboardShortcuts_fullscreen: false`, `afterGrabCopy: true`,
-      `afterGrabSave: true`, `afterGrabShow: false`, `copyOnEsc: true`,
-      `thumbnailClosing: "manual"`, `cmdQAction: "close"`, `colorFormat: "HEX"`,
-      `expandableCanvas: true`, `customBackdropColor`, `customDrawingColor`, `scrollingSpeed: 2`
-- [ ] Ice: `ShowOnScroll: true`, `ShowSectionDividers: false`, `UseIceBar: false`,
-      `ShowOnHoverDelay: 0.2`, `TempShowInterval: 15`
-- [ ] AltTab: `holdShortcut` and `holdShortcut2` (archived data, needs the extension)
+- [x] Shottr: the hotkeys `KeyboardShortcuts_area`, `_anyWindow`, `_scrolling`, `_ocr` (JSON
+      strings), and `KeyboardShortcuts_fullscreen: false`
+- [x] Shottr: `afterGrabCopy: true`, `afterGrabSave: true`, `afterGrabShow: false`, `copyOnEsc: true`,
+      `thumbnailClosing: "manual"`, `cmdQAction: "close"`
+- [x] Left out: Shottr's `expandableCanvas: true`, `scrollingSpeed: 2`, `colorFormat: "HEX"`,
+      `customBackdropColor`, and `customDrawingColor`, which are probably defaults.
+- [ ] Deferred: Ice, until you've picked its options. It isn't running now, and its settings last
+      changed in November 2025. Of the keys in `macos-defaults.ts`, only `AutoRehide: false` and
+      `ItemSpacingOffset: -8` differ from its defaults (0.11.12), so drop the other nine then. The five
+      from this audit are defaults: `ShowOnScroll: true`, `ShowSectionDividers: false`,
+      `UseIceBar: false`, `ShowOnHoverDelay: 0.2`, `TempShowInterval: 15`.
+- [x] AltTab: `holdShortcut` and `holdShortcut2`. Six keys already in the file were its defaults
+      (11.10.2), so they're gone.
 
 **Other apps**
 
-- [ ] ForkLift: `theme: "DefaultDark"`, `TerminalApplication: 5`, `alwaysShowTabbar: true`,
-      `listViewAlternatingBackground: true`, `restoreTabs: false`, `handleArchives: false`,
-      `cloudSync: false`, `infoMode: 1`. The sidebar favorites are binary blobs, so set those
-      by hand.
-- [ ] IINA: `actionAfterLaunch: 1`, `quitWhenNoOpenedWindow: true`, `recordPlaybackHistory: false`,
-      `showRemainingTime: true`, `hardwareDecoder: 2`, `enableAdvancedSettings: 1`, the four
-      `PluginEnabled.<id>: true` keys, and `PluginOrder` (array, needs the extension)
-- [ ] Pure Paste: `hideMenuBarIcon: true`, `trimLeadingAndTrailingWhitespace: true`,
+- [x] ForkLift: `TerminalApplication: 5`, `alwaysShowTabbar: true`, `listViewAlternatingBackground: true`,
+      `restoreTabs: false`, `handleArchives: false`. The sidebar favorites are binary blobs, so set
+      those by hand.
+- [x] Left out: ForkLift's `theme: "DefaultDark"` and `cloudSync: false`, which are probably defaults,
+      and `infoMode`, which changes by itself (`1` in the audit, `0` now).
+- [x] IINA: `actionAfterLaunch: 1`, `quitWhenNoOpenedWindow: true`, `recordPlaybackHistory: false`,
+      `recordRecentFiles: false`, `showRemainingTime: true`, `hardwareDecoder: 2`,
+      `enableAdvancedSettings: 1`. Left out `enableLogging: true`.
+- [ ] IINA: the four `PluginEnabled.<id>: true` keys and `PluginOrder`. Do these with the plugins
+      (section 1).
+- [x] Pure Paste: `hideMenuBarIcon: true`, `trimLeadingAndTrailingWhitespace: true`,
       `automaticallyClearFormatting: false`, `KeyboardShortcuts_clearFormatting` (JSON string)
-- [ ] Menu Bar Calendar: `menuBarIcon: "date"`, `calendarDayClickAction: "showInCalendar"`,
-      `dimWeekend: false`, `showWeekNumbers: false`
-- [ ] Onigiri: `launchAtLogin: true`, `autoMute: true`, `iconStyle: "expanded"`,
-      `presetTimerOne: 10`, `presetTimerTwo: 15`, `presetTimerThree: 20`, `alarmVolume: 0.5`
-- [ ] AudioWrangler: `showMenuBarIcon: false`, `prependNewDevices: false`, and the
-      `inputDevices`/`outputDevices` priority lists (JSON strings tied to your headsets and mic)
-- [ ] Color Picker: `shownColorFormats: ["oklch", "rgb", "hsl", "hex"]` (array)
-- [ ] Tailscale: `HideDockIcon: true`, `TailscaleStartOnLogin: true`
-- [ ] ProtonVPN: `ConnectOnDemand: true`, `Firewall: true` (kill switch), `StartOnBoot: false`,
-      `alternativeRouting: true`, `smartProtocol: true`
-- [ ] UTM: `NoQuitConfirmation: true`, `ShowMenuIcon: false`
-- [ ] Keka: it writes every setting, so diffing can't tell your choices from its defaults.
-      Likely yours: `AppearanceShowDockIcon: 0`, `DefaultFormat: "ZIP"`. To find the rest, run
-      `bask defaults-diff` while toggling things in Keka's settings.
+- [x] Menu Bar Calendar: `menuBarIcon: "date"`, `useGoogleCalendar: true`. Checked against a fresh
+      launch. Left out `calendarDayClickAction`, `dimWeekend`, and `showWeekNumbers`, which weren't
+      changed from its defaults.
+- [x] Left out: Onigiri, which you've removed since the audit.
+- [x] AudioWrangler: `showMenuBarIcon: false`, `prependNewDevices: false`. Checked against a fresh launch. Left out the
+      `inputDevices` and `outputDevices` lists, which change with every new device and can hold hardware
+      addresses. Order the devices by hand.
+- [x] Left out: Color Picker. Its settings were reset to check them, and nothing needed changing.
+- [x] Tailscale: `HideDockIcon: true`, `TailscaleStartOnLogin: true`
+- [x] ProtonVPN: `Firewall: true` (kill switch). Left out `alternativeRouting` and `StartOnBoot`, which are
+      defaults (6.5.2), `ConnectOnDemand`, which only records that it has connected, and
+      `smartProtocol`, which needs the system extension approved first.
+- [x] Left out: UTM, which you've removed since the audit.
+- [x] Left out: Keka. A fresh launch writes the same settings, so none of them were changed.
+- [x] File handlers: IINA and Keka open what their own plists say, set by `fileHandlers`. This audit missed
+      IINA's.
 
 ## 4. Packages
 
@@ -229,7 +239,7 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
   and more).
 - `/Library/LaunchDaemons/com.launch.vlabelprinter.plist`: from a label printer app (Labelife)
   that's gone. 2023. It's still enabled and runs `launch-vlabelprinter-task.sh` as root.
-- Login items for apps you no longer have: Loop, Blip, LocalSend, BentoBox, boringBar.
+- Login items for apps you no longer have: Loop, Blip, LocalSend, BentoBox, boringBar, Onigiri.
 - `/Applications/Banking.app`: an empty bundle with no `Contents`.
 - The duplicate Adobe Digital Editions 4.5.
 - `~/bin/incus-update`: a dangling link to `~/homelab/tools/incus-update`, which moved to
@@ -240,6 +250,8 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
 - `NSAutoFillHeuristicControllerEnabled` in `NSGlobalDomain`: a global copy of the macOS 26.0
   AutoFill lag workaround. macOS 27's AppKit doesn't read it (it reads `NSAutoFillHeuristicsEnabled`).
   `defaults delete -g NSAutoFillHeuristicControllerEnabled`.
+- `PluginEnabled.com.example.iina-plugin-template` in `com.colliderli.iina`: the plugin isn't
+  installed. `defaults delete com.colliderli.iina PluginEnabled.com.example.iina-plugin-template`.
 
 ## 7. Looked at and skipped
 

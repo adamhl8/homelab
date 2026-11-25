@@ -97,6 +97,7 @@ export const BREW_PACKAGES = {
     "calibre",
 
     "forklift",
+    "keka",
     "raycast",
     "alt-tab",
     "jordanbaird-ice",
@@ -120,7 +121,6 @@ export const BREW_PACKAGES = {
     "Brother iPrint&Scan": "1193539993",
     "Color Picker": "1545870783",
     KeepTop: "6739556266",
-    Keka: "470158793",
     "Menu Bar Calendar": "1558360383",
     "Pure Paste": "1611378436",
     "Signal Shifter": "6446061552",

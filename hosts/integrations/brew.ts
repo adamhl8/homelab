@@ -18,7 +18,11 @@ interface BrewOptions {
   sudoPassword?: string
 }
 
-/** Installs `packages`, removes anything installed outside them, and cleans up after a change. */
+/**
+ * Installs `packages`, removes anything installed outside them, and cleans up after a change. Returns the install step,
+ * for the `needs` of steps that use what it installs. Leaves out the upgrade step, because upgrades are usually
+ * pending.
+ */
 export const brewPackages = async (h: Host, packages: BrewPackages, options: BrewOptions = {}) => {
   const { updateBrew = false, upgrade = false, greedy = false, force = false, sudoPassword } = options
   const sudo = await setUpBrewSudo(h, sudoPassword)
@@ -35,4 +39,5 @@ export const brewPackages = async (h: Host, packages: BrewPackages, options: Bre
 
   await h.run("Remove unused brew dependencies", "brew autoremove", { after: changeResults })
   await h.run("Remove old brew versions and downloads", "brew cleanup --prune=all --scrub", { after: changeResults })
+  return packagesResult
 }
