@@ -70,8 +70,10 @@ destination, and Desktop/Documents are not in iCloud.
 
 - [ ] **IINA plugins.** Four live in `~/Library/Application Support/com.colliderli.iina/plugins`:
       your `iina-video-cleaner` (from `~/dev/video-cleaner`) plus `ytdl`, `opensub`, and
-      `user-script`. IINA's bundled `iina-plugin` CLI can install them. The enable flags are
-      defaults (section 3).
+      `user-script`. IINA comes with the last three. Yours is installed in IINA's settings from
+      GitHub, as `adamhl8/iina-video-cleaner`. The
+      `iina-plugin` CLI can only create, pack, and link plugins. The enable flags are defaults
+      (section 3). `com.example.iina-plugin-template` is enabled but not installed, so leave it out.
 
 - [ ] **Claude Code skills from the skills CLI.** `gh-stack` and `openscreen-demo` were installed by
       `npx skills` and are recorded in `~/.agents/.skill-lock.json` with their source repos.
@@ -145,34 +147,24 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
 
 **Already-managed apps, keys not yet in the file**
 
-- [x] Shottr: the hotkeys `KeyboardShortcuts_area`, `_anyWindow`, `_scrolling`, `_ocr` (JSON
-      strings), and `KeyboardShortcuts_fullscreen: false`
-- [x] Shottr: `afterGrabCopy: true`, `afterGrabSave: true`, `afterGrabShow: false`, `copyOnEsc: true`,
-      `thumbnailClosing: "manual"`, `cmdQAction: "close"`
-- [x] Left out: Shottr's `expandableCanvas: true`, `scrollingSpeed: 2`, `colorFormat: "HEX"`,
-      `customBackdropColor`, and `customDrawingColor`, which are probably defaults.
-- [ ] Deferred: Ice, until you've picked its options. It isn't running now, and its settings last
-      changed in November 2025. Of the keys in `macos-defaults.ts`, only `AutoRehide: false` and
-      `ItemSpacingOffset: -8` differ from its defaults (0.11.12), so drop the other nine then. The five
-      from this audit are defaults: `ShowOnScroll: true`, `ShowSectionDividers: false`,
-      `UseIceBar: false`, `ShowOnHoverDelay: 0.2`, `TempShowInterval: 15`.
-- [x] AltTab: `holdShortcut` and `holdShortcut2`. Six keys already in the file were its defaults
-      (11.10.2), so they're gone.
+- [x] Shottr: redone from a fresh launch (1.10.0). Four hotkeys, `afterGrab*`, `defaultFolder`,
+      `showIntro`, and `showMenubarIcon`. The other keys in the file are gone.
+- [x] Ice: removed, because it's no longer maintained. Its menu bar spacing is now set directly, with
+      `NSStatusItemSpacing` and `NSStatusItemSelectionPadding` under `currentHost`.
+- [x] AltTab: redone from a fresh launch (11.10.2). Added `appearanceStyle` and `showTitles`, updated
+      the archived shortcut, and dropped `updatePolicy`, which is back at its default.
 
 **Other apps**
 
-- [x] ForkLift: `TerminalApplication: 5`, `alwaysShowTabbar: true`, `listViewAlternatingBackground: true`,
-      `restoreTabs: false`, `handleArchives: false`. The sidebar favorites are binary blobs, so set
-      those by hand.
-- [x] Left out: ForkLift's `theme: "DefaultDark"` and `cloudSync: false`, which are probably defaults,
-      and `infoMode`, which changes by itself (`1` in the audit, `0` now).
-- [x] IINA: `actionAfterLaunch: 1`, `quitWhenNoOpenedWindow: true`, `recordPlaybackHistory: false`,
-      `recordRecentFiles: false`, `showRemainingTime: true`, `hardwareDecoder: 2`,
-      `enableAdvancedSettings: 1`. Left out `enableLogging: true`.
+- [x] ForkLift: redone from a fresh launch (4.7.8). Added the toolbar items, `cloudSync`,
+      `listViewNameColumnSizing`, and `setupDone`, which skips the setup screen.
+- [x] Left out: ForkLift's `theme`, which is its default, and `viewSettings`, one archive that also has
+      the sort order and column widths. ForkLift rewrites it with its keys in a different order.
+- [x] IINA: redone from a fresh launch (1.5.1). Twelve keys, and `hardwareDecoder` and
+      `enableAdvancedSettings` are gone.
 - [ ] IINA: the four `PluginEnabled.<id>: true` keys and `PluginOrder`. Do these with the plugins
       (section 1).
-- [x] Pure Paste: `hideMenuBarIcon: true`, `trimLeadingAndTrailingWhitespace: true`,
-      `automaticallyClearFormatting: false`, `KeyboardShortcuts_clearFormatting` (JSON string)
+- [x] Pure Paste: redone from a fresh launch (1.14.6), with the same four settings as before.
 - [x] Menu Bar Calendar: `menuBarIcon: "date"`, `useGoogleCalendar: true`. Checked against a fresh
       launch. Left out `calendarDayClickAction`, `dimWeekend`, and `showWeekNumbers`, which weren't
       changed from its defaults.
@@ -182,7 +174,7 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
       addresses. Order the devices by hand.
 - [x] Left out: Color Picker. Its settings were reset to check them, and nothing needed changing.
 - [x] Tailscale: `HideDockIcon: true`, `TailscaleStartOnLogin: true`
-- [x] ProtonVPN: `Firewall: true` (kill switch). Left out `alternativeRouting` and `StartOnBoot`, which are
+- [x] ProtonVPN: `Firewall: true` (kill switch) and `NetShieldadamhl: 0` (off). Left out `alternativeRouting` and `StartOnBoot`, which are
       defaults (6.5.2), `ConnectOnDemand`, which only records that it has connected, and
       `smartProtocol`, which needs the system extension approved first.
 - [x] Left out: UTM, which you've removed since the audit.
@@ -194,14 +186,14 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
 
 - [ ] Apps installed outside brew. For each, check `brew info --cask <name>` and add the cask, or
       drop the app:
-  - Claude (cask `claude`)
+  - Claude: added (cask `claude`).
   - TinkerTool (`tinkertool`)
   - Adobe Digital Editions (`adobe-digital-editions`). Two copies are installed, 4.5 and
     current.
   - vibe, Openscreen, Archon App, Video DownloadHelper CoApp: unsure there's a cask for these
-- [ ] **Claude Code CLI.** Installed with the native installer to `~/.local/bin/claude`, and
-      nothing in the repo installs it. Either add the installer as a step (it self-updates) or
-      use the `claude-code` cask.
+- [x] **Claude Code CLI.** Uses the `claude-code@latest` cask, with
+      `CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE` in its settings so it updates itself. After the next
+      apply, remove the native install: `~/.local/bin/claude` and `~/.local/share/claude`.
 - [ ] **Node.** `fnm` is in brew, but no Node version is installed on a fresh Mac, so `npm` and
       `npx` don't exist. This Mac has v26.10.0 (default) and v22.23.3. Add an ensure step:
       `fnm install 26 && fnm default 26`.
@@ -216,12 +208,30 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
   `docker login` for ghcr.io, Docker Hub, and registry.vulcan.mil (Docker keeps these in the
   keychain).
 - **Licenses:** ForkLift and Shottr store theirs in defaults (`registrationData`, `kc-license`).
+  AltTab Pro is in its keychain, and the titles style and second shortcut need it.
   Keep the keys in 1Password and enter them by hand.
-- **Privacy permissions:** Accessibility, Screen Recording, and Full Disk Access for AltTab, Ice,
+- **Privacy permissions:** Accessibility, Screen Recording, and Full Disk Access for AltTab,
   LinearMouse, Raycast, Shottr, Ghostty, and others. macOS only allows granting these by hand or
   through MDM.
 - **Wi-Fi configuration profile** (`wifi.cloudpath.net`): installed through that network's own
   onboarding.
+- **Shottr's save folder:** choose Documents again in its settings. Shottr is sandboxed and also
+  stores a bookmark to the folder. `defaultFolder` alone might not be enough (untested).
+- **ForkLift's default view options:** text size 14, show hidden files, always calculate sizes.
+- **ForkLift's favorites:** both are in the Favorites group, with Local Path, Base URL, and Note empty.
+
+  | Field       | NAS                                                               | NAS (smb)     |
+  | ----------- | ----------------------------------------------------------------- | ------------- |
+  | Protocol    | Local                                                             | SMB           |
+  | Server      |                                                                   | `incus.lan`   |
+  | Port        |                                                                   | 445           |
+  | Username    |                                                                   | `adam`        |
+  | Password    |                                                                   | Enter by hand |
+  | Path        | `/Volumes/100.100.100.100/adamhl8.github/incus-tailscale/storage` | `/storage`    |
+  | Color Label | Blue                                                              | Orange        |
+
+  NAS is a folder on the Tailscale share, so mount `http://100.100.100.100:8080/` before adding it.
+
 - **Raycast import:** double-click the `.rayconfig` from section 2.
 - **Drata agent:** enrollment.
 - **"Launch at login" toggles inside 1Password and AudioWrangler.** They register themselves with
@@ -273,7 +283,7 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
 - Claude Desktop config: preferences only, no MCP servers. `~/.claude.json`: app state.
 - `~/.config/gh/hosts.yml`, `~/.docker/config.json`: auth (section 5).
 - `~/.kube`, `~/.terraform.d`: empty.
-- Menu bar item visibility (Battery, Wi-Fi): laptop defaults. Ice handles the rest.
+- Menu bar item visibility (Battery, Wi-Fi): laptop defaults.
 - OrbStack's `~/bin` and `/usr/local/bin` links: OrbStack recreates them.
 - Google updater LaunchAgents: come back with the Chrome cask.
 - Background tasks (Claude, Discord, Ghostty, Obsidian, OrbStack, Signal, Slack, Zed, Zen,

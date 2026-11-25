@@ -68,7 +68,7 @@ export default host(
     // `NSFileViewer` in `MACOS_DEFAULTS` sends Reveal in Finder to ForkLift instead.
     const handlersResult = await fileHandlers(h, await readFileHandlers(h), { needs: [brewResult] })
 
-    // Leave Ice, AltTab, and Shottr running because `killall` doesn't relaunch them, and they read defaults on launch.
+    // Leave AltTab and Shottr running because `killall` doesn't relaunch them, and they read defaults on launch.
     await h.run(
       "Restart Dock, Finder, and Control Center",
       async ({ inspect }) => {

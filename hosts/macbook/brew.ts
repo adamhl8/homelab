@@ -75,6 +75,8 @@ export const BREW_PACKAGES = {
 
     "ghostty",
     "zed",
+    "claude-code@latest",
+    "claude",
     "orbstack",
 
     "zen",
@@ -100,7 +102,6 @@ export const BREW_PACKAGES = {
     "keka",
     "raycast",
     "alt-tab",
-    "jordanbaird-ice",
     "linearmouse",
     "shottr",
     "music-decoy",

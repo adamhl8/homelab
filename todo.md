@@ -18,6 +18,9 @@ the VM has no Apple ID.
   a fresh machine.
 - Not covered by layer -1, by nature: `aws sso login --profile adamhl8` (browser), and the
   passphrase itself.
+- **Replace the wait in `fileHandlers` once tsinfra has a manual step.** macOS asks the user before each handler
+  change, so the fix waits up to 5 minutes for the prompts to be approved (`waitForHandlers`). A step that tsinfra
+  provides for this, one that tells the user what to do and waits for them, should take its place.
 - **Log Docker into `ghcr.io`.** Every installer from 2023 to 2024 did this. This Mac still has
   the login in its keychain, but nothing sets it up on a fresh one, and `github_ghcr_token` is
   gone from the vault. If images still get pushed there, pipe a token into

@@ -31,6 +31,12 @@
   and overwrites `com.apple.launchservices.secure.plist` from that state, so a `defaults write ... LSHandlers` entry it
   didn't load reads as set until `lsd` next saves, then vanishes. `fileHandlers` calls
   `LSCopyDefaultRoleHandlerForContentType` and `LSSetDefaultRoleHandlerForContentType` through JXA instead.
+- **A handler change only counts once macOS has applied it.** On macOS 27, Launch Services treats every content type
+  we've tried as protected, so a call from `osascript` returns success but only asks `CoreServicesUIAgent` to prompt the
+  user. The agent applies the change after they agree. `fileHandlers` sends every change at once, because macOS groups
+  some into one prompt, then `waitForHandlers` polls until they've all taken effect. IINA's own button makes the same
+  call and gets the same prompts. The log shows the decision as
+  `_LSCheckEntitlementValueForChangingDefaultHandler: result=NO: scheme or content type is protected`.
 - **Keep `fileHandlers` to lists of extensions, and decide which ones in `hosts/macbook/file-handlers.ts`.** No rule for
   "everything an app opens" fits every app. IINA's document types rank GIFs and folders as its default, so its rule
   reads its imported types instead, like its own button does. `readInfoPlist` only fetches a key, and each app's rule is

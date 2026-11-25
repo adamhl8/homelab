@@ -19,6 +19,9 @@ await fileHandlers(
 - **Pass the step that installs the apps as `needs`.** On a fresh Mac the plan then waits for it. Without `needs`, the
   plan fails on an app that isn't installed yet.
 - **List only what another app would open.** An app usually gets a type by itself when no other app claims it.
+- **macOS asks before each change.** Apply sends every change at once, then waits up to 5 minutes for you to agree in
+  macOS's prompts. Nothing can agree for you. One prompt can cover more than one extension. The step fails and lists
+  what's left when time runs out, and also when you choose to keep the current app.
 - **The plan fails** when an app isn't installed, an extension is listed under two apps, or macOS doesn't know the
   extension.
 

@@ -4,9 +4,14 @@ import { toCheckRecord, toExtensionApps } from "#hosts/integrations/macos/file-h
 import {
   handlerLookupsSchema,
   lookUpHandlers,
+  pendingExtensionsSchema,
   setHandlers,
+  waitForHandlers,
 } from "#hosts/integrations/macos/file-handlers/launch-services.ts"
 import { OSASCRIPT, toJxa } from "#hosts/integrations/macos/shared/jxa.ts"
+
+// Give the user time to answer a prompt for each change.
+const APPROVAL_TIMEOUT_MINUTES = 5
 
 interface FileHandlersOptions {
   /** The steps that install the apps. The plan waits for them instead of failing on an app that isn't there yet. */
@@ -32,8 +37,19 @@ export const fileHandlers = async (h: Host, handlers: Record<string, string[]>, 
       return toCheckRecord(extensionApps, validLookups)
     },
     fix: async ({ exec }, { unmet }) => {
-      const script = toJxa(setHandlers, unmet)
-      await exec(OSASCRIPT, { env: { SCRIPT: script } })
+      // Send every request at once, because macOS groups some of them into one prompt.
+      const setScript = toJxa(setHandlers, unmet)
+      await exec(OSASCRIPT, { env: { SCRIPT: setScript } })
+
+      const waitScript = toJxa(waitForHandlers, unmet, APPROVAL_TIMEOUT_MINUTES * 60)
+      const waitOutput = await exec(OSASCRIPT, { env: { SCRIPT: waitScript } })
+      const validPending = pendingExtensionsSchema.assert(waitOutput)
+      const pendingList = validPending.join(", ")
+      if (validPending.length > 0) {
+        throw new Error(
+          `The changes for these extensions weren't approved in macOS's prompts within ${APPROVAL_TIMEOUT_MINUTES} minutes: ${pendingList}`,
+        )
+      }
     },
   })
 }
