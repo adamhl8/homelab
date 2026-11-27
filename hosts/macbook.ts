@@ -14,6 +14,7 @@ import { dock } from "#hosts/integrations/macos/dock.ts"
 import { fileHandlers } from "#hosts/integrations/macos/file-handlers.ts"
 import { power } from "#hosts/integrations/macos/power.ts"
 import { wallpaper } from "#hosts/integrations/macos/wallpaper.ts"
+import { nodeVersions } from "#hosts/integrations/node.ts"
 import { sshKeys } from "#hosts/integrations/ssh.ts"
 import { HOSTS, REPO } from "#hosts/lib/paths.ts"
 import { secret } from "#hosts/lib/sops.ts"
@@ -37,6 +38,8 @@ export default host(
     })
 
     await bunGlobals(h, "@adamhl8/bask", "tsinfra", "@adamhl8/declutter", "delete-refs", "pnpm@11", "turbo")
+
+    await nodeVersions(h, ["latest", "22"], { default: "latest", needs: [brewResult] })
 
     await iosevkaFonts(h, { githubToken: await secret("gh_token") })
 

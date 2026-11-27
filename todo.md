@@ -18,6 +18,8 @@ the VM has no Apple ID.
   a fresh machine.
 - Not covered by layer -1, by nature: `aws sso login --profile adamhl8` (browser), and the
   passphrase itself.
+- **Retire `hosts/files/bin/system-update.ts`.** Move what it still does into `hosts/macbook.ts`, then delete it.
+  Brew, the bun globals, and Node are covered by apply already. `fisher update` is what's left.
 - **Replace the wait in `fileHandlers` once tsinfra has a manual step.** macOS asks the user before each handler
   change, so the fix waits up to 5 minutes for the prompts to be approved (`waitForHandlers`). A step that tsinfra
   provides for this, one that tells the user what to do and waits for them, should take its place.

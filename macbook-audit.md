@@ -194,9 +194,8 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
 - [x] **Claude Code CLI.** Uses the `claude-code@latest` cask, with
       `CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE` in its settings so it updates itself. After the next
       apply, remove the native install: `~/.local/bin/claude` and `~/.local/share/claude`.
-- [ ] **Node.** `fnm` is in brew, but no Node version is installed on a fresh Mac, so `npm` and
-      `npx` don't exist. This Mac has v26.10.0 (default) and v22.23.3. Add an ensure step:
-      `fnm install 26 && fnm default 26`.
+- [x] **Node.** `nodeVersions` installs the newest `latest` and `22` with `fnm`, makes `latest` the
+      default, and removes every other version. `system-update.ts` no longer touches Node.
 - [ ] **Rust.** `rustup` is in brew but ships no toolchain. Add `rustup default stable`.
 - [ ] Hermes agent (`~/.hermes`, with wrappers in `~/.local/bin`). Installed by its own script.
       Keep it with an install step, or drop it.

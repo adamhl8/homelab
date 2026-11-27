@@ -12,6 +12,12 @@
   command output. Command output in a known format, like package names, can go in as `"${name}"` too. Don't pull in an escaping helper like `Bun.$.escape`. This is looser than tsinfra's README, which
   sends a path with spaces through `env` too.
 
+## Node (`hosts/integrations/node.ts`)
+
+- **Never use `fnm`'s own "latest".** `fnm list-remote --latest` and `fnm install --latest` include pre-releases, like
+  `v27.0.0-alpha`. `nodeVersions` reads Node's release index instead, and matches specs with Bun's `semver`, whose `*`
+  range leaves pre-releases out.
+
 ## macOS (`hosts/macbook`)
 
 - **Only declare a setting in `macos-defaults.ts` that was chosen on purpose and differs from macOS's default.** Leave out
