@@ -184,13 +184,16 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
 
 ## 4. Packages
 
-- [ ] Apps installed outside brew. For each, check `brew info --cask <name>` and add the cask, or
-      drop the app:
+- [x] Apps installed outside brew:
   - Claude: added (cask `claude`).
-  - TinkerTool (`tinkertool`)
-  - Adobe Digital Editions (`adobe-digital-editions`). Two copies are installed, 4.5 and
-    current.
-  - vibe, Openscreen, Archon App, Video DownloadHelper CoApp: unsure there's a cask for these
+  - Openscreen, Adobe Digital Editions, Video DownloadHelper CoApp: added (casks `openscreen`,
+    `adobe-digital-editions`, `netdownloadhelpercoapp`). The `openscreen` cask already follows the
+    maintained `getopenscreen/openscreen` fork. `Adobe Digital Editions.app` is the installer's own
+    symlink to the 4.5 app, not a second copy.
+  - TinkerTool: `installTinkerTool` in `hosts/macbook/apps/tinkertool.ts` keeps it on the
+    version its product page lists, and fills in the download page's form, because there's no cask.
+  - Archon: `installArchon` installs it from its latest GitHub release, and it updates itself.
+  - vibe: removed, with its 1.6 GB of models.
 - [x] **Claude Code CLI.** Uses the `claude-code@latest` cask, with
       `CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE` in its settings so it updates itself. After the next
       apply, remove the native install: `~/.local/bin/claude` and `~/.local/share/claude`.

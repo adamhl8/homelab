@@ -1,0 +1,45 @@
+{
+  "tag_name": "v9.7.90",
+  "assets": [
+    {
+      "name": "archon-v9.7.90.AppImage",
+      "browser_download_url": "https://github.com/RPGLogs/Uploaders-archon/releases/download/v9.7.90/archon-v9.7.90.AppImage"
+    },
+    {
+      "name": "archon-v9.7.90.dmg",
+      "browser_download_url": "https://github.com/RPGLogs/Uploaders-archon/releases/download/v9.7.90/archon-v9.7.90.dmg"
+    },
+    {
+      "name": "archon-v9.7.90.dmg.blockmap",
+      "browser_download_url": "https://github.com/RPGLogs/Uploaders-archon/releases/download/v9.7.90/archon-v9.7.90.dmg.blockmap"
+    },
+    {
+      "name": "archon-v9.7.90.exe",
+      "browser_download_url": "https://github.com/RPGLogs/Uploaders-archon/releases/download/v9.7.90/archon-v9.7.90.exe"
+    },
+    {
+      "name": "archon-v9.7.90.exe.blockmap",
+      "browser_download_url": "https://github.com/RPGLogs/Uploaders-archon/releases/download/v9.7.90/archon-v9.7.90.exe.blockmap"
+    },
+    {
+      "name": "archon-v9.7.90.zip",
+      "browser_download_url": "https://github.com/RPGLogs/Uploaders-archon/releases/download/v9.7.90/archon-v9.7.90.zip"
+    },
+    {
+      "name": "archon-v9.7.90.zip.blockmap",
+      "browser_download_url": "https://github.com/RPGLogs/Uploaders-archon/releases/download/v9.7.90/archon-v9.7.90.zip.blockmap"
+    },
+    {
+      "name": "latest-linux.yml",
+      "browser_download_url": "https://github.com/RPGLogs/Uploaders-archon/releases/download/v9.7.90/latest-linux.yml"
+    },
+    {
+      "name": "latest-mac.yml",
+      "browser_download_url": "https://github.com/RPGLogs/Uploaders-archon/releases/download/v9.7.90/latest-mac.yml"
+    },
+    {
+      "name": "latest.yml",
+      "browser_download_url": "https://github.com/RPGLogs/Uploaders-archon/releases/download/v9.7.90/latest.yml"
+    }
+  ]
+}

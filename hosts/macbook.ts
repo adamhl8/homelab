@@ -18,6 +18,8 @@ import { nodeVersions } from "#hosts/integrations/node.ts"
 import { sshKeys } from "#hosts/integrations/ssh.ts"
 import { HOSTS, REPO } from "#hosts/lib/paths.ts"
 import { secret } from "#hosts/lib/sops.ts"
+import { installArchon } from "#hosts/macbook/apps/archon.ts"
+import { installTinkerTool } from "#hosts/macbook/apps/tinkertool.ts"
 import { BREW_PACKAGES } from "#hosts/macbook/brew.ts"
 import { DOTFILES } from "#hosts/macbook/dotfiles.ts"
 import { readFileHandlers } from "#hosts/macbook/file-handlers.ts"
@@ -36,6 +38,9 @@ export default host(
     await nodeVersions(h, ["latest", "22"], { default: "latest", needs: [brewResult] })
 
     await iosevkaFonts(h, { githubToken: await secret("gh_token") })
+
+    await installTinkerTool(h)
+    await installArchon(h)
 
     await dockApps(
       h,

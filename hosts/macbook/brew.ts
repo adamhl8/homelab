@@ -81,6 +81,7 @@ export const BREW_PACKAGES = {
 
     "zen",
     "google-chrome",
+    "netdownloadhelpercoapp",
 
     "obsidian",
 
@@ -97,6 +98,7 @@ export const BREW_PACKAGES = {
     "losslesscut",
     "quicklook-video",
     "calibre",
+    "adobe-digital-editions",
 
     "forklift",
     "keka",
@@ -104,6 +106,7 @@ export const BREW_PACKAGES = {
     "alt-tab",
     "linearmouse",
     "shottr",
+    "openscreen",
     "music-decoy",
     "cameracontroller",
     "qdirstat",
