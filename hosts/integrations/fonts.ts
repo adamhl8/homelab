@@ -1,17 +1,14 @@
 import path from "node:path"
 
 import { type } from "arktype"
-import type { Host } from "tsinfra"
-
-import type { Platform } from "#hosts/lib/facts.ts"
-import { hostPlatform } from "#hosts/lib/facts.ts"
+import type { Host, Platform } from "tsinfra"
 
 // Read the public releases API with `curl`, because `gh` needs a login even for a public repo.
 // A token raises GitHub's rate limit from 60 to 5,000 requests an hour.
 const LATEST_RELEASE_URL = "https://api.github.com/repos/adamhl8/font-iosevka/releases/latest"
-const FONTS_DIRS: Record<Platform, string> = { macos: "~/Library/Fonts", linux: "~/.local/share/fonts" }
+const FONTS_DIRS: Record<Platform, string> = { darwin: "~/Library/Fonts", linux: "~/.local/share/fonts" }
 // Use `shasum` on macOS because it has no `sha256sum` out of the box.
-const HASH_COMMANDS: Record<Platform, string> = { macos: "shasum -a 256", linux: "sha256sum" }
+const HASH_COMMANDS: Record<Platform, string> = { darwin: "shasum -a 256", linux: "sha256sum" }
 // Matches a `shasum` or `sha256sum` line, like `50f83fdd...  /Users/adam/Library/Fonts/IosevkaNerdFont-Regular.ttf`.
 const SHASUM_LINE = /^(?<hash>[0-9a-f]{64})\s+(?<file>\S+)$/v
 
@@ -26,7 +23,7 @@ interface IosevkaFontsOptions {
 /** Installs the `.ttf` files from the latest `adamhl8/font-iosevka` release, and replaces any that are out of date. */
 export const iosevkaFonts = async (h: Host, options: IosevkaFontsOptions = {}) => {
   const { githubToken } = options
-  const platform = await hostPlatform(h)
+  const { platform } = h.facts
   const fontsDir = FONTS_DIRS[platform]
   const authHeader = githubToken ? ' -H "Authorization: Bearer $GITHUB_TOKEN"' : ""
   const secretEnv = githubToken ? { GITHUB_TOKEN: githubToken } : {}

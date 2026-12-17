@@ -1,7 +1,6 @@
 import type { Host } from "tsinfra"
+import { readInfoPlist, readKnownExtensions } from "tsinfra/integrations/macos/file-handlers"
 
-import { readKnownExtensions } from "#hosts/integrations/macos/file-handlers/known-extensions.ts"
-import { readInfoPlist } from "#hosts/integrations/macos/shared/info-plist.ts"
 import { toIinaExtensions, toKekaExtensions } from "#hosts/macbook/file-handlers/rules.ts"
 
 /** The apps that open each extension. An app that isn't installed yet gets none from its plist. */

@@ -23,13 +23,6 @@ export const tvBuild = task(
   },
 )
 
-const HOTKEYS_DIR = "hosts/integrations/macos/defaults/hotkeys"
-
-export const hotkeysGenerate = task({ desc: "Generate the hotkey IDs from this Mac's macOS" }, async ({ sh }) => {
-  await sh`bun ${HOTKEYS_DIR}/generate.ts`
-  await sh`oxfmt ${HOTKEYS_DIR}/ids.json`
-})
-
 // Read the global and the `-currentHost` defaults, because a toggle can write to either.
 const DEFAULTS_READS = {
   defaults: ["defaults", "read"],

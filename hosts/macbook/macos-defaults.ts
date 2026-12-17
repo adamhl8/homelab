@@ -1,5 +1,5 @@
-import type { MacosDefaults } from "#hosts/integrations/macos/defaults/value.ts"
-import { data } from "#hosts/integrations/macos/defaults/value.ts"
+import type { MacosDefaults } from "tsinfra/integrations/macos/defaults"
+import { data } from "tsinfra/integrations/macos/defaults"
 
 // Hold Cmd. Set both because AltTab reads the shortcut from `secureData`, an archive of it.
 const ALT_TAB_HOLD_COMMAND = {

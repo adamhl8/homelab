@@ -20,9 +20,6 @@ the VM has no Apple ID.
   passphrase itself.
 - **Retire `hosts/files/bin/system-update.ts`.** Move what it still does into `hosts/macbook.ts`, then delete it.
   Brew, the bun globals, and Node are covered by apply already. `fisher update` is what's left.
-- **Replace the wait in `fileHandlers` once tsinfra has a manual step.** macOS asks the user before each handler
-  change, so the fix waits up to 5 minutes for the prompts to be approved (`waitForHandlers`). A step that tsinfra
-  provides for this, one that tells the user what to do and waits for them, should take its place.
 - **Log Docker into `ghcr.io`.** Every installer from 2023 to 2024 did this. This Mac still has
   the login in its keychain, but nothing sets it up on a fresh one, and `github_ghcr_token` is
   gone from the vault. If images still get pushed there, pipe a token into
@@ -63,9 +60,9 @@ script against what's really there. List the exact commands for approval before 
 - Declarative hostname
 
 It's the first Linux host, so it needs new integrations: apt packages, an apt repo with its
-signing key (using `hostDistro` from `hosts/lib/facts.ts` for the release codename), enabling
-systemd services, and maybe a zpool import. `hostname`, `ssh`, `files`, and `fish` already
-work on Linux.
+signing key (using `h.facts.osRelease` for the release codename), enabling
+systemd services, and maybe a zpool import. tsinfra's `hostname`, and our `ssh`, `files`, and
+`fish`, already work on Linux.
 
 **`incus/incus.md` has rotted and cannot be followed as written.** Its `lan0.network` matches
 `enp3s0`, but the live file matches `enp6s0`. Follow the note and the host comes up with no

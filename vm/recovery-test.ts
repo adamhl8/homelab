@@ -7,8 +7,8 @@ import path from "node:path"
 import process from "node:process"
 
 import { type } from "arktype"
-import bun, { $ } from "bun"
 import type { Subprocess } from "bun"
+import bun, { $ } from "bun"
 import type { Result } from "ts-explicit-errors"
 import { attempt, err, isErr, messageChain } from "ts-explicit-errors"
 

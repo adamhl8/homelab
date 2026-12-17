@@ -10,11 +10,13 @@ const RELEASE_INDEX = await bun.file(path.join(import.meta.dir, "fixtures/index.
 describe("toNewestVersions", () => {
   it("should resolve each spec to its newest stable release", () => {
     const versions = toNewestVersions(["latest", "22"], RELEASE_INDEX)
+
     expect(versions).toStrictEqual({ latest: "v26.13.1", "22": "v22.23.5" })
   })
 
   it("should resolve a minor version and a range", () => {
     const versions = toNewestVersions(["26.13", "<22"], RELEASE_INDEX)
+
     expect(versions).toStrictEqual({ "26.13": "v26.13.1", "<22": "v20.20.2" })
   })
 
@@ -26,6 +28,7 @@ describe("toNewestVersions", () => {
 describe("parseInstalledVersions", () => {
   it("should list installed versions and leave out the system one", () => {
     const output = "* v22.23.3\n* v26.13.1 default, latest\n* system"
+
     expect(parseInstalledVersions(output)).toStrictEqual(["v22.23.3", "v26.13.1"])
   })
 

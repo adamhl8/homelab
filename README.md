@@ -31,13 +31,13 @@ exists:
 layers aren't written yet. Until they are, `incus/` holds the manual runbooks and configs for them.
 
 `hosts/` holds one [tsinfra](https://github.com/adamhl8/tsinfra) script per machine. tsinfra only
-loads the `.ts` files directly in `hosts/`, so everything else lives in folders: the integrations
-(the code that gets a host to a state) in `hosts/integrations/`, a host's larger inputs (what it
-wants, like its brew packages) in a folder named after it (`hosts/macbook/`), and other shared
-helpers in `hosts/lib/`. Integrations work on macOS and Linux, branching on the host's platform
-where they differ. The ones with no Linux equivalent, like the Dock and `defaults`, live in
-`hosts/integrations/macos/`. An integration that needs explaining has a README in its folder, like
-[`macosDefaults`](hosts/integrations/macos/defaults/README.md). The files hosts link to live in `hosts/files/` when they're shared, and in
+loads the `.ts` files directly in `hosts/`, so everything else lives in folders: a host's larger
+inputs (what it wants, like its brew packages) in a folder named after it (`hosts/macbook/`), and
+shared helpers in `hosts/lib/`. Most integrations (the code that gets a host to a state) come with
+tsinfra, like brew, the Dock, and `defaults` (see
+[its docs](https://github.com/adamhl8/tsinfra/blob/main/docs/integrations.md)). The rest live in
+`hosts/integrations/`, and work on macOS and Linux, branching on the host's platform where they
+differ. The files hosts link to live in `hosts/files/` when they're shared, and in
 `hosts/<host>/files/` when only one host uses them.
 
 ```sh

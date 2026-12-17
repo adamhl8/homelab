@@ -17,6 +17,8 @@ Personal guidance for Claude Code across all projects.
 - **Work on whatever branch is checked out, and never create a branch unasked.** This includes
   `main`. On a detached HEAD, or a branch whose name clearly has nothing to do with the task,
   ask whether to create a new branch before making changes.
+- **Name a branch for an issue after the issue's identifier alone, in lowercase**, such as
+  `eng-761`. Ignore Linear's suggested `gitBranchName` (`adam/eng-761`).
 - **Never commit, push, or open a PR unless asked.** I review and commit changes myself. When a
   skill's step says to commit, skip it and leave the changes uncommitted, except in skills that
   rely on per-task commits (for per-task review or recovery). Before starting one of those, ask
@@ -43,7 +45,8 @@ Personal guidance for Claude Code across all projects.
 - **Lint and type-checker suppressions go inline at the violation site** (`noqa`, `ty: ignore`,
   `oxlint-disable-next-line`). Triage as fix the code > inline suppression > per-file override
   (only for many hits of the same rule) > global ignore (only for rules irrelevant project-wide).
-  Lint configs enable all rules and disable the truly irrelevant ones.
+  Fixing means writing better code, not bending code to dodge the rule. Lint configs enable all
+  rules and disable the truly irrelevant ones.
 - **TypeScript scripts that shell out use Bun's `$` shell** (`import { $ } from "bun"`), not
   `node:child_process`.
 - **Subagents run on the same model as the session that spawns them, unless I explicitly say
@@ -58,6 +61,48 @@ Personal guidance for Claude Code across all projects.
   the generated SQL, and ship it if it's right. Hand-edit only when the output is genuinely wrong,
   and pair any hand-edit with extensive testing (local migrate, integration test, end-to-end
   exercise of the affected paths).
+
+## Structure and refactoring
+
+- **Fit new work into the design instead of bolting it on.** Ask what the code would look
+  like if the feature had been planned from the start. If it wouldn't look like this, the
+  structure needs to change. Don't squeeze the feature into the structure you have.
+- **Follow an existing pattern for its reason, not because it's there.** Code in the
+  codebase is a precedent, not proof that it's right. Before reusing a pattern, name why it
+  exists. When that reason doesn't apply to the new case, don't copy it. When the pattern
+  looks wrong where it already is, tell me rather than spreading it.
+- **Minimal means the smallest change in behavior, not the smallest diff.** A short patch
+  that wedges a special case into general code is not the small option. It moves the cost
+  onto every later change.
+- **Watch for signs the structure no longer fits:**
+  - A special case for one caller in code that is otherwise general, like a flag
+    parameter or a branch on one kind.
+  - A name that no longer says what a value, function, type, file, or folder holds or does.
+  - A value passed through layers that don't use it.
+  - An optional field or parameter that only one code path sets.
+  - A near-copy of existing code with a few changes.
+  - A cast, suppression, or explanatory comment needed only to make the new code fit.
+  - Working around our own code as if it couldn't change.
+  - Several places branch on the same kinds, or several tables repeat the same groups. That usually
+    means a fact or a grouping the code hasn't named yet.
+  - A callback whose every caller does the same thing with it, like the same first lines in
+    every function passed for it. The shared part belongs in the function that takes the
+    callback.
+- **When you see one, stop and tell me before you write the workaround.** Say what doesn't
+  fit and why. Suggest how it could be restructured, and include patching it as it stands
+  as an option, with what each costs. Recommend one, then wait for my answer and go with
+  what I pick. If this happens partway through a plan, pause there. In a subagent, report
+  it as a concern instead of patching around it.
+- **Reshape freely as part of the task.** When the changes start reaching well beyond what
+  the task touches, stop and ask first.
+- **Shape the structure for the cases that exist now, including the new one, and no
+  more.** The trigger is real friction from the current task. Don't add options, layers,
+  or abstractions for cases nobody has asked for.
+- **Before settling a function's signature, write out the call from each caller,**
+  including the ones planned in the work at hand. Pick the shape that makes those calls
+  simplest, not the one that could serve the most callers.
+- **Report structural problems outside the task, and anything else you notice that could
+  be improved.** Give enough detail that I can decide whether to act on it. Don't fix them.
 
 ## Rulings lists
 
@@ -108,10 +153,14 @@ Trim to the load-bearing why:
 
 Once a comment has earned its place, write it like this:
 
-- **Open with a verb** naming what the code does: "Pin `createdAt` so...", "Looks up the picked
-  file and rejects it if...", "Get by filename because...". Never open with a fragment or a
-  dangling participle ("Pinned so...", "By filename, since..."). The reader should not have to
-  scan the next line to find the subject.
+- **Open a comment on code that does something with a verb** naming what it does: "Pin
+  `createdAt` so...", "Looks up the picked file and rejects it if...", "Get by filename
+  because...". That's a statement, a call, a branch, or a function.
+- **Open a comment on something that is, like a constant, a type, or a block of declarations,
+  with a noun phrase** naming what it holds: "The step kinds that read the host.", "Every kind of
+  step."
+- Never open with a dangling participle or a fragment that hides the subject ("Pinned so...",
+  "By filename, since..."). The reader should not have to scan the next line to find the subject.
 - **Name the identifier**, in backticks. "Pin `createdAt`", not "Pinned".
 - **One fact per sentence, one sentence per line.** Two short declaratives beat one sentence with
   a subordinate clause hanging off it. No comma splices.
@@ -125,7 +174,8 @@ Once a comment has earned its place, write it like this:
 - **Do not name fixtures or data from other files.** "the full-year case", not "Gwen's Y-1".
 - Contractions are fine.
 
-JSDoc follows the same rules, starting with what the function does.
+JSDoc follows the same rules: a function's starts with what it does, and a type's or a
+constant's with what it is.
 
 Calibration:
 

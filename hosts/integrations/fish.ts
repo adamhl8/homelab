@@ -1,15 +1,13 @@
 import path from "node:path"
 
 import bun from "bun"
-import type { Host } from "tsinfra"
+import type { Host, Platform } from "tsinfra"
 
-import type { Platform } from "#hosts/lib/facts.ts"
-import { hostPlatform } from "#hosts/lib/facts.ts"
 import { HOSTS } from "#hosts/lib/paths.ts"
 
 // Read the login shell from the user database, which is Directory Services on macOS and `passwd` on Linux.
 const LOGIN_SHELL_COMMANDS: Record<Platform, string> = {
-  macos: "dscl . -read /Users/$USER UserShell | cut -d' ' -f2",
+  darwin: "dscl . -read /Users/$USER UserShell | cut -d' ' -f2",
   linux: "getent passwd $USER | cut -d: -f7",
 }
 
@@ -20,7 +18,7 @@ const FISHER_URL = "https://raw.githubusercontent.com/jorgebucaran/fisher/main/f
  * `~/.config/fish/fish_plugins` before this runs, because `fisher update` reads it.
  */
 export const fish = async (h: Host) => {
-  const platform = await hostPlatform(h)
+  const { platform } = h.facts
   const pluginsText = await bun.file(path.join(HOSTS, "files/fish_plugins")).text()
   const plugins = new Set(pluginsText.split("\n").filter(Boolean))
   const fishPath = await h.read("command -v fish")

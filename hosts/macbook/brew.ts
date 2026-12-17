@@ -1,4 +1,4 @@
-import type { BrewPackages } from "#hosts/integrations/brew/packages.ts"
+import type { BrewPackages } from "tsinfra/integrations/brew"
 
 export const BREW_PACKAGES = {
   taps: ["mikescher/tap", "adamhl8/inspectarr", "localstack/tap", "openai/tools"],
@@ -63,9 +63,9 @@ export const BREW_PACKAGES = {
 
     "m-cli",
     "mas",
-    "dockutil",
 
     "openjdk@17",
+    "qpdf",
   ],
   casks: [
     "android-commandlinetools",

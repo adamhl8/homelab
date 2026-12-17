@@ -10,7 +10,7 @@ export const DOTFILES = {
   "~/.config/starship.toml": "files/starship.toml",
   "~/.config/fish/config.fish": "files/config.fish",
   "~/.config/fish/fish_plugins": "files/fish_plugins",
-  "~/.config/zed/settings.json": "files/zed/settings.json",
+  "~/.config/zed/settings.json": { source: "files/zed/settings.json", mode: PRIVATE_FILE_MODE },
   "~/.config/zed/keymap.json": "files/zed/keymap.json",
   "~/.config/zed/tasks.json": "files/zed/tasks.json",
   "~/.config/zed/snippets/typescript.json": "files/zed/snippets/typescript.json",

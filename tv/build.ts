@@ -48,18 +48,26 @@ const decryptSecret = async (extractPath: string): Promise<Result<string>> => {
 }
 
 const checkBrewDependencies = async (): Promise<Result> => {
-  const missingFormulas: string[] = []
-  for (const [name, binPath] of Object.entries(BREW_DEPENDENCIES))
-    if (!(await bun.file(binPath).exists())) missingFormulas.push(name)
+  const formulaChecks = await Promise.all(
+    Object.entries(BREW_DEPENDENCIES).map(async ([name, binPath]) => ({
+      name,
+      isInstalled: await bun.file(binPath).exists(),
+    })),
+  )
+  const missingFormulas = formulaChecks.filter(({ isInstalled }) => !isInstalled).map(({ name }) => name)
 
   if (missingFormulas.length > 0)
     return err(`missing ${missingFormulas.join(", ")}: run \`tsinfra apply macbook\``, undefined)
 }
 
 const installSdkPackages = async (): Promise<Result> => {
-  const missingPackages: string[] = []
-  for (const [name, filePath] of Object.entries(SDK_PACKAGES))
-    if (!(await bun.file(path.join(ANDROID_HOME, filePath)).exists())) missingPackages.push(name)
+  const packageChecks = await Promise.all(
+    Object.entries(SDK_PACKAGES).map(async ([name, filePath]) => ({
+      name,
+      isInstalled: await bun.file(path.join(ANDROID_HOME, filePath)).exists(),
+    })),
+  )
+  const missingPackages = packageChecks.filter(({ isInstalled }) => !isInstalled).map(({ name }) => name)
   if (missingPackages.length === 0) return
 
   // Accept the SDK licenses up front because sdkmanager otherwise stops to ask about each one.

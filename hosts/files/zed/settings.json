@@ -44,7 +44,7 @@
     "dock": "left",
     "tree_view": true
   },
-  "diff_view_style": "unified",
+  "diff_view_style": "split",
   "agent": {
     "dock": "right",
     "sidebar_side": "right",

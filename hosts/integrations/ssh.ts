@@ -1,5 +1,5 @@
-import { PRIVATE_DIRECTORY_MODE, PRIVATE_FILE_MODE, PUBLIC_FILE_MODE } from "tsinfra"
 import type { Host } from "tsinfra"
+import { PRIVATE_DIRECTORY_MODE, PRIVATE_FILE_MODE, PUBLIC_FILE_MODE } from "tsinfra"
 
 import { sshKey } from "#hosts/lib/sops.ts"
 

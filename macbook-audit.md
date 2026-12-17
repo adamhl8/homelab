@@ -196,9 +196,11 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
       apply, remove the native install: `~/.local/bin/claude` and `~/.local/share/claude`.
 - [x] **Node.** `nodeVersions` installs the newest `latest` and `22` with `fnm`, makes `latest` the
       default, and removes every other version. `system-update.ts` no longer touches Node.
-- [ ] **Rust.** `rustup` is in brew but ships no toolchain. Add `rustup default stable`.
-- [ ] Hermes agent (`~/.hermes`, with wrappers in `~/.local/bin`). Installed by its own script.
-      Keep it with an install step, or drop it.
+- [x] **Rust.** Dropped, because it isn't used. The toolchain came from rustup's own installer, so
+      `rustup self uninstall` removes `~/.rustup` and `~/.cargo`. The `~/.cargo/bin` path is gone too.
+      Starship keeps its `$rust` module, which shows nothing without `rustc`.
+- [x] Hermes agent: dropped, because it isn't used. `~/.hermes` was already gone, and its three wrappers
+      in `~/.local/bin` are removed.
 
 ## 5. Can't be automated (README: "what layer -1 doesn't cover")
 
