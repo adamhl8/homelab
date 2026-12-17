@@ -14,6 +14,7 @@ import { binScripts, linkFiles } from "#hosts/integrations/files.ts"
 import { fish } from "#hosts/integrations/fish.ts"
 import { iosevkaFonts } from "#hosts/integrations/fonts.ts"
 import { gitConfig } from "#hosts/integrations/git.ts"
+import { removeStaleLoginItems } from "#hosts/integrations/macos/login-items.ts"
 import { nodeVersions } from "#hosts/integrations/node.ts"
 import { sshKeys } from "#hosts/integrations/ssh.ts"
 import { HOSTS, REPO } from "#hosts/lib/paths.ts"
@@ -81,6 +82,8 @@ export default host(
         for (const app of ["Dock", "Finder", "ControlCenter"]) await inspect(`killall ${app}`)
       },
     })
+
+    await removeStaleLoginItems(h)
 
     await h.dir("~/.aws", { mode: PRIVATE_DIRECTORY_MODE })
 

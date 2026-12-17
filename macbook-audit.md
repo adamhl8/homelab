@@ -31,18 +31,9 @@ destination, and Desktop/Documents are not in iCloud.
   - data blobs (AltTab's hold shortcut is an archived `NSData`)
   - keys with spaces need quoting in the `defaults write` command
 
-- [ ] **Login items** (System Settings, General, Login Items, "Open at Login"). Nothing manages
-      this list today. Want these 6:
-
-      Raycast, Shottr, OrbStack, Pure Paste, Menu Bar Calendar, Signal Shifter
-
-      System Events can read and write the list:
-      `osascript -e 'tell application "System Events" to get the name of every login item'` to
-      check, and `make login item at end with properties {path:"/Applications/X.app", hidden:false}`
-      to add. On a fresh Mac, the first run asks permission for the terminal to control System
-      Events. That's one click, and it belongs in section 5.
-      Leave out Drata Agent and Acrobat Collaboration Synchronizer, which their installers add.
-      The list also has six apps you no longer have (section 6).
+- [x] **Login items:** managed by hand, because apps add themselves and what should start changes.
+      `removeStaleLoginItems` (`hosts/integrations/macos/login-items.ts`) removes the ones whose
+      app is gone, and leaves the rest alone.
 
 - [x] **System keyboard shortcuts** (`com.apple.symbolichotkeys`, `AppleSymbolicHotKeys`). These
       are the ones you changed. Copy each entry's exact value from
@@ -242,7 +233,7 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
   macOS when you flip the switch in the app, and they keep nothing in defaults to write.
   (AltTab and Tailscale also register themselves, but their defaults keys in section 3 cover them.)
 - **Automation permission** for the terminal to control System Events, the first time the
-  login items step runs.
+  stale login items step reads them. `plan` asks for it too, because the check reads the list.
 - **Per-app notification settings:** stored in `com.apple.ncprefs` as opaque flags.
 
 ## 6. Junk to clean up (optional, a wipe removes it anyway)
@@ -253,9 +244,11 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
   and more).
 - `/Library/LaunchDaemons/com.launch.vlabelprinter.plist`: from a label printer app (Labelife)
   that's gone. 2023. It's still enabled and runs `launch-vlabelprinter-task.sh` as root.
-- Login items for apps you no longer have: Loop, Blip, LocalSend, BentoBox, boringBar, Onigiri.
+- [x] Login items for apps you no longer have: Loop, Blip, LocalSend, BentoBox, boringBar,
+      Onigiri. `removeStaleLoginItems` removed them.
 - `/Applications/Banking.app`: an empty bundle with no `Contents`.
-- The duplicate Adobe Digital Editions 4.5.
+- [x] The duplicate Adobe Digital Editions 4.5: not a duplicate. `Adobe Digital Editions.app` is
+      the installer's symlink to the 4.5 app.
 - `~/bin/incus-update`: a dangling link to `~/homelab/tools/incus-update`, which moved to
   `archive/`.
 - Fish: the `sponge_*` universal variables (sponge isn't in `fish_plugins`), five stale

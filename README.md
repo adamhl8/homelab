@@ -37,8 +37,9 @@ shared helpers in `hosts/lib/`. Most integrations (the code that gets a host to 
 tsinfra, like brew, the Dock, and `defaults` (see
 [its docs](https://github.com/adamhl8/tsinfra/blob/main/docs/integrations.md)). The rest live in
 `hosts/integrations/`, and work on macOS and Linux, branching on the host's platform where they
-differ. The files hosts link to live in `hosts/files/` when they're shared, and in
-`hosts/<host>/files/` when only one host uses them.
+differ. The ones with no Linux equivalent, like login items, live in `hosts/integrations/macos/`.
+The files hosts link to live in `hosts/files/` when they're shared, and in `hosts/<host>/files/`
+when only one host uses them.
 
 ```sh
 tsinfra plan macbook    # dry-run, with diffs
