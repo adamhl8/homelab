@@ -1,0 +1,13 @@
+{
+  "lastChangelogVersion": "1.10.0",
+  "packages": ["npm:@gotgenes/pi-anthropic-auth"],
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:@gotgenes/pi-anthropic-auth\",\"scope\":\"user\"}": "3.9.0"
+  },
+  "defaultProvider": "anthropic",
+  "defaultModel": "claude-opus-5-5",
+  "defaultThinkingLevel": "high",
+  "warnings": {
+    "anthropicExtraUsage": false
+  }
+}

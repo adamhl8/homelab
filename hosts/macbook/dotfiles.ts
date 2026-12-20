@@ -1,4 +1,4 @@
-import { PRIVATE_FILE_MODE } from "tsinfra"
+import { PRIVATE_FILE_MODE, PUBLIC_DIRECTORY_MODE } from "tsinfra"
 
 import type { LinkSource } from "#hosts/integrations/files.ts"
 
@@ -23,6 +23,10 @@ export const DOTFILES = {
   "~/.claude/settings.json": "macbook/files/claude/settings.json",
   "~/.claude/CLAUDE.md": "macbook/files/claude/CLAUDE.md",
   "~/.claude/commands/organize-stars.md": "macbook/files/claude/commands/organize-stars.md",
+  "~/.pi/agent/settings.json": "macbook/files/pi/settings.json",
+  "~/.pi/agent/AGENTS.md": "macbook/files/pi/AGENTS.md",
+  "~/.pi/agent/skills": { source: "macbook/files/pi/skills", mode: PUBLIC_DIRECTORY_MODE },
+  "~/.pi/agent/prompts": { source: "macbook/files/pi/prompts", mode: PUBLIC_DIRECTORY_MODE },
   // Use owner-only because `ssh_config(5)` asks for it, and the file maps out hosts, users, and keys.
   "~/.ssh/config": { source: "files/ssh_config", mode: PRIVATE_FILE_MODE },
   "~/.ssh/allowed_signers": "files/allowed_signers",

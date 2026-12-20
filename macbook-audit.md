@@ -56,8 +56,11 @@ destination, and Desktop/Documents are not in iCloud.
 
 - [x] Left out: the Cmd and Option swap for the Logitech keyboard. Not used anymore.
 
-- [ ] **Printer.** Canon TS6400 over AirPrint, so it's one `lpadmin` call:
-      `lpadmin -p Canon_TS6400_series -E -v 'dnssd://Canon%20TS6400%20series._ipps._tcp.local./?uuid=00000000-0000-1000-8000-0018d310e9c4' -m everywhere`.
+- [ ] **Printer.** Canon TS6420a over AirPrint, which advertises itself as "Canon TS6400 series".
+      Waiting on a `printers` integration in tsinfra, which makes the queues exactly a declared
+      list. Once it ships, the call is the queue `Canon_TS6400_series`, with the URI
+      `dnssd://Canon%20TS6400%20series._ipps._tcp.local./?uuid=00000000-0000-1000-8000-0018d310e9c4`,
+      the description `Canon TS6400 series`, and `default: true`.
 
 - [ ] **IINA plugins.** Four live in `~/Library/Application Support/com.colliderli.iina/plugins`:
       your `iina-video-cleaner` (from `~/dev/video-cleaner`) plus `ytdl`, `opensub`, and

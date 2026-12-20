@@ -16,6 +16,7 @@ import { iosevkaFonts } from "#hosts/integrations/fonts.ts"
 import { gitConfig } from "#hosts/integrations/git.ts"
 import { removeStaleLoginItems } from "#hosts/integrations/macos/login-items.ts"
 import { nodeVersions } from "#hosts/integrations/node.ts"
+import { piSkills } from "#hosts/integrations/pi-skills.ts"
 import { sshKeys } from "#hosts/integrations/ssh.ts"
 import { HOSTS, REPO } from "#hosts/lib/paths.ts"
 import { secret } from "#hosts/lib/sops.ts"
@@ -34,7 +35,22 @@ export default host(
     // Install brew packages first because later steps use what they install, like `fnm`, `fish`, and the apps.
     const brewResult = await brewPackages(h, BREW_PACKAGES, { upgrade: true, greedy: true, force: true })
 
-    await bunGlobals(h, ["@adamhl8/bask", "tsinfra", "@adamhl8/declutter", "delete-refs", "pnpm@11", "turbo"])
+    const bunResult = await bunGlobals(h, [
+      "@adamhl8/bask",
+      "tsinfra",
+      "@adamhl8/declutter",
+      "delete-refs",
+      "pnpm@11",
+      "turbo",
+      "@earendil-works/pi-coding-agent",
+      "skills",
+    ])
+
+    await piSkills(
+      h,
+      { arktype: "arktypeio/arktype", "gh-stack": "github/gh-stack", "openscreen-demo": "getopenscreen/openscreen" },
+      { needs: [bunResult] },
+    )
 
     await nodeVersions(h, ["latest", "22"], { default: "latest", needs: [brewResult] })
 

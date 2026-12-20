@@ -15,6 +15,18 @@
   what tsinfra doesn't ship: git config and SSH keys, which tsinfra keeps as recipes, plus files, fish, fonts, and Node.
   Fix or extend a built-in one in `~/dev/tsinfra`, not here.
 
+## Pi (coding agent)
+
+- **Keep the Pi setup separate from the Claude Code one, even where it duplicates it.** Both run side by side for now,
+  and Pi has to work alone if Claude Code goes. Don't point Pi at `~/.claude` files.
+- **Pi comes from `bunGlobals`, so tsinfra updates it, not `pi update`.**
+- **Keep Pi's config in the repo and link it into `~/.pi/agent` with `linkFiles`,** so changes Pi writes land in the
+  repo. `skills/` and `prompts/` are linked as whole folders, so a new skill or prompt lands in the repo too.
+- **Add a third-party skill to the `piSkills` list in `hosts/macbook.ts`, not with `npx skills add` by hand.** The skills
+  CLI can't restore global skills from its lock file.
+- **`piSkills` updates by running `skills add` again, not `skills update`.** `skills update` fetches only the skill's
+  folder, and that finds nothing in some repos, like arktype's.
+
 ## Node (`hosts/integrations/node.ts`)
 
 - **Never use `fnm`'s own "latest".** `fnm list-remote --latest` and `fnm install --latest` include pre-releases, like

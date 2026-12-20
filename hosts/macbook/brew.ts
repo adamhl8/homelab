@@ -98,7 +98,6 @@ export const BREW_PACKAGES = {
     "losslesscut",
     "quicklook-video",
     "calibre",
-    "adobe-digital-editions",
 
     "forklift",
     "keka",
