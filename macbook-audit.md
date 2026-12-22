@@ -172,7 +172,7 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
       `CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE` in its settings so it updates itself. After the next
       apply, remove the native install: `~/.local/bin/claude` and `~/.local/share/claude`.
 - [x] **Node.** `nodeVersions` installs the newest `latest` and `22` with `fnm`, makes `latest` the
-      default, and removes every other version. `system-update.ts` no longer touches Node.
+      default, and removes every other version.
 - [x] **Rust.** Dropped, because it isn't used. The toolchain came from rustup's own installer, so
       `rustup self uninstall` removes `~/.rustup` and `~/.cargo`. The `~/.cargo/bin` path is gone too.
       Starship keeps its `$rust` module, which shows nothing without `rustc`.

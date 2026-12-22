@@ -16,8 +16,6 @@ the VM has no Apple ID.
   a fresh machine.
 - Not covered by layer -1, by nature: `aws sso login --profile adamhl8` (browser), and the
   passphrase itself.
-- **Retire `hosts/files/bin/system-update.ts`.** Move what it still does into `hosts/macbook.ts`, then delete it.
-  Brew, the bun globals, and Node are covered by apply already. `fisher update` is what's left.
 - **Log Docker into `ghcr.io`.** Every installer from 2023 to 2024 did this. This Mac still has
   the login in its keychain, but nothing sets it up on a fresh one, and `github_ghcr_token` is
   gone from the vault. If images still get pushed there, pipe a token into

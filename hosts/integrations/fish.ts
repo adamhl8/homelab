@@ -14,7 +14,7 @@ const LOGIN_SHELL_COMMANDS: Record<Platform, string> = {
 const FISHER_URL = "https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish"
 
 /**
- * Makes fish the login shell, and installs the fisher plugins in `hosts/files/fish_plugins`. Link
+ * Makes fish the login shell, and keeps the fisher plugins in `hosts/files/fish_plugins` installed and updated. Link
  * `~/.config/fish/fish_plugins` before this runs, because `fisher update` reads it.
  */
 export const fish = async (h: Host) => {
@@ -46,4 +46,6 @@ export const fish = async (h: Host) => {
     check: "fish -c 'fisher list'",
     fix: `fish -c "curl -sL ${FISHER_URL} | source && fisher update"`,
   })
+
+  await h.run("Update fisher plugins", { after: "always", command: "fish -c 'fisher update'" })
 }
