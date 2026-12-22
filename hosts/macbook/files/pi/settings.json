@@ -16,13 +16,20 @@
     "npm:pi-polish",
     "npm:pi-context-bar",
     "npm:pi-background",
-    "npm:pi-web-access"
+    "npm:pi-web-access",
+    "npm:@juicesharp/rpiv-ask-user-question",
+    "npm:pi-heads-up",
+    "npm:@tmustier/pi-session-recap",
+    "npm:pi-context-view",
+    "npm:pi-next-prompt"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@gotgenes/pi-anthropic-auth\",\"scope\":\"user\"}": "3.9.0",
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.91.0",
     "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.7.0",
-    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0"
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0",
+    "{\"source\":\"npm:@tmustier/pi-session-recap\",\"scope\":\"user\"}": "0.6.2",
+    "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.10.0"
   },
   "defaultProvider": "anthropic",
   "defaultModel": "claude-opus-5-6",

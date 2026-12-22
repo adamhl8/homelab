@@ -56,6 +56,7 @@
   keep the fixed tool list they come with. A `tools` list in `agentOverrides` replaces that list instead of adding to it.
 - **Keep `pi-background` out of `defaultExtensions`.** It moves a subagent's slow command to the background, and
   `pi-subagents` then closes the subagent and kills the command.
+- **Keep `rpiv-ask-user-question` out of `defaultExtensions`.** Subagents have no way to show you a question.
 - **Don't give a subagent MCP servers.** Subagents can't reach them through codemode, even with `"tools": "inherit"`. An
   `mcp:<server>` entry in `tools` works, but declares every tool up front, which costs about 260k tokens for Linear.
 - **Keep `webSearch.allowedProviders` in `web-search.json` set to only `exa`.** Without it, a search that Exa can't answer
