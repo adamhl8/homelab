@@ -58,6 +58,9 @@
   keep the fixed tool list they come with. A `tools` list in `agentOverrides` replaces that list instead of adding to it.
 - **Keep `pi-background` out of `defaultExtensions`.** It moves a subagent's slow command to the background, and
   `pi-subagents` then closes the subagent and kills the command.
+- **After changing something in `/voice-settings`, move `~/.pi/agent/pi-voice.json` over the repo's copy and apply.** Pi
+  Voice saves by replacing the link with a new file, and tsinfra fails on that file until it's moved.
+- **Pi Voice's model isn't in the repo.** On a new Mac, `/voice-settings` offers to download it again.
 - **Keep `rpiv-ask-user-question` out of `defaultExtensions`.** Subagents have no way to show you a question.
 - **Don't give a subagent MCP servers.** Subagents can't reach them through codemode, even with `"tools": "inherit"`. An
   `mcp:<server>` entry in `tools` works, but declares every tool up front, which costs about 260k tokens for Linear.

@@ -20,6 +20,7 @@
     "npm:@juicesharp/rpiv-ask-user-question",
     "npm:pi-heads-up",
     "npm:@tmustier/pi-session-recap",
+    "npm:@earendil-works/pi-voice",
     "npm:pi-context-view",
     "npm:pi-next-prompt"
   ],
