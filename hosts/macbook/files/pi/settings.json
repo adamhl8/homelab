@@ -23,7 +23,8 @@
     "npm:pi-context-view",
     "npm:pi-next-prompt",
     "npm:@sting8k/pi-vcc",
-    "npm:pi-plan-limits"
+    "npm:pi-plan-limits",
+    "npm:@nicknisi/pi-session-name"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@gotgenes/pi-anthropic-auth\",\"scope\":\"user\"}": "3.9.0",
@@ -33,7 +34,8 @@
     "{\"source\":\"npm:@tmustier/pi-session-recap\",\"scope\":\"user\"}": "0.6.2",
     "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.10.0",
     "{\"source\":\"npm:@sting8k/pi-vcc\",\"scope\":\"user\"}": "0.13.1",
-    "{\"source\":\"npm:pi-plan-limits\",\"scope\":\"user\"}": "0.5.0"
+    "{\"source\":\"npm:pi-plan-limits\",\"scope\":\"user\"}": "0.5.0",
+    "{\"source\":\"npm:@nicknisi/pi-session-name\",\"scope\":\"user\"}": "0.5.3"
   },
   "compaction": {
     "reserveTokens": 600000
