@@ -5,7 +5,7 @@
     "git:github.com/obra/superpowers",
     {
       "source": "npm:pi-subagents",
-      "prompts": [],
+      "prompts": ["prompts/parallel-review.md"],
       "skills": []
     },
     "npm:pi-tasklist",
