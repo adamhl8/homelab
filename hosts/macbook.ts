@@ -1,6 +1,6 @@
 import path from "node:path"
 
-import { host, PRIVATE_DIRECTORY_MODE } from "tsinfra"
+import { host, PRIVATE_DIRECTORY_MODE, PRIVATE_FILE_MODE } from "tsinfra"
 import { brewPackages } from "tsinfra/integrations/brew"
 import { bunGlobals } from "tsinfra/integrations/bun"
 import { hostname } from "tsinfra/integrations/hostname"
@@ -144,6 +144,12 @@ export default host(
     await h.dir("~/.aws", { mode: PRIVATE_DIRECTORY_MODE })
 
     await linkFiles(h, { ...DOTFILES, ...(await binScripts()) })
+
+    // Write the file instead of linking it, because OrbStack replaces a link with a regular file when it saves.
+    // `orb config` could set this too, but it starts OrbStack's VM even to read a setting.
+    await h.file("~/.orbstack/vmconfig.json", JSON.stringify({ mount_hide_shared: true }, undefined, "\t"), {
+      mode: PRIVATE_FILE_MODE,
+    })
 
     await h.run("Update Pi", { after: "always", command: "pi update --all" })
 

@@ -1,7 +1,5 @@
 # todo
 
-manage npmrc, extract secret using sops
-
 High-level plan. `bootstrap.sh` + `hosts/macbook.ts` (layer -1) and `metal/` (layer 0) are
 done. Layer -1 has been applied for real (2026-07-21): the old repo symlinks are gone, the
 deploy owns the machine's dotfiles/keys/AWS profile as plain files, and a fresh login shell
@@ -156,5 +154,3 @@ this passes, the code only _claims_ to.
 - Remove the stale OPNsense secrets from `secrets/credentials.yaml` (`opnsense_key`,
   `opnsense_secret`, `opnsense_homepage_key`, `opnsense_homepage_secret`). OPNsense was removed
   in June 2026.
-- Delete the broken `~/bin/incus-update` symlink on the macbook. It points at
-  `tools/incus-update/index.ts`, which moved to `archive/`.

@@ -19,8 +19,11 @@ destination, and Desktop/Documents are not in iCloud.
 - [ ] `~/dev/rarebound` has 20 uncommitted files and its branch has no upstream.
 - [ ] `~/dev/tsinfra` has 1 unpushed commit. `~/dev/bask` has 1 uncommitted file.
 - [ ] Data outside git and iCloud: `~/Documents`, `~/Desktop`, `~/Downloads`, `~/Calibre Library`,
+      `~/dev/snippets`,
       `~/tools` (SimpDL, the `ofscraper` binary, URL lists), `~/.hermes`. Back these up somewhere,
       or decide they're disposable.
+- [ ] Raycast, right before the wipe: run "Export Settings & Data", and save the `.rayconfig` with the
+      rest of the backup, never in this repo. Keep its password in 1Password.
 
 ## 1. New integrations (or extensions of existing ones)
 
@@ -56,63 +59,40 @@ destination, and Desktop/Documents are not in iCloud.
 
 - [x] Left out: the Cmd and Option swap for the Logitech keyboard. Not used anymore.
 
-- [ ] **Printer.** Canon TS6420a over AirPrint, which advertises itself as "Canon TS6400 series".
-      Waiting on a `printers` integration in tsinfra, which makes the queues exactly a declared
-      list. Once it ships, the call is the queue `Canon_TS6400_series`, with the URI
-      `dnssd://Canon%20TS6400%20series._ipps._tcp.local./?uuid=00000000-0000-1000-8000-0018d310e9c4`,
-      the description `Canon TS6400 series`, and `default: true`.
+- [x] **Printer.** Canon TS6420a over AirPrint, which advertises itself as "Canon TS6400 series".
+      Declared with tsinfra's `printers` integration in `hosts/macbook.ts`.
 
-- [ ] **IINA plugins.** Four live in `~/Library/Application Support/com.colliderli.iina/plugins`:
-      your `iina-video-cleaner` (from `~/dev/video-cleaner`) plus `ytdl`, `opensub`, and
-      `user-script`. IINA comes with the last three. Yours is installed in IINA's settings from
-      GitHub, as `adamhl8/iina-video-cleaner`. The
-      `iina-plugin` CLI can only create, pack, and link plugins. The enable flags are defaults
-      (section 3). `com.example.iina-plugin-template` is enabled but not installed, so leave it out.
+- [x] **IINA plugins.** `iinaPlugins` (`hosts/integrations/macos/iina-plugins.ts`) keeps only your
+      `iina-video-cleaner`, on its latest version, and `macos-defaults.ts` turns it on. Left out the
+      three that come with IINA, which you don't use.
 
-- [ ] **Claude Code skills from the skills CLI.** `gh-stack` and `openscreen-demo` were installed by
-      `npx skills` and are recorded in `~/.agents/.skill-lock.json` with their source repos.
-      Either link the lock file and check whether the CLI can restore from it, or add them as
-      install steps.
+- [x] Skipped for now: Claude Code skills from the skills CLI (`gh-stack` and `openscreen-demo`),
+      because Pi is taking over from Claude Code. `piSkills` installs both for Pi.
 
-- [ ] **Git repos (your call).** 33 checkouts, all on GitHub. A "clone if missing" step would
-      bring back the ones you want. Most live in `~/dev`:
-
-      adamhl.dev, adamhl8, astro-validate-env, bask, configs, dataviewjs-habit-tracker,
-      declutter, delete-refs, discord-app-bot, discord-bot-shared, discord-message-mirror-bot,
-      filterql, font-iosevka, guild-sim, homebrew-inspectarr, inspectarr,
-      jsonresume-theme-react-tailwind, obsidian-toggle-both-sidebars, oxlint-plugin-clean-modules,
-      oxlint-plugin-package-boundaries, rarebound, release-it-git-cliff, school, scoop-inspectarr,
-      ts-explicit-errors, tsinfra, venmo-actual (actual-budget-venmo-importer), video-cleaner
-      (iina-video-cleaner)
-
-      Elsewhere: `~/obsidian` (your vault, so this one probably matters most), `~/parlay/prevet`
-      (Parlay-Finance), `~/tools/SimpDL` (third-party). `~/homelab` is cloned by bootstrap, and the
-      daisyui checkout belongs to a Claude Code plugin marketplace.
+- [x] **Git repos.** `gitClones` (`hosts/integrations/git-clones.ts`) clones every repo of yours into
+      `~/dev`, except archived ones, forks, and `share`. Your vault goes to `~/obsidian` and
+      Parlay's `prevet` to `~/parlay/prevet`. Left out `~/tools/SimpDL`, which is someone else's.
 
 ## 2. Files to bring into the repo
 
-- [ ] `~/.claude/commands/cleanup-comments.md`: link, like `organize-stars.md`.
-- [ ] `~/.claude/skills/{pr-description,review-pr-findings,typescript}/SKILL.md`: your own skills,
-      not in the repo. Link.
-- [ ] `~/bin/dev-cleanup.sh`: a 72 KB script of yours, not in the repo. Move it to
-      `hosts/files/bin/` so `binScripts` links it.
-- [ ] `~/.config/cyberdrop-dl/config.yaml`: link. Its `api_key`, `password`, and `cookies` fields
-      are empty today. If you ever fill them, that file needs sops.
-- [ ] **Zed extensions.** 33 are installed and nothing declares them. Zed has a built-in for this:
-      add `auto_install_extensions` to `hosts/files/zed/settings.json`. The installed set:
-      astro, biome, caddyfile, catppuccin, catppuccin-icons, codebook, docker-compose, dockerfile,
-      fish, git-firefly, gleam, golangci-lint, gosum, graphql, groovy, html, java, just, lua,
-      material-icon-theme, opentofu, oxc, prisma, proto, ruby, sql, swift, toml, tsgo, typst,
-      vscode-dark-modern, xml, zig. Prune before adding.
-- [ ] `~/.orbstack/vmconfig.json` (`data_allow_backup`, `mount_hide_shared`): copy, not link,
-      because OrbStack rewrites it.
-- [ ] **Raycast.** Its hotkeys, extensions, quicklinks, and snippets live in an encrypted database,
-      not defaults, and Cloud Sync is off (no Pro). Export a `.rayconfig` (Settings, Advanced,
-      Export) into the repo, and keep its export password in sops. Importing it is a manual
-      double-click.
-- [ ] `~/.npmrc`: holds an npm `_authToken`. Already in `todo.md`: template it from sops.
-- [ ] Links apps normally create through their settings: `~/bin/iina-plugin` (to IINA's binary)
-      and `/usr/local/bin/tailscale` (Tailscale's "Install CLI", needs sudo).
+- [x] Skipped for now, with the rest of Claude Code: `~/.claude/commands/cleanup-comments.md` and
+      `~/.claude/skills/{pr-description,review-pr-findings,typescript}/SKILL.md`.
+- [x] `~/bin/dev-cleanup.sh`: deleted, because it isn't needed. It was a copy of the public
+      `jemishavasoya/dev-cleaner`.
+- [x] `~/.config/cyberdrop-dl/config.yaml`: linked, with only the videos-only filter, because the rest
+      was defaults. If you ever add a login or API key, that file needs sops.
+- [x] **Zed extensions.** 20 are listed under `auto_install_extensions` in
+      `hosts/files/zed/settings.json`, so Zed installs them itself. The other 13 were uninstalled.
+      Zed doesn't remove an extension that's taken off the list.
+- [x] `~/.orbstack/vmconfig.json`: written with only `mount_hide_shared`, not linked, because OrbStack
+      replaces a link when it saves. Turned `data_allow_backup` (Time Machine) off, because Time
+      Machine isn't set up. Turn it back on to include Docker volumes in a Time Machine backup.
+- [x] **Raycast.** Not in the repo, because the export can include clipboard history and the repo is
+      public. It's in the backup list at the top instead.
+- [x] `~/.npmrc`: deleted, not managed. It held only an expired token, and `npm login` tokens last two
+      hours. Run `npm login` when npm is needed by hand. Releases use `npm_ci_token` in CI.
+- [x] `~/bin/iina-plugin`: left out. It's a link to IINA's plugin tool, made by hand.
+- [x] `/usr/local/bin/tailscale`: nothing to do. The cask's installer creates it.
 
 ## 3. Settings to add to `macos-defaults.ts`
 
@@ -156,8 +136,8 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
       the sort order and column widths. ForkLift rewrites it with its keys in a different order.
 - [x] IINA: redone from a fresh launch (1.5.1). Twelve keys, and `hardwareDecoder` and
       `enableAdvancedSettings` are gone.
-- [ ] IINA: the four `PluginEnabled.<id>: true` keys and `PluginOrder`. Do these with the plugins
-      (section 1).
+- [x] IINA: the `PluginEnabled.<id>: true` key for your own plugin. Left out `PluginOrder`, which IINA writes by
+      itself.
 - [x] Pure Paste: redone from a fresh launch (1.14.6), with the same four settings as before.
 - [x] Menu Bar Calendar: `menuBarIcon: "date"`, `useGoogleCalendar: true`. Checked against a fresh
       launch. Left out `calendarDayClickAction`, `dimWeekend`, and `showWeekNumbers`, which weren't
@@ -230,7 +210,7 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
 
   NAS is a folder on the Tailscale share, so mount `http://100.100.100.100:8080/` before adding it.
 
-- **Raycast import:** double-click the `.rayconfig` from section 2.
+- **Raycast import:** double-click the `.rayconfig` from the backup.
 - **Drata agent:** enrollment.
 - **"Launch at login" toggles inside 1Password and AudioWrangler.** They register themselves with
   macOS when you flip the switch in the app, and they keep nothing in defaults to write.
@@ -252,8 +232,6 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
 - `/Applications/Banking.app`: an empty bundle with no `Contents`.
 - [x] The duplicate Adobe Digital Editions 4.5: not a duplicate. `Adobe Digital Editions.app` is
       the installer's symlink to the 4.5 app.
-- `~/bin/incus-update`: a dangling link to `~/homelab/tools/incus-update`, which moved to
-  `archive/`.
 - Fish: the `sponge_*` universal variables (sponge isn't in `fish_plugins`), five stale
   `fishd.tmp.*` files, and `fish_user_paths` (`config.fish` already adds `~/.local/bin`).
 - `~/.config/zed/settings_backup.json`.

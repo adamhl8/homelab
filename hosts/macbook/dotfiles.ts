@@ -21,6 +21,7 @@ export const DOTFILES = {
   "~/Library/KeyBindings/DefaultKeyBinding.dict": "macbook/files/DefaultKeyBinding.dict",
   "~/.config/git/ignore": "macbook/files/git-ignore",
   "~/.config/codebook/codebook.toml": "macbook/files/codebook.toml",
+  "~/.config/cyberdrop-dl/config.yaml": "macbook/files/cyberdrop-dl.yaml",
   // Use owner-only like gh, which writes its config files 600 because the same directory can hold tokens.
   "~/.config/gh/config.yml": { source: "macbook/files/gh-config.yml", mode: PRIVATE_FILE_MODE },
   "~/.claude/settings.json": "macbook/files/claude/settings.json",

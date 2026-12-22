@@ -1,0 +1,5 @@
+filters:
+  files:
+    audio: false
+    images: false
+    non_media: false
