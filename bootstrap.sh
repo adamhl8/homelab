@@ -35,6 +35,7 @@ fi
 
 # Print the apply command instead of running it, so the apply stays a step of its own.
 # Have it load `brew shellenv` because this script can't change the PATH of the shell that ran it.
+# Have it add Bun's and Node's folders because the apply runs programs it installs there, before fish sets up the PATH.
 echo "Bootstrap done. Run this to apply the macbook host:"
 # shellcheck disable=SC2016 # Print the command literally, for the user's shell to expand.
-echo '  cd ~/homelab && eval "$(/opt/homebrew/bin/brew shellenv)" && bunx tsinfra apply macbook'
+echo '  cd ~/homelab && eval "$(/opt/homebrew/bin/brew shellenv)" && PATH="$HOME/.bun/bin:$HOME/.local/share/fnm/aliases/default/bin:$PATH" bunx tsinfra apply macbook'

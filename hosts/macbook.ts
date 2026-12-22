@@ -49,6 +49,9 @@ export default host(
       "skills",
     ])
 
+    // Install Node before the steps that run `skills` and `pi`, because both are Node programs.
+    await nodeVersions(h, ["latest", "22"], { default: "latest", needs: [brewResult] })
+
     await piSkills(
       h,
       {
@@ -60,8 +63,6 @@ export default host(
       },
       { needs: [bunResult] },
     )
-
-    await nodeVersions(h, ["latest", "22"], { default: "latest", needs: [brewResult] })
 
     await iosevkaFonts(h, { githubToken: await secret("gh_token") })
 
