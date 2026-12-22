@@ -81,6 +81,10 @@
   are set.** It has no config setting for that.
 - **`pi-lens` doesn't follow `#` imports, so a "clean" result covers only the edited file.** It finds the files an edit
   could break from their imports, and it reads relative ones and tsconfig `paths`, but not `imports` in `package.json`.
+- **`pi-vcc` does the compacting, and Pi's `compaction` settings decide when.** `reserveTokens` is the space to keep free,
+  so 600k compacts at 400k. It assumes a 1M context window. A model with 600k or less would compact constantly, so give
+  one its own value under `compaction.modelOverrides`.
+- **Keep `pi-vcc` out of `defaultExtensions`.** Subagents use Pi's own compaction, at the same trigger.
 - **Add a third-party skill to the `piSkills` list in `hosts/macbook.ts`, not with `npx skills add` by hand.** The skills
   CLI can't restore global skills from its lock file.
 - **`piSkills` updates by running `skills add` again, not `skills update`.** `skills update` fetches only the skill's

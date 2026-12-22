@@ -22,7 +22,8 @@
     "npm:@tmustier/pi-session-recap",
     "npm:@earendil-works/pi-voice",
     "npm:pi-context-view",
-    "npm:pi-next-prompt"
+    "npm:pi-next-prompt",
+    "npm:@sting8k/pi-vcc"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@gotgenes/pi-anthropic-auth\",\"scope\":\"user\"}": "3.9.0",
@@ -30,7 +31,11 @@
     "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.7.0",
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0",
     "{\"source\":\"npm:@tmustier/pi-session-recap\",\"scope\":\"user\"}": "0.6.2",
-    "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.10.0"
+    "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.10.0",
+    "{\"source\":\"npm:@sting8k/pi-vcc\",\"scope\":\"user\"}": "0.13.1"
+  },
+  "compaction": {
+    "reserveTokens": 600000
   },
   "defaultProvider": "anthropic",
   "defaultModel": "claude-opus-5-6",
