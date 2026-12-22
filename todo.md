@@ -11,9 +11,6 @@ the VM has no Apple ID.
 ## -1. Macbook — remaining
 
 - **Work through `macbook-audit.md`**: what's on this Mac that `hosts/macbook.ts` doesn't capture yet.
-- The brew package list in `hosts/macbook.ts` came from a `brew bundle dump` snapshot, so it includes
-  whatever happened to be installed. Worth a read-through to prune the things you don't actually want re-installed on
-  a fresh machine.
 - Not covered by layer -1, by nature: `aws sso login --profile adamhl8` (browser), and the
   passphrase itself.
 - **Log Docker into `ghcr.io`.** Every installer from 2023 to 2024 did this. This Mac still has

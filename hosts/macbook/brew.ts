@@ -1,7 +1,7 @@
 import type { BrewPackages } from "tsinfra/integrations/brew"
 
 export const BREW_PACKAGES = {
-  taps: ["mikescher/tap", "adamhl8/inspectarr", "localstack/tap", "openai/tools"],
+  taps: ["mikescher/tap", "adamhl8/inspectarr", "openai/tools"],
   brews: [
     "git",
 
@@ -54,7 +54,6 @@ export const BREW_PACKAGES = {
     "zip",
     "unzip",
 
-    "localstack/tap/localstack-cli",
     "openai/tools/tart",
     "gptfdisk",
 
@@ -62,7 +61,6 @@ export const BREW_PACKAGES = {
     "yt-dlp",
     "adamhl8/inspectarr/inspectarr",
 
-    "m-cli",
     "mas",
 
     "openjdk@17",
