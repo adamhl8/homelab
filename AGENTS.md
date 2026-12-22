@@ -61,6 +61,11 @@
   `pi-subagents` then closes the subagent and kills the command.
 - **After changing something in `/voice-settings`, move `~/.pi/agent/pi-voice.json` over the repo's copy and apply.** Pi
   Voice saves by replacing the link with a new file, and tsinfra fails on that file until it's moved.
+- **`dictation.ts` treats any text an extension pastes into the prompt as dictation, and sends it to Haiku to clean up.**
+  Only Pi Voice does that now. Check a new Pi package for `pasteToEditor` before adding it, because Pi doesn't say which
+  extension the text came from.
+- **When dictation keeps getting a name wrong, mention the name in that project's `AGENTS.md`.** Cleanup learns names from
+  the project's file names, the agent's instructions, and the recent conversation, so there's no word list to keep up.
 - **Pi Voice's model isn't in the repo.** On a new Mac, `/voice-settings` offers to download it again.
 - **Keep `rpiv-ask-user-question` out of `defaultExtensions`.** Subagents have no way to show you a question.
 - **Don't give a subagent MCP servers.** Subagents can't reach them through codemode, even with `"tools": "inherit"`. An

@@ -31,7 +31,7 @@ export const DOTFILES = {
   "~/.pi/agent/AGENTS.md": "macbook/files/pi/AGENTS.md",
   "~/.pi/agent/keybindings.json": "macbook/files/pi/keybindings.json",
   "~/.pi/agent/mcp.json": "macbook/files/pi/mcp.json",
-  "~/.pi/agent/extensions/expand-inserted-text.ts": "macbook/files/pi/extensions/expand-inserted-text.ts",
+  "~/.pi/agent/extensions/dictation.ts": "macbook/files/pi/extensions/dictation.ts",
   "~/.pi/agent/extensions/footer.ts": "macbook/files/pi/extensions/footer.ts",
   "~/.pi/agent/extensions/notify.ts": "macbook/files/pi/extensions/notify.ts",
   "~/.pi/agent/extensions/subagent/config.json": "macbook/files/pi/subagents.json",
