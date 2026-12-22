@@ -61,7 +61,7 @@ const formatContext = (pi: ExtensionAPI, ctx: ExtensionContext, theme: Theme): s
   const color = getUsageColor(percent)
   const filledWidth = Math.round((percent / 100) * BAR_WIDTH)
   const bar = theme.fg(color, "█".repeat(filledWidth)) + theme.fg("dim", "░".repeat(BAR_WIDTH - filledWidth))
-  const tokens = theme.fg("mdCode", `${formatTokens(usedTokens)}/${formatTokens(limit)}`)
+  const tokens = theme.fg("text", `${formatTokens(usedTokens)}/${formatTokens(limit)}`)
   const percentage = theme.fg(color, `(${percent.toFixed(0)}%)`)
 
   return `${theme.fg("muted", "Context: [")}${bar}${theme.fg("muted", "]")} ${tokens} ${percentage}`
