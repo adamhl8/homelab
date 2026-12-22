@@ -1,28 +1,29 @@
 import { readdir } from "node:fs/promises"
 import path from "node:path"
 
-import type { FileMode, Host, LinkOptions } from "tsinfra"
-import { PUBLIC_EXECUTABLE_MODE, PUBLIC_FILE_MODE } from "tsinfra"
+import type { FileMode, Host } from "tsinfra"
+import { PUBLIC_DIRECTORY_MODE, PUBLIC_EXECUTABLE_MODE, PUBLIC_FILE_MODE } from "tsinfra"
 
 import { HOSTS } from "#hosts/lib/paths.ts"
 
 /** A source as its path under `hosts/`, or with the mode it should have. */
 export type LinkSource = string | { source: string; mode: FileMode }
 
+const getDefaultMode = async (h: Host, target: string): Promise<FileMode> => {
+  const { exitCode } = await h.inspect(`test -d "${target}"`)
+  return exitCode === 0 ? PUBLIC_DIRECTORY_MODE : PUBLIC_FILE_MODE
+}
+
 /**
  * Links each path on the host to its source under `hosts/`, so an app's edits show up in the repo. Sets each source's
- * mode, `PUBLIC_FILE_MODE` unless the entry or `targetAttributes` gives one.
+ * mode, `PUBLIC_DIRECTORY_MODE` for a directory and `PUBLIC_FILE_MODE` for a file unless the entry gives one.
  */
-export const linkFiles = async (h: Host, files: Record<string, LinkSource>, options: LinkOptions = {}) => {
-  const { targetAttributes, ...linkOptions } = options
-  const defaultMode = targetAttributes?.mode ?? PUBLIC_FILE_MODE
-
+export const linkFiles = async (h: Host, files: Record<string, LinkSource>) => {
   for (const [destination, entry] of Object.entries(files)) {
-    const { source, mode } = typeof entry === "string" ? { source: entry, mode: defaultMode } : entry
-    await h.link(destination, path.join(HOSTS, source), {
-      ...linkOptions,
-      targetAttributes: { ...targetAttributes, mode },
-    })
+    const { source, mode: entryMode } = typeof entry === "string" ? { source: entry, mode: undefined } : entry
+    const target = path.join(HOSTS, source)
+    const mode = entryMode ?? (await getDefaultMode(h, target))
+    await h.link(destination, target, { targetAttributes: { mode } })
   }
 }
 

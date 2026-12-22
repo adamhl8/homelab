@@ -131,8 +131,8 @@ changes its config, the change shows up in `git diff`. The wallpaper is set stra
 image, because Finder reports a symlink's target. Files generated on the host stay real files, like
 the SSH keys and `conf.d/homebrew.fish`.
 A link has no mode of its own, so the files integration sets each source's mode in the repo: 644 by
-default, 755 for the bin scripts, and 600 where `hosts/macbook/dotfiles.ts` says so. A new file gets
-fixed on the next apply, whatever mode you created it with.
+default, 755 for directories and the bin scripts, and 600 where `hosts/macbook/dotfiles.ts` says so.
+A new file gets fixed on the next apply, whatever mode you created it with.
 Some apps save by writing a new file over the old one, which turns a link back into a regular file.
 A link step then fails instead of replacing the file, so the app's edits aren't lost. Copy the file
 into the repo, delete it, and apply to put the link back.

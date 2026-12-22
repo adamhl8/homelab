@@ -1,8 +1,11 @@
-import { PRIVATE_FILE_MODE, PUBLIC_DIRECTORY_MODE } from "tsinfra"
+import { PRIVATE_FILE_MODE } from "tsinfra"
 
 import type { LinkSource } from "#hosts/integrations/files.ts"
 
-/** Each path on the macbook, mapped to its source under `hosts/`. Sources without a mode get 644. */
+/**
+ * Each path on the macbook, mapped to its source under `hosts/`. Sources without a mode get 644, or 755 for a
+ * directory.
+ */
 export const DOTFILES = {
   "~/.gitconfig": "files/.gitconfig",
   "~/.prettierrc.mjs": "files/.prettierrc.mjs",
@@ -25,8 +28,8 @@ export const DOTFILES = {
   "~/.claude/commands/organize-stars.md": "macbook/files/claude/commands/organize-stars.md",
   "~/.pi/agent/settings.json": "macbook/files/pi/settings.json",
   "~/.pi/agent/AGENTS.md": "macbook/files/pi/AGENTS.md",
-  "~/.pi/agent/skills": { source: "macbook/files/pi/skills", mode: PUBLIC_DIRECTORY_MODE },
-  "~/.pi/agent/prompts": { source: "macbook/files/pi/prompts", mode: PUBLIC_DIRECTORY_MODE },
+  "~/.pi/agent/skills": "macbook/files/pi/skills",
+  "~/.pi/agent/prompts": "macbook/files/pi/prompts",
   // Use owner-only because `ssh_config(5)` asks for it, and the file maps out hosts, users, and keys.
   "~/.ssh/config": { source: "files/ssh_config", mode: PRIVATE_FILE_MODE },
   "~/.ssh/allowed_signers": "files/allowed_signers",
