@@ -1,5 +1,27 @@
 {
   "cli_default_open_behavior": "existing_window",
+  "auto_install_extensions": {
+    "astro": true,
+    "biome": true,
+    "caddyfile": true,
+    "catppuccin": true,
+    "catppuccin-icons": true,
+    "codebook": true,
+    "dockerfile": true,
+    "fish": true,
+    "git-firefly": true,
+    "graphql": true,
+    "html": true,
+    "just": true,
+    "lua": true,
+    "opentofu": true,
+    "oxc": true,
+    "prisma": true,
+    "sql": true,
+    "toml": true,
+    "tsgo": true,
+    "xml": true
+  },
   "theme": "Catppuccin Macchiato",
   "icon_theme": "Catppuccin Macchiato",
   "buffer_font_family": "Iosevka Nerd Font",
@@ -46,9 +68,11 @@
   },
   "diff_view_style": "split",
   "agent": {
+    "threads_sidebar": {
+      "position": "right"
+    },
     "dock": "right",
-    "sidebar_side": "right",
-    "terminal_init_command": "claude"
+    "terminal_init_command": "pi"
   },
   "terminal": {
     "font_family": "IosevkaTerminal Nerd Font",
@@ -70,21 +94,12 @@
   },
   "file_types": {
     "Caddyfile": ["Caddyfile*", "*.caddyfile"],
-    "Plain Text": [
-      "LICENSE",
-      ".gitignore",
-      ".gitattributes",
-      ".gitconfig",
-      "git-ignore",
-      ".npmrc",
-      "*.base",
-      "*.cfg",
-      "aws_*"
-    ]
+    "Git Ignore": ["git-ignore"],
+    "Plain Text": ["LICENSE", ".npmrc", "*.base", "*.cfg", "aws_*"]
   },
-  "formatter": {
-    "external": { "command": "echo", "arguments": ["ERROR: FORMATTER NOT SET"] }
-  },
+  // Fail on purpose for a language with no formatter below, because Zed's warning shows the command's name.
+  // Use `none` for a language that shouldn't be formatted.
+  "formatter": { "external": { "command": "no-formatter-set" } },
   "languages": {
     "Astro": { "formatter": { "language_server": { "name": "oxfmt" } } },
     "Caddyfile": {
@@ -95,12 +110,24 @@
         }
       }
     },
+    "CSS": { "formatter": { "language_server": { "name": "oxfmt" } } },
+    // Run oxfmt as a command, because its extension doesn't support the Docker Compose language.
+    "Docker Compose": {
+      "formatter": {
+        "external": { "command": "bunx", "arguments": ["oxfmt", "--stdin-filepath", "{buffer_path}"] }
+      }
+    },
     "Dockerfile": {
       "formatter": {
         "external": { "command": "dockerfmt", "arguments": ["--indent=2", "--newline"] }
       }
     },
-    "Fish": { "formatter": "auto" },
+    "Fish": { "formatter": { "external": { "command": "fish_indent" } } },
+    "Git Attributes": { "formatter": "none" },
+    "Git Config": { "formatter": "none" },
+    "Git Ignore": { "formatter": "none" },
+    "Git Rebase": { "formatter": "none" },
+    "HTML": { "formatter": { "language_server": { "name": "oxfmt" } } },
     "JavaScript": {
       "formatter": { "language_server": { "name": "oxfmt" } },
       "language_servers": ["typescript-ls", "!vtsls", "!typescript-language-server", "..."]
@@ -113,7 +140,7 @@
       "language_servers": ["astro-language-server", "..."]
     },
     "OpenTofu": { "formatter": { "language_server": { "name": "tofu-ls" } } },
-    "Plain Text": { "formatter": "auto" },
+    "Plain Text": { "formatter": "none" },
     "Prisma": { "formatter": { "language_server": { "name": "prisma-language-server" } } },
     "Python": {
       "formatter": { "language_server": { "name": "ruff" } },
@@ -123,7 +150,6 @@
         "source.fixAll.ruff": true
       }
     },
-    "Ruby": { "formatter": "auto" },
     "Shell Script": {
       "formatter": {
         "external": {
