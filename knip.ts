@@ -2,7 +2,7 @@ import { knipConfig } from "@adamhl8/configs"
 
 const config = knipConfig({
   // Ignore the system binaries the scripts shell out to because no package provides them.
-  ignoreBinaries: ["adb", "brew", "fish", "openssl", "sdkmanager", "sgdisk", "sops", "tart"],
+  ignoreBinaries: ["adb", "brew", "diskutil", "fish", "openssl", "sdkmanager", "sgdisk", "sops", "tart"],
   // Ignore `prettier` because the deployed `.prettierrc.mjs` types itself against the global install.
   ignoreDependencies: ["prettier"],
   // List every script as a runtime entry because there is no `src/` and each one runs on its own.
@@ -11,6 +11,7 @@ const config = knipConfig({
     "hosts/*.ts!",
     "hosts/files/.prettierrc.mjs!",
     "hosts/files/bin/*.ts!",
+    "hosts/macbook/files/pi/extensions/*.ts!",
     "incus/homepage/env.ts!",
     "metal/serve.ts!",
     "tv/build.ts!",

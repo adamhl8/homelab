@@ -158,7 +158,7 @@ before anything is installed or removed.
 ### Testing recovery in a VM
 
 `bask vm-test` gives you a clean Mac to run the recovery path on, without touching this one. It clones
-a macOS VM with [Tart](https://tart.run) (`ghcr.io/cirruslabs/macos-tahoe-vanilla`), creates `adam`
+a macOS VM with [Tart](https://tart.run) (`ghcr.io/cirruslabs/macos-golden-gate-vanilla`), creates `adam`
 with the real password, skips Setup Assistant's first-login screens, and reboots into adam's
 desktop. Then it's yours: open Terminal in the VM window and run the one-liner, exactly as on a wiped
 Mac. Run it by hand before trusting a big layer -1 change.
@@ -170,14 +170,16 @@ Mac. Run it by hand before trusting a big layer -1 change.
   script lists their IDs from `hosts/macbook/brew.ts` in the VM's `/etc/homebrew/brew.env` as
   `HOMEBREW_BUNDLE_MAS_SKIP`, so brew skips them while the host script runs unchanged. The brew
   integration counts skipped entries as installed, like `brew bundle check` does.
+- **The printer is already added**, so the test doesn't need it on or reachable from the VM. The script
+  adds the queues from `hosts/macbook/printers.ts` without a driver, so the host script finds them there
+  and doesn't wait for the printer.
 - **Closing the VM window deletes the VM**, and so does Ctrl-C in the script. The VM holds real
   secrets once bootstrap has run, so it never outlives the window. If setup fails, the window
   stays open for a look until you close it.
-- **It needs 40 GB free**, plus 27 GB the first time while it pulls the image, and it stops the VM
+- **It needs 40 GB free**, plus 34 GB the first time while it pulls the image, and it stops the VM
   if this Mac drops below 15 GB. The vanilla image's 50 GB disk is too small for the cask list, so
   the script grows it to 120 GB. That means deleting the guest's recovery partition with `sgdisk`,
-  because `diskutil` refuses to (SIP). The VM's macOS is one version behind this Mac's, because
-  there's no newer image.
+  because `diskutil` refuses to (SIP).
 
 ## Bare-metal Debian install
 

@@ -15,14 +15,15 @@ import { attempt, err, isErr, messageChain } from "ts-explicit-errors"
 import { REPO } from "#hosts/lib/paths.ts"
 import { secret } from "#hosts/lib/sops.ts"
 import { BREW_PACKAGES } from "#hosts/macbook/brew.ts"
+import { PRINTERS } from "#hosts/macbook/printers.ts"
 
-const IMAGE = "ghcr.io/cirruslabs/macos-tahoe-vanilla:latest"
+const IMAGE = "ghcr.io/cirruslabs/macos-golden-gate-vanilla:latest"
 const VM_NAME = "homelab-recovery-test"
 const VM_DISK = path.join(os.homedir(), ".tart/vms", VM_NAME, "disk.img")
 const DISK_SIZE_GB = 120
 const MIN_FREE_GB_CACHED = 40
-// Add the size `tart list` reports for the image, which overstates a pull's real cost because the image is sparse.
-const MIN_FREE_GB_UNCACHED = MIN_FREE_GB_CACHED + 27
+// Add the image's uncompressed size, which its manifest lists.
+const MIN_FREE_GB_UNCACHED = MIN_FREE_GB_CACHED + 34
 // Stop the VM if this Mac drops below `HOST_FLOOR_GB` free, because the VM's disk grows into the host's.
 const HOST_FLOOR_GB = 15
 const DISK_CHECK_INTERVAL_MS = 10_000
@@ -60,6 +61,11 @@ const ONE_LINER_PATTERN = /## Bootstrapping a machine from nothing\n[\s\S]*?```s
 // Use Homebrew's own skip list, which `brew` reads from this file, so the host script stays the same as on a real Mac.
 const BREW_ENV_FILE = "/etc/homebrew/brew.env"
 const MAS_SKIP_LINE = `HOMEBREW_BUNDLE_MAS_SKIP=${Object.values(BREW_PACKAGES.mas).join(" ")}\n`
+// Add the printers without a driver, because getting one needs the printer on and reachable from the VM.
+// The host script finds them already there, so it doesn't wait for the printer.
+const ADD_PRINTER_COMMANDS = Object.entries(PRINTERS).map(
+  ([name, { uri, description }]) => `sudo -n lpadmin -p '${name}' -v '${uri}' -D '${description}' -E`,
+)
 const DELETE_COMMAND = `tart stop ${VM_NAME}; tart delete ${VM_NAME}`
 
 const SSH_COMMON = [
@@ -190,6 +196,34 @@ const readIp = async (): Promise<Result<string>> => {
   return ip.trim()
 }
 
+/** Deletes the recovery partition of the disk attached as `device` */
+const deletePartition = async (device: string): Promise<Result> => {
+  const recovery = await attempt(async () => $`sgdisk --info=3 ${device}`.quiet().text())
+  if (isErr(recovery)) return err("failed to read the VM's partition table", recovery)
+  if (!recovery.includes("Partition name: 'RecoveryOSContainer'"))
+    return err(`partition 3 of '${VM_DISK}' is not the recovery partition:\n${recovery}`, undefined)
+  const deleted = await attempt(async () => $`sgdisk --delete=3 ${device}`.quiet())
+  if (isErr(deleted)) return err("failed to delete the VM's recovery partition", deleted)
+}
+
+/**
+ * Deletes the stopped VM's recovery partition, because it sits right after the system container and blocks growing it.
+ * `diskutil` refuses to delete it (SIP), so this edits the partition table with `sgdisk`.
+ */
+const deleteRecoveryPartition = async (): Promise<Result> => {
+  // Attach the disk as a device, because `sgdisk` can't read the image's ASIF format.
+  const attached = await attempt(async () => $`diskutil image attach --noMount ${VM_DISK}`.quiet().text())
+  if (isErr(attached)) return err(`failed to attach '${VM_DISK}'`, attached)
+  // The first line starts with the whole disk's device, like `/dev/disk4`.
+  const [device = ""] = attached.split(WHITESPACE)
+
+  const deleteResult = await deletePartition(device)
+  // Eject even after a failure, so the disk doesn't stay attached to this Mac.
+  const ejectResult = await attempt(async () => $`diskutil eject ${device}`.quiet())
+  if (isErr(deleteResult)) return deleteResult
+  if (isErr(ejectResult)) return err(`failed to eject '${device}'`, ejectResult)
+}
+
 /** Clones the image, grows its disk, and boots it with a window */
 const createVm = async (): Promise<Result<Subprocess>> => {
   console.info(`Cloning ${IMAGE} to ${VM_NAME}...`)
@@ -199,14 +233,8 @@ const createVm = async (): Promise<Result<Subprocess>> => {
   })
   if (isErr(cloned)) return err(`failed to create '${VM_NAME}'`, cloned)
 
-  // Delete the recovery partition because it sits right after the system container and blocks growing it.
-  // `diskutil` refuses to delete it (SIP), so edit the image's partition table while the VM is stopped.
-  const recovery = await attempt(async () => $`sgdisk --info=3 ${VM_DISK}`.quiet().text())
-  if (isErr(recovery)) return err("failed to read the VM's partition table", recovery)
-  if (!recovery.includes("Partition name: 'RecoveryOSContainer'"))
-    return err(`partition 3 of '${VM_DISK}' is not the recovery partition:\n${recovery}`, undefined)
-  const deleted = await attempt(async () => $`sgdisk --delete=3 ${VM_DISK}`.quiet())
-  if (isErr(deleted)) return err("failed to delete the VM's recovery partition", deleted)
+  const deleted = await deleteRecoveryPartition()
+  if (isErr(deleted)) return deleted
 
   // Detach `tart run` so Ctrl-C reaches only this script, which then stops and deletes the VM itself.
   return bun.spawn(["tart", "run", VM_NAME], { stdio: ["ignore", "ignore", "ignore"], detached: true })
@@ -253,6 +281,7 @@ const setUpAdam = async (vm: Vm): Promise<Result> => {
     ],
     [`sudo -n tee ${ONE_LINER_FILE} >/dev/null && sudo -n chown adam:staff ${ONE_LINER_FILE}`, `${oneLiner}\n`],
     [`sudo -n mkdir -p ${path.dirname(BREW_ENV_FILE)} && sudo -n tee ${BREW_ENV_FILE} >/dev/null`, MAS_SKIP_LINE],
+    [ADD_PRINTER_COMMANDS.join(" && "), ""],
     // Write auto-login by hand because `sysadminctl -autologin` fails to write `/etc/kcpassword` on macOS 26.
     ["sudo -n defaults write /Library/Preferences/com.apple.loginwindow autoLoginUser adam", ""],
     [

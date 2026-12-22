@@ -29,6 +29,7 @@ import { BREW_PACKAGES } from "#hosts/macbook/brew.ts"
 import { DOTFILES } from "#hosts/macbook/dotfiles.ts"
 import { readFileHandlers } from "#hosts/macbook/file-handlers.ts"
 import { MACOS_DEFAULTS } from "#hosts/macbook/macos-defaults.ts"
+import { PRINTERS } from "#hosts/macbook/printers.ts"
 
 export default host(
   { name: "macbook", target: "@local", sudo: { password: await secret("homelab_password") } },
@@ -101,16 +102,7 @@ export default host(
       prompt: "Turn on the Canon printer, so it can be found on the network and added.",
       autoVerify: true,
     })
-    await printers(
-      h,
-      {
-        Canon_TS6400_series: {
-          uri: "dnssd://Canon%20TS6400%20series._ipps._tcp.local./?uuid=00000000-0000-1000-8000-0018d310e9c4",
-          description: "Canon TS6420a",
-        },
-      },
-      { default: "Canon_TS6400_series" },
-    )
+    await printers(h, PRINTERS, { default: "Canon_TS6400_series" })
 
     await sshKeys(h, { id_ed25519: "adam-macbook" })
     await gitConfig(h, REPO, { "remote.origin.url": "git@github.com:adamhl8/homelab.git" })
