@@ -2,7 +2,13 @@
 // It keeps the footer on one line and hides whatever doesn't fit, so this version wraps instead.
 // Switch back to the package once it can wrap, or has a better way to show everything.
 
-import type { ExtensionAPI, ExtensionContext, ReadonlyFooterDataProvider, Theme } from "@earendil-works/pi-coding-agent"
+import type {
+  ExtensionAPI,
+  ExtensionContext,
+  ReadonlyFooterDataProvider,
+  Theme,
+  ThemeColor,
+} from "@earendil-works/pi-coding-agent"
 import { SettingsManager } from "@earendil-works/pi-coding-agent"
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui"
 
@@ -12,12 +18,11 @@ const ERROR_PERCENT = 80
 const THOUSAND = 1000
 const MILLION = 1_000_000
 const KEY_COLLATOR = new Intl.Collator()
-// The key `pi-plan-limits` uses for today's tokens and cost, which `/usage` also shows.
-const TODAY_USAGE_KEY = "plan-usage"
 // The Nerd Font rotate icon.
 const RESET_ICON = "\uF01E"
 
 const WHITESPACE = /\s+/gv
+const TRAILING_COUNT = / \(\d+\)$/v
 
 const formatTokens = (tokens: number): string => {
   if (tokens < THOUSAND) return String(tokens)
@@ -70,13 +75,49 @@ const formatCost = (ctx: ExtensionContext, theme: Theme): string => {
   return theme.fg("success", `$${cost.toFixed(3)}`)
 }
 
-/** Lists what other extensions show with `setStatus`, except today's usage, in the same order as Pi's own footer. */
-const getStatuses = (footerData: ReadonlyFooterDataProvider): string[] =>
+/** The colors for PR details that need attention or are good news. Other details are muted. */
+const PULL_REQUEST_DETAIL_COLORS = new Map<string, ThemeColor>([
+  ["checks passing", "success"],
+  ["checks pending", "warning"],
+  ["checks failing", "error"],
+  ["approved", "success"],
+  ["changes requested", "error"],
+  ["merged", "accent"],
+  ["closed", "error"],
+])
+
+/** Colors a status from `pi-github-pr`, like "PR #42: checks failing (2), approved, 7 comments". */
+const formatPullRequest = (status: string, theme: Theme): string => {
+  const [pullRequest = "", details] = status.split(": ")
+  // The details are missing only when `gh` isn't installed or logged in.
+  if (details === undefined) return theme.fg("error", status)
+
+  const coloredDetails = details.split(", ").map((detail) => {
+    const color = PULL_REQUEST_DETAIL_COLORS.get(detail.replace(TRAILING_COUNT, "")) ?? "muted"
+    return theme.fg(color, detail)
+  })
+  return theme.fg("mdLink", pullRequest) + theme.fg("muted", ": ") + coloredDetails.join(theme.fg("muted", ", "))
+}
+
+type StatusFormatter = (status: string, theme: Theme) => string
+
+/** The formatters for statuses that need changes to fit in, by the key their extension uses. */
+const STATUS_FORMATTERS = new Map<string, StatusFormatter>([
+  ["github-pr", formatPullRequest],
+  // Replace the reset symbol because Iosevka draws it squished.
+  ["plan-limits", (status) => status.replaceAll("↻", `${RESET_ICON} `)],
+  // Hide today's tokens and cost because `/usage` shows them too.
+  ["plan-usage", () => ""],
+])
+
+/** Lists what other extensions show with `setStatus`, in the same order as Pi's own footer. */
+const getStatuses = (footerData: ReadonlyFooterDataProvider, theme: Theme): string[] =>
   [...footerData.getExtensionStatuses()]
-    .filter(([key]) => key !== TODAY_USAGE_KEY)
     .toSorted(([a], [b]) => KEY_COLLATOR.compare(a, b))
-    // Replace the reset symbol from `pi-plan-limits` because Iosevka draws it squished.
-    .map(([, status]) => status.replaceAll(WHITESPACE, " ").replaceAll("↻", `${RESET_ICON} `).trim())
+    .map(([key, status]) => {
+      const line = status.replaceAll(WHITESPACE, " ").trim()
+      return STATUS_FORMATTERS.get(key)?.(line, theme) ?? line
+    })
     .filter(Boolean)
 
 /** Joins the items into lines, and starts a new line when the next item doesn't fit. */
@@ -119,7 +160,7 @@ const footerExtension = (pi: ExtensionAPI) => {
             theme.fg("mdLink", branch ? `⎇ ${branch}` : "no git"),
             formatContext(pi, ctx, theme),
             formatCost(ctx, theme),
-            ...getStatuses(footerData),
+            ...getStatuses(footerData, theme),
           ]
           return wrapItems(items, theme.fg("dim", " │ "), width)
         },
