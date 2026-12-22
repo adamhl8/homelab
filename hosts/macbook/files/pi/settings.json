@@ -26,7 +26,8 @@
     "npm:pi-plan-limits",
     "npm:@nicknisi/pi-session-name",
     "npm:@narumitw/pi-github-pr",
-    "npm:@sherif-fanous/pi-catppuccin"
+    "npm:@sherif-fanous/pi-catppuccin",
+    "npm:@pi-kaush/pi-double-paste"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@gotgenes/pi-anthropic-auth\",\"scope\":\"user\"}": "3.9.0",
@@ -38,7 +39,8 @@
     "{\"source\":\"npm:@sting8k/pi-vcc\",\"scope\":\"user\"}": "0.13.1",
     "{\"source\":\"npm:pi-plan-limits\",\"scope\":\"user\"}": "0.5.0",
     "{\"source\":\"npm:@nicknisi/pi-session-name\",\"scope\":\"user\"}": "0.5.3",
-    "{\"source\":\"npm:@narumitw/pi-github-pr\",\"scope\":\"user\"}": "0.49.12"
+    "{\"source\":\"npm:@narumitw/pi-github-pr\",\"scope\":\"user\"}": "0.49.12",
+    "{\"source\":\"npm:@pi-kaush/pi-double-paste\",\"scope\":\"user\"}": "0.1.2"
   },
   "compaction": {
     "reserveTokens": 600000
