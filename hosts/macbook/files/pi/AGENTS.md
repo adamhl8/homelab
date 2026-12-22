@@ -1,6 +1,6 @@
-# CLAUDE.md (user global)
+# AGENTS.md (user global)
 
-Personal guidance for Claude Code across all projects.
+Personal guidance for Pi across all projects.
 
 ## This machine
 
@@ -61,6 +61,11 @@ Personal guidance for Claude Code across all projects.
   the generated SQL, and ship it if it's right. Hand-edit only when the output is genuinely wrong,
   and pair any hand-edit with extensive testing (local migrate, integration test, end-to-end
   exercise of the affected paths).
+- **When a docs page comes back without its code samples, fetch it again with `.md` on the end of the
+  address.** `fetch_content` drops every code block on some sites, like Bun's docs, without a warning.
+- **Get a YouTube transcript with `yt-dlp`, in a temp directory:** `yt-dlp --skip-download --write-subs
+  --write-auto-subs --sub-langs en --sub-format vtt -o '%(id)s' <url>`. It returns the video's real
+  captions. Use `fetch_content` with a `prompt` for what's on screen, or when there are no captions.
 
 ## Structure and refactoring
 

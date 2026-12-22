@@ -51,7 +51,13 @@ export default host(
 
     await piSkills(
       h,
-      { arktype: "arktypeio/arktype", "gh-stack": "github/gh-stack", "openscreen-demo": "getopenscreen/openscreen" },
+      {
+        arktype: "arktypeio/arktype",
+        daisyui: "saadeghi/daisyui",
+        "frontend-design": "anthropics/skills",
+        "gh-stack": "github/gh-stack",
+        "openscreen-demo": "getopenscreen/openscreen",
+      },
       { needs: [bunResult] },
     )
 
@@ -138,6 +144,8 @@ export default host(
     await h.dir("~/.aws", { mode: PRIVATE_DIRECTORY_MODE })
 
     await linkFiles(h, { ...DOTFILES, ...(await binScripts()) })
+
+    await h.run("Update Pi", { after: "always", command: "pi update --all" })
 
     await fish(h)
   },

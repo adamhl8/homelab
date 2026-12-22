@@ -28,6 +28,11 @@ export const DOTFILES = {
   "~/.claude/commands/organize-stars.md": "macbook/files/claude/commands/organize-stars.md",
   "~/.pi/agent/settings.json": "macbook/files/pi/settings.json",
   "~/.pi/agent/AGENTS.md": "macbook/files/pi/AGENTS.md",
+  "~/.pi/agent/keybindings.json": "macbook/files/pi/keybindings.json",
+  "~/.pi/agent/mcp.json": "macbook/files/pi/mcp.json",
+  "~/.pi/agent/extensions/subagent/config.json": "macbook/files/pi/subagents.json",
+  "~/.pi-lens/config.json": "macbook/files/pi/pi-lens.json",
+  "~/.pi/agent/web-search.json": "macbook/files/pi/web-search.json",
   "~/.pi/agent/skills": "macbook/files/pi/skills",
   "~/.pi/agent/prompts": "macbook/files/pi/prompts",
   // Use owner-only because `ssh_config(5)` asks for it, and the file maps out hosts, users, and keys.

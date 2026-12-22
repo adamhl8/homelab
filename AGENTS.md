@@ -25,9 +25,47 @@
 
 - **Keep the Pi setup separate from the Claude Code one, even where it duplicates it.** Both run side by side for now,
   and Pi has to work alone if Claude Code goes. Don't point Pi at `~/.claude` files.
+- **Pi's image paste keeps Ctrl+V,** because Zed sends that when the clipboard holds an image.
+- **Cmd+C reaches Pi only when the terminal has no selection of its own to copy.** `ghostty` and Zed's `keymap.json` pass
+  it on, and `keybindings.json` binds it. Keep `fullscreenCopyOnSelect` off, because with it on, Cmd+C copies Pi's last
+  reply instead of the selection.
 - **Pi comes from `bunGlobals`, so tsinfra updates it, not `pi update`.**
 - **Keep Pi's config in the repo and link it into `~/.pi/agent` with `linkFiles`,** so changes Pi writes land in the
   repo. `skills/` and `prompts/` are linked as whole folders, so a new skill or prompt lands in the repo too.
+- **Add a Pi package with `pi install`, which lists it under `packages` in the linked `settings.json`.** Pi installs a
+  missing package at startup, and tsinfra runs `pi update --extensions` on every apply to update them.
+- **Subagents come from the `pi-subagents` package, and its settings are in two files.** `subagents` in `settings.json`
+  sets up the agents, and `subagents.json`, linked as the extension's `config.json`, sets up the extension itself.
+- **`disableBuiltins` turns off every built-in subagent except the ones with an entry under `agentOverrides`.** An entry
+  needs at least one field, so an agent kept as it is has `"disabled": false`.
+- **`delegate` is the general-purpose subagent, and what superpowers' `general-purpose` dispatches use.** Built-in
+  subagents skip the global `AGENTS.md` and the skills list by default, so the settings turn those on.
+- **Subagents load only the extensions in `subagents.defaultExtensions`, so decide for each new Pi package whether to add
+  it there.** The entries are paths to the files under `pi.extensions` in the package's `package.json`. An
+  agent with a fixed tool list also needs the package's tools in that list.
+- **`delegate` has `"tools": "inherit"`, so it gets every tool from the packages in `defaultExtensions`.** The other agents
+  keep the fixed tool list they come with. A `tools` list in `agentOverrides` replaces that list instead of adding to it.
+- **Keep `pi-background` out of `defaultExtensions`.** It moves a subagent's slow command to the background, and
+  `pi-subagents` then closes the subagent and kills the command.
+- **Don't give a subagent MCP servers.** Subagents can't reach them through codemode, even with `"tools": "inherit"`. An
+  `mcp:<server>` entry in `tools` works, but declares every tool up front, which costs about 260k tokens for Linear.
+- **Keep `webSearch.allowedProviders` in `web-search.json` set to only `exa`.** Without it, a search that Exa can't answer
+  can go to OpenAI and be billed to the `OPENAI_API_KEY` from `config.fish`.
+- **`pi-web-access` sends YouTube links, local videos, and PDFs to Gemini.** Pi gets a plain transcript with `yt-dlp`
+  instead, as its global `AGENTS.md` says.
+- **Video uses `gemini-3.5-flash-lite` because the package's default, `gemini-3.6-flash`, was overloaded when we set it up.**
+  PDFs always use the default, and fall back to plain text without a warning when Gemini fails.
+- **The `researcher` subagent needs all four `pi-web-access` tools, so don't turn off `source_check`.** It can't run when
+  one is missing.
+- **`pi-lens` is trimmed to type errors, oxlint errors, and tools for navigating, reading, and ast-grep.** `bask lint`
+  does the formatting, fixes, knip, and tests. Its new features can arrive switched on, so check its changelog when it
+  starts doing something extra.
+- **Keep `autofix` on in `pi-lens.json`, and turn it off per language under `languages`.** `ast_grep_replace` refuses to
+  write when the main switch is off.
+- **`pi-lens` installs linters and language servers by itself unless the `PI_LENS_DISABLE_*` variables in `config.fish`
+  are set.** It has no config setting for that.
+- **`pi-lens` doesn't follow `#` imports, so a "clean" result covers only the edited file.** It finds the files an edit
+  could break from their imports, and it reads relative ones and tsconfig `paths`, but not `imports` in `package.json`.
 - **Add a third-party skill to the `piSkills` list in `hosts/macbook.ts`, not with `npx skills add` by hand.** The skills
   CLI can't restore global skills from its lock file.
 - **`piSkills` updates by running `skills add` again, not `skills update`.** `skills update` fetches only the skill's

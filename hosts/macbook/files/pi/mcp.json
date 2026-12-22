@@ -1,0 +1,12 @@
+{
+  "$schema": "https://pi.dev/schemas/mcp.schema.json",
+  "mcpServers": {
+    "linear": {
+      "url": "https://mcp.linear.app/mcp"
+    },
+    "openscreen": {
+      "command": "/Applications/Openscreen.app/Contents/MacOS/Openscreen",
+      "args": ["mcp"]
+    }
+  }
+}

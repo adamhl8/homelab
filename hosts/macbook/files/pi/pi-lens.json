@@ -1,0 +1,34 @@
+{
+  "widget": { "visible": false },
+  "format": { "enabled": false },
+  "autofix": { "enabled": true },
+  "languages": {
+    "javascript": { "autofix": { "enabled": false } },
+    "javascriptreact": { "autofix": { "enabled": false } },
+    "typescript": { "autofix": { "enabled": false } },
+    "typescriptreact": { "autofix": { "enabled": false } }
+  },
+  "tests": { "enabled": false },
+  "readGuard": { "enabled": false },
+  "startup": { "scans": { "enabled": false } },
+  "dispatch": { "disabledRunners": ["ast-grep-napi", "fact-rules", "tree-sitter"] },
+  "astGrep": { "enabled": false },
+  "opengrep": { "enabled": false },
+  "typos": { "enabled": false },
+  "zizmor": { "enabled": false },
+  "complexity": { "enabled": false },
+  "deadCode": { "enabled": false },
+  "gitleaks": { "enabled": false },
+  "govulncheck": { "enabled": false },
+  "jscpd": { "enabled": false },
+  "knip": { "enabled": false },
+  "madge": { "enabled": false },
+  "tools": {
+    "lazy": false,
+    "ast_grep_outline": { "enabled": false },
+    "effective_config": { "enabled": false },
+    "lens_diagnostic_mark": { "enabled": false },
+    "project_report": { "enabled": false },
+    "symbol_search": { "enabled": false }
+  }
+}

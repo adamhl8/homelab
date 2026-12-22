@@ -59,6 +59,7 @@ export const BREW_PACKAGES = {
     "gptfdisk",
 
     "ffmpeg",
+    "yt-dlp",
     "adamhl8/inspectarr/inspectarr",
 
     "m-cli",

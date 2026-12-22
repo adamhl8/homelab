@@ -1,0 +1,17 @@
+{
+  "enableSlashCommands": false,
+  "asyncWidgetLayout": "rows",
+  "missions": { "enabled": false },
+  "scheduledRuns": { "enabled": false },
+  "disabledFeatures": [
+    "agent-management",
+    "external-machines",
+    "lane-management",
+    "missions",
+    "panes",
+    "session-sharing",
+    "spawn-budget-grants",
+    "watchdog",
+    "workflow-scripts"
+  ]
+}

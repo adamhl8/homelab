@@ -1,0 +1,10 @@
+{
+  "$schema": "https://pi.dev/schemas/keybindings.schema.json",
+  "tui.editor.cursorLineStart": ["home", "super+left"],
+  "tui.editor.cursorLineEnd": ["end", "super+right"],
+  "tui.editor.deleteToLineStart": "super+backspace",
+  "tui.editor.deleteToLineEnd": "super+delete",
+  "tui.editor.undo": "super+z",
+  "app.message.copy": "super+c",
+  "app.clipboard.pasteImage": ["ctrl+v", "super+v"]
+}

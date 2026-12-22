@@ -1,0 +1,17 @@
+{
+  "toolActivation": "eager",
+  "webSearch": { "allowedProviders": ["exa"] },
+  "fetchRouting": {
+    "providers": ["http", "exa"],
+    "allowRemoteHostedProviders": true
+  },
+  "fetch": { "allowedModes": ["readable", "raw"] },
+  "pdf": { "provider": "gemini" },
+  "youtube": { "preferredModel": "gemini-3.5-flash-lite" },
+  "video": { "preferredModel": "gemini-3.5-flash-lite" },
+  "commands": {
+    "websearch": { "enabled": false },
+    "curator": { "enabled": false },
+    "google-account": { "enabled": false }
+  }
+}

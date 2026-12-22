@@ -45,7 +45,14 @@ type -q micro; and set -gx EDITOR micro
 type -q sops; and set -gx SOPS_AGE_KEY_FILE ~/.config/sops/age/keys.txt
 type -q fzf_configure_bindings; and set -gx fzf_fd_opts -u
 
+# Stop the pi-lens Pi extension from installing its own linters and language servers.
+# It has no config setting for this.
+set -gx PI_LENS_DISABLE_TOOL_INSTALL 1
+set -gx PI_LENS_DISABLE_LSP_INSTALL 1
+
 type -q sops; and set -gx OPENAI_API_KEY (sops -d --extract "['openai_api_key']" ~/homelab/secrets/credentials.yaml)
+type -q sops; and set -gx EXA_API_KEY (sops -d --extract "['exa_api_key']" ~/homelab/secrets/credentials.yaml)
+type -q sops; and set -gx GEMINI_API_KEY (sops -d --extract "['google_ai_api_key']" ~/homelab/secrets/credentials.yaml)
 
 type -q sops; and set -gx RADARR_URL 'https://radarr.adamhl.dev'
 type -q sops; and set -gx RADARR_API_KEY (sops -d --extract "['radarr_api_key']" ~/homelab/secrets/credentials.yaml)
