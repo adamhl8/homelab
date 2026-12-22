@@ -16,12 +16,12 @@ Items are grouped by the kind of work. "Confirm" means I think it's yours, but c
 The VM test proves config comes back. It says nothing about data, and this Mac has no Time Machine
 destination, and Desktop/Documents are not in iCloud.
 
-- [ ] `~/dev/rarebound` has 20 uncommitted files and its branch has no upstream.
-- [ ] `~/dev/tsinfra` has 1 unpushed commit. `~/dev/bask` has 1 uncommitted file.
+- [ ] Push or commit what only exists here. On 2026-12-21, unpushed commits: homelab 23, prevet 18, bask 5,
+      and adamhl.dev, configs, and inspectarr 1 each. Uncommitted files: homelab and obsidian. Check every
+      repo again right before the wipe.
 - [ ] Data outside git and iCloud: `~/Documents`, `~/Desktop`, `~/Downloads`, `~/Calibre Library`,
-      `~/dev/snippets`,
-      `~/tools` (SimpDL, the `ofscraper` binary, URL lists), `~/.hermes`. Back these up somewhere,
-      or decide they're disposable.
+      `~/dev/snippets`, `~/tools` (SimpDL, the `ofscraper` binary, URL lists). Back these up
+      somewhere, or decide they're disposable.
 - [ ] Raycast, right before the wipe: run "Export Settings & Data", and save the `.rayconfig` with the
       rest of the backup, never in this repo. Keep its password in 1Password.
 
@@ -183,8 +183,7 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
 
 - **Sign-ins:** App Store, 1Password, Raycast, Zen (Firefox Sync, if you use it), Discord, Slack,
   Signal, Steam, Battle.net, Tailscale, ProtonVPN, Claude, `gh auth login`, `aws sso login`, and
-  `docker login` for ghcr.io, Docker Hub, and registry.vulcan.mil (Docker keeps these in the
-  keychain).
+  `docker login` for Docker Hub and registry.vulcan.mil (Docker keeps these in the keychain).
 - **Licenses:** ForkLift and Shottr store theirs in defaults (`registrationData`, `kc-license`).
   AltTab Pro is in its keychain, and the titles style and second shortcut need it.
   Keep the keys in 1Password and enter them by hand.
@@ -221,25 +220,22 @@ Values are what this Mac has now. Anything that needs section 1's extension is m
 
 ## 6. Junk to clean up (optional, a wipe removes it anyway)
 
-- Leftover prefs and Application Support folders from about 60 apps you no longer have (Amazon
-  Prime Video, Moonlight, Moom, Loop, Zoom, Microsoft Remote Desktop, Telegram, VLC, JetBrains,
-  Cursor, Arc, Brave, Opera, Vivaldi, Edge, Firefox, Plex, qBittorrent, balenaEtcher, CCleaner,
-  and more).
-- `/Library/LaunchDaemons/com.launch.vlabelprinter.plist`: from a label printer app (Labelife)
-  that's gone. 2023. It's still enabled and runs `launch-vlabelprinter-task.sh` as root.
+- [x] Leftover files from apps you no longer have: moved to the Trash on 2026-12-21.
+- [x] `com.launch.vlabelprinter`: removed, with its files and drivers. It was a service from a label printer
+      app (Labelife) that's gone. Reinstall the app and its driver to use the label printer again.
 - [x] Login items for apps you no longer have: Loop, Blip, LocalSend, BentoBox, boringBar,
       Onigiri. `removeStaleLoginItems` removed them.
-- `/Applications/Banking.app`: an empty bundle with no `Contents`.
+- [x] `/Applications/Banking.app`: not junk. It's Robinhood's banking app for iPhone, which has a
+      different layout from a Mac app.
 - [x] The duplicate Adobe Digital Editions 4.5: not a duplicate. `Adobe Digital Editions.app` is
       the installer's symlink to the 4.5 app.
-- Fish: the `sponge_*` universal variables (sponge isn't in `fish_plugins`), five stale
-  `fishd.tmp.*` files, and `fish_user_paths` (`config.fish` already adds `~/.local/bin`).
-- `~/.config/zed/settings_backup.json`.
-- `NSAutoFillHeuristicControllerEnabled` in `NSGlobalDomain`: a global copy of the macOS 26.0
-  AutoFill lag workaround. macOS 27's AppKit doesn't read it (it reads `NSAutoFillHeuristicsEnabled`).
-  `defaults delete -g NSAutoFillHeuristicControllerEnabled`.
-- `PluginEnabled.com.example.iina-plugin-template` in `com.colliderli.iina`: the plugin isn't
-  installed. `defaults delete com.colliderli.iina PluginEnabled.com.example.iina-plugin-template`.
+- [x] Removed. Fish: the `sponge_*` universal variables (sponge isn't in `fish_plugins`), five stale
+      `fishd.tmp.*` files, and `fish_user_paths` (`config.fish` already adds `~/.local/bin`).
+- [x] `~/.config/zed/settings_backup.json`: left alone, because Zed writes it again.
+- [x] Removed. `NSAutoFillHeuristicControllerEnabled` in `NSGlobalDomain`: a global copy of the macOS 26.0
+      AutoFill lag workaround. macOS 27's AppKit doesn't read it (it reads `NSAutoFillHeuristicsEnabled`).
+- [x] Removed. `PluginEnabled.com.example.iina-plugin-template` in `com.colliderli.iina`: the plugin isn't
+      installed.
 
 ## 7. Looked at and skipped
 

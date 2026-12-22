@@ -13,11 +13,6 @@ the VM has no Apple ID.
 - **Work through `macbook-audit.md`**: what's on this Mac that `hosts/macbook.ts` doesn't capture yet.
 - Not covered by layer -1, by nature: `aws sso login --profile adamhl8` (browser), and the
   passphrase itself.
-- **Log Docker into `ghcr.io`.** Every installer from 2023 to 2024 did this. This Mac still has
-  the login in its keychain, but nothing sets it up on a fresh one, and `github_ghcr_token` is
-  gone from the vault. If images still get pushed there, pipe a token into
-  `docker login ghcr.io --password-stdin`: `gh auth token` if `gh_token` has `write:packages`,
-  or a new vault entry.
 
 ## 0. Backups — do this regardless of the IaC work
 
