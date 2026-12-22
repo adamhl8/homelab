@@ -50,6 +50,7 @@
   "defaultProvider": "anthropic",
   "defaultModel": "claude-opus-5-6",
   "defaultThinkingLevel": "high",
+  "defaultTools": ["+codemode"],
   "theme": "catppuccin-macchiato",
   "quietStartup": "header",
   "fullscreenCopyOnSelect": false,
@@ -80,6 +81,10 @@
       },
       "scout": {
         "disabled": false
+      },
+      "worker": {
+        "inheritSkills": true,
+        "tools": "inherit"
       }
     }
   }

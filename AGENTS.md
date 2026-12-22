@@ -55,8 +55,10 @@
 - **Subagents load only the extensions in `subagents.defaultExtensions`, so decide for each new Pi package whether to add
   it there.** The entries are paths to the files under `pi.extensions` in the package's `package.json`. An
   agent with a fixed tool list also needs the package's tools in that list.
-- **`delegate` has `"tools": "inherit"`, so it gets every tool from the packages in `defaultExtensions`.** The other agents
-  keep the fixed tool list they come with. A `tools` list in `agentOverrides` replaces that list instead of adding to it.
+- **`delegate` and `worker` have `"tools": "inherit"`, so they get every tool from the packages in `defaultExtensions`.** The
+  other agents keep the fixed tool list they come with. A `tools` list in `agentOverrides` replaces that list instead of
+  adding to it.
+- **Keep `worker` on, because Pi picks it for the editing step in workflow scripts.** With it off, those scripts are refused.
 - **Keep `pi-background` out of `defaultExtensions`.** It moves a subagent's slow command to the background, and
   `pi-subagents` then closes the subagent and kills the command.
 - **After changing something in `/voice-settings`, move `~/.pi/agent/pi-voice.json` over the repo's copy and apply.** Pi
@@ -71,6 +73,9 @@
   answers the dictation as if it were the agent, and `pi-anthropic-auth` prints a warning over the screen.
 - **Pi Voice's model isn't in the repo.** On a new Mac, `/voice-settings` offers to download it again.
 - **Keep `rpiv-ask-user-question` out of `defaultExtensions`.** Subagents have no way to show you a question.
+- **`defaultTools` keeps codemode on even without MCP servers.** Pi turns it on by itself only while a server is enabled in
+  `mcp.json`. Leave `codemode.mode` at its default, because `only` pushes nearly every tool call through a script and
+  barely shrinks the request.
 - **Don't give a subagent MCP servers.** Subagents can't reach them through codemode, even with `"tools": "inherit"`. An
   `mcp:<server>` entry in `tools` works, but declares every tool up front, which costs about 260k tokens for Linear.
 - **Keep `webSearch.allowedProviders` in `web-search.json` set to only `exa`.** Without it, a search that Exa can't answer
