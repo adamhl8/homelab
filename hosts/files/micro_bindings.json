@@ -1,5 +1,16 @@
 {
-  "\u001b[1;10D": "DuplicateLine",
-  "Alt-/": "lua:comment.comment",
-  "CtrlUnderscore": "lua:comment.comment"
+  "\u001b[1;9D": "StartOfTextToggle",
+  "\u001b[1;9C": "EndOfLine",
+  "\u001b[1;10D": "SelectToStartOfTextToggle",
+  "\u001b[1;10C": "SelectToEndOfLine",
+  "\u001b[127;9u": "SelectToStartOfLine,Backspace",
+  "\u001b[3;9~": "SelectToEndOfLine,Delete",
+  "\u001b[97;9u": "SelectAll",
+  "\u001b[99;9u": "Copy|CopyLine",
+  "\u001b[122;9u": "Undo",
+  "\u001b[122;10u": "Redo",
+  "\u001b[47;9u": "lua:comment.comment",
+  "\u001b[115;9u": "Save",
+  "AltShiftDown": "DuplicateLine",
+  "AltShiftUp": "DuplicateLine,CursorUp"
 }

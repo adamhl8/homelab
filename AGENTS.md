@@ -21,6 +21,15 @@
   what tsinfra doesn't ship: git config and SSH keys, which tsinfra keeps as recipes, plus files, fish, fonts, and Node.
   Fix or extend a built-in one in `~/dev/tsinfra`, not here.
 
+## Command keys in the terminal
+
+- **Ghostty and Zed send the same real Command key sequences, and each program binds them itself.** Fish binds them in
+  `config.fish`, Pi in `keybindings.json`, and Micro in `micro_bindings.json`. Add a new one to `ghostty`, Zed's
+  `keymap.json`, and each program.
+- **Bind every sequence the terminals send in Micro.** It types part of an unbound one into the file as text.
+- **Cmd+C doesn't reach Micro in Ghostty.** `performable:` passes the key on, but Ghostty encodes Command with a letter
+  only for programs that use the Kitty keyboard protocol, and Micro doesn't.
+
 ## Pi (coding agent)
 
 - **Keep the Pi setup separate from the Claude Code one, even where it duplicates it.** Both run side by side for now,

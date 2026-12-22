@@ -42,12 +42,30 @@
   {
     "context": "Terminal",
     "bindings": {
-      "shift-enter": ["terminal::SendText", "\u001b\r"]
+      "shift-enter": ["terminal::SendText", "\u001b[13;2u"],
+      "ctrl--": ["terminal::SendText", "\u001b[45;5u"],
+      "ctrl-alt-]": ["terminal::SendText", "\u001b[93;7u"],
+      // Send the same sequences as the `keybind` lines in the Ghostty config.
+      "alt-left": ["terminal::SendText", "\u001b[1;3D"],
+      "alt-right": ["terminal::SendText", "\u001b[1;3C"],
+      "cmd-left": ["terminal::SendText", "\u001b[1;9D"],
+      "cmd-right": ["terminal::SendText", "\u001b[1;9C"],
+      "cmd-shift-left": ["terminal::SendText", "\u001b[1;10D"],
+      "cmd-shift-right": ["terminal::SendText", "\u001b[1;10C"],
+      "cmd-backspace": ["terminal::SendText", "\u001b[127;9u"],
+      "cmd-delete": ["terminal::SendText", "\u001b[3;9~"],
+      "cmd-a": ["terminal::SendText", "\u001b[97;9u"],
+      "cmd-z": ["terminal::SendText", "\u001b[122;9u"],
+      "cmd-shift-z": ["terminal::SendText", "\u001b[122;10u"],
+      "cmd-/": ["terminal::SendText", "\u001b[47;9u"],
+      "cmd-s": ["terminal::SendText", "\u001b[115;9u"]
+    }
+  },
+  {
+    // Pass cmd-c to a full-screen program, like Pi, when Zed has no selection of its own to copy.
+    "context": "Terminal && screen == alt && !selection",
+    "bindings": {
+      "cmd-c": ["terminal::SendText", "\u001b[99;9u"]
     }
   }
-  // {
-  //   "bindings": {
-  //     "cmd-r": ["task::Spawn", { "task_name": "Claude Code" }]
-  //   }
-  // }
 ]
