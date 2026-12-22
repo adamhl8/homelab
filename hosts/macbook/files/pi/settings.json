@@ -47,7 +47,11 @@
   "defaultModel": "claude-opus-5-6",
   "defaultThinkingLevel": "high",
   "theme": "catppuccin-macchiato",
+  "quietStartup": "header",
   "fullscreenCopyOnSelect": false,
+  "terminal": {
+    "showTerminalProgress": true
+  },
   "warnings": {
     "anthropicExtraUsage": false
   },
