@@ -64,8 +64,11 @@
 - **`dictation.ts` treats any text an extension pastes into the prompt as dictation, and sends it to Haiku to clean up.**
   Only Pi Voice does that now. Check a new Pi package for `pasteToEditor` before adding it, because Pi doesn't say which
   extension the text came from.
-- **When dictation keeps getting a name wrong, mention the name in that project's `AGENTS.md`.** Cleanup learns names from
-  the project's file names, the agent's instructions, and the recent conversation, so there's no word list to keep up.
+- **When dictation keeps getting a name wrong, put the name in backticks in that project's `AGENTS.md`.** Cleanup learns
+  names from the project's file names and from the text in backticks in the agent's instructions and the recent
+  conversation, so there's no word list to keep up.
+- **Give the dictation cleanup model only names, never the agent's instructions or the conversation.** With those, it
+  answers the dictation as if it were the agent, and `pi-anthropic-auth` prints a warning over the screen.
 - **Pi Voice's model isn't in the repo.** On a new Mac, `/voice-settings` offers to download it again.
 - **Keep `rpiv-ask-user-question` out of `defaultExtensions`.** Subagents have no way to show you a question.
 - **Don't give a subagent MCP servers.** Subagents can't reach them through codemode, even with `"tools": "inherit"`. An
