@@ -42,7 +42,8 @@
 - **Keep Pi's config in the repo and link it into `~/.pi/agent` with `linkFiles`,** so changes Pi writes land in the
   repo. `skills/` and `prompts/` are linked as whole folders, so a new skill or prompt lands in the repo too.
 - **Link each of our own Pi extensions as a file, not the `extensions/` folder,** because packages keep files in
-  `~/.pi/agent/extensions` too. The `@earendil-works/pi-coding-agent` dev dependency is only for their types.
+  `~/.pi/agent/extensions` too. The `@earendil-works/*` dev dependencies are only for type checking, because Pi supplies
+  those modules itself.
 - **Add a Pi package with `pi install`, which lists it under `packages` in the linked `settings.json`.** Pi installs a
   missing package at startup, and tsinfra runs `pi update --extensions` on every apply to update them.
 - **Subagents come from the `pi-subagents` package, and its settings are in two files.** `subagents` in `settings.json`
