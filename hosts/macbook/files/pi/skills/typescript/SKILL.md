@@ -1,7 +1,6 @@
 ---
 name: typescript
 description: My TypeScript conventions (runtime APIs, error handling, naming, imports, module layout, types, data-driven code, stages, functions, classes, lint suppressions, tests, project tasks, entrypoints). Use when writing, reviewing, or refactoring TypeScript.
-disable-model-invocation: true
 ---
 
 # Writing TypeScript
