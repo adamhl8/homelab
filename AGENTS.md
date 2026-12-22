@@ -11,6 +11,12 @@
   full of quotes and `$`, and for anything whose shape we can't know, like data from an API or a path parsed from
   command output. Command output in a known format, like package names, can go in as `"${name}"` too. Don't pull in an escaping helper like `Bun.$.escape`. This is looser than tsinfra's README, which
   sends a path with spaces through `env` too.
+- **Read and change the host with commands, and do the rest in TypeScript.** A script runs on the control machine, so
+  `Bun.file` and `node:fs` read that machine, not the host. They seem to work for `macbook`, where the two are the same,
+  but would read the wrong machine for a host over SSH. Get a file's text with `cat` through `read` or `inspect`, then
+  parse, filter, and compare it in TypeScript, like JSON with an ArkType schema, instead of with `jq`, `sed`, or `awk`.
+  Use a host tool to parse only what TypeScript can't easily, like `plutil` for a binary plist. Bun's file APIs are right
+  for the repo's own files.
 - **Use tsinfra's own integration when it ships one,** from `tsinfra/integrations/*`. `hosts/integrations/` holds only
   what tsinfra doesn't ship: git config and SSH keys, which tsinfra keeps as recipes, plus files, fish, fonts, and Node.
   Fix or extend a built-in one in `~/dev/tsinfra`, not here.

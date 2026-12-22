@@ -9,11 +9,14 @@ import { dockApps } from "tsinfra/integrations/macos/dock"
 import { fileHandlers } from "tsinfra/integrations/macos/file-handlers"
 import { powerSettings } from "tsinfra/integrations/macos/power"
 import { wallpaper } from "tsinfra/integrations/macos/wallpaper"
+import { printers } from "tsinfra/integrations/printers"
 
 import { binScripts, linkFiles } from "#hosts/integrations/files.ts"
 import { fish } from "#hosts/integrations/fish.ts"
 import { iosevkaFonts } from "#hosts/integrations/fonts.ts"
+import { gitClones } from "#hosts/integrations/git-clones.ts"
 import { gitConfig } from "#hosts/integrations/git.ts"
+import { iinaPlugins } from "#hosts/integrations/macos/iina-plugins.ts"
 import { removeStaleLoginItems } from "#hosts/integrations/macos/login-items.ts"
 import { nodeVersions } from "#hosts/integrations/node.ts"
 import { piSkills } from "#hosts/integrations/pi-skills.ts"
@@ -59,6 +62,9 @@ export default host(
     await installTinkerTool(h)
     await installArchon(h)
 
+    // Turn on a plugin added here in `MACOS_DEFAULTS` too.
+    await iinaPlugins(h, ["adamhl8/iina-video-cleaner"])
+
     await dockApps(
       h,
       [
@@ -81,8 +87,36 @@ export default host(
 
     await wallpaper(h, path.join(HOSTS, "macbook/files/wallpaper.jpg"))
 
+    // Check for the queue first, because the printer only has to be on when `printers` adds it.
+    await h.manual("Turn on the printer", {
+      want: true,
+      check: 'lpstat -v Canon_TS6400_series || ippfind -T 3 "Canon TS6400 series._ipps._tcp.local."',
+      prompt: "Turn on the Canon printer, so it can be found on the network and added.",
+      autoVerify: true,
+    })
+    await printers(
+      h,
+      {
+        Canon_TS6400_series: {
+          uri: "dnssd://Canon%20TS6400%20series._ipps._tcp.local./?uuid=00000000-0000-1000-8000-0018d310e9c4",
+          description: "Canon TS6420a",
+        },
+      },
+      { default: "Canon_TS6400_series" },
+    )
+
     await sshKeys(h, { id_ed25519: "adam-macbook" })
     await gitConfig(h, REPO, { "remote.origin.url": "git@github.com:adamhl8/homelab.git" })
+    await gitClones(
+      h,
+      {
+        "adamhl8/*": "~/dev/*",
+        "adamhl8/homelab": "~/homelab",
+        "adamhl8/obsidian": "~/obsidian",
+        "Parlay-Finance/prevet": "~/parlay/prevet",
+      },
+      { exclude: ["adamhl8/share"], githubToken: await secret("gh_token") },
+    )
 
     const defaultsResult = await macosDefaults(h, MACOS_DEFAULTS)
 

@@ -143,6 +143,9 @@ export const MACOS_DEFAULTS = {
   },
   // Keep IINA's toggles as numbers because IINA stores them that way.
   "com.colliderli.iina": {
+    // Turn on the plugin `iinaPlugins` installs, because IINA does that only for plugins it installs itself.
+    // IINA stores this one as a boolean.
+    "PluginEnabled.com.adamhl8.iina-video-cleaner": true,
     // Show the open panel instead of the welcome window.
     actionAfterLaunch: 1,
     // Show the plugins, picture-in-picture, and settings buttons.

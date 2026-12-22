@@ -1,7 +1,7 @@
 import type { Host } from "tsinfra"
 
 import { installAppFromDmg } from "#hosts/lib/dmg.ts"
-import { parseDmgUrl } from "#hosts/macbook/apps/archon/release.ts"
+import { parseAssetUrl } from "#hosts/lib/github-release.ts"
 
 const RELEASE_URL = "https://api.github.com/repos/RPGLogs/Uploaders-archon/releases/latest"
 
@@ -12,7 +12,7 @@ export const installArchon = async (h: Host) =>
     check: 'test -d "/Applications/Archon App.app"',
     fix: async ({ exec }) => {
       const releaseJson = await exec(`curl -fsSL ${RELEASE_URL}`)
-      const dmgUrl = parseDmgUrl(releaseJson)
+      const dmgUrl = parseAssetUrl(releaseJson, ".dmg")
       await installAppFromDmg(exec, dmgUrl, "Archon App")
     },
   })
