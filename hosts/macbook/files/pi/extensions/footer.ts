@@ -3,6 +3,7 @@
 // Switch back to the package once it can wrap, or has a better way to show everything.
 
 import type { ExtensionAPI, ExtensionContext, ReadonlyFooterDataProvider, Theme } from "@earendil-works/pi-coding-agent"
+import { SettingsManager } from "@earendil-works/pi-coding-agent"
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui"
 
 const BAR_WIDTH = 20
@@ -38,16 +39,24 @@ const getUsageColor = (percent: number) => {
   return "success"
 }
 
-const formatContext = (ctx: ExtensionContext, theme: Theme): string => {
-  const usage = ctx.getContextUsage()
-  const contextWindow = usage?.contextWindow ?? ctx.model?.contextWindow ?? 0
+/** Gets how many tokens the context can hold before Pi compacts it, or the whole window when Pi won't. */
+const getContextLimit = (pi: ExtensionAPI, ctx: ExtensionContext): number => {
+  const contextWindow = ctx.model?.contextWindow ?? 0
+  const { enabled, reserveTokens } = SettingsManager.inMemory(pi.getSettings()).getCompactionSettings(ctx.model)
+  const hasCompactionLimit = enabled && reserveTokens < contextWindow
+  return hasCompactionLimit ? contextWindow - reserveTokens : contextWindow
+}
+
+const formatContext = (pi: ExtensionAPI, ctx: ExtensionContext, theme: Theme): string => {
+  const limit = getContextLimit(pi, ctx)
   // Pi doesn't know the usage right after compaction, until the next reply.
-  const percent = Math.min(100, usage?.percent ?? 0)
+  const usedTokens = ctx.getContextUsage()?.tokens ?? 0
+  const percent = limit > 0 ? Math.min(100, (usedTokens / limit) * 100) : 0
 
   const color = getUsageColor(percent)
   const filledWidth = Math.round((percent / 100) * BAR_WIDTH)
   const bar = theme.fg(color, "█".repeat(filledWidth)) + theme.fg("dim", "░".repeat(BAR_WIDTH - filledWidth))
-  const tokens = theme.fg("mdCode", `${formatTokens(usage?.tokens ?? 0)}/${formatTokens(contextWindow)}`)
+  const tokens = theme.fg("mdCode", `${formatTokens(usedTokens)}/${formatTokens(limit)}`)
   const percentage = theme.fg(color, `(${percent.toFixed(0)}%)`)
 
   return `${theme.fg("muted", "Context: [")}${bar}${theme.fg("muted", "]")} ${tokens} ${percentage}`
@@ -108,7 +117,7 @@ const footerExtension = (pi: ExtensionAPI) => {
           const items = [
             formatModel(pi, ctx, theme),
             theme.fg("mdLink", branch ? `⎇ ${branch}` : "no git"),
-            formatContext(ctx, theme),
+            formatContext(pi, ctx, theme),
             formatCost(ctx, theme),
             ...getStatuses(footerData),
           ]
