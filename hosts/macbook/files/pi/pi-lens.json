@@ -1,13 +1,7 @@
 {
   "widget": { "visible": false },
   "format": { "enabled": false },
-  "autofix": { "enabled": true },
-  "languages": {
-    "javascript": { "autofix": { "enabled": false } },
-    "javascriptreact": { "autofix": { "enabled": false } },
-    "typescript": { "autofix": { "enabled": false } },
-    "typescriptreact": { "autofix": { "enabled": false } }
-  },
+  "autofix": { "enabled": false },
   "tests": { "enabled": false },
   "readGuard": { "enabled": false },
   "startup": { "scans": { "enabled": false } },
@@ -24,7 +18,7 @@
   "knip": { "enabled": false },
   "madge": { "enabled": false },
   "tools": {
-    "lazy": false,
+    "exposure": "codemode",
     "ast_grep_outline": { "enabled": false },
     "effective_config": { "enabled": false },
     "lens_diagnostic_mark": { "enabled": false },

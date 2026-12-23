@@ -91,12 +91,11 @@
 - **`pi-lens` is trimmed to type errors, oxlint errors, and tools for navigating, reading, and ast-grep.** `bask lint`
   does the formatting, fixes, knip, and tests. Its new features can arrive switched on, so check its changelog when it
   starts doing something extra.
-- **Keep `autofix` on in `pi-lens.json`, and turn it off per language under `languages`.** `ast_grep_replace` refuses to
-  write when the main switch is off.
+- **The `pi-lens` tools are missing from Pi's tool list on purpose.** `tools.exposure` in `pi-lens.json` keeps their
+  descriptions out of every request. Pi calls them from codemode, or loads them with `tool_search`, which `pi-subagents`
+  turns on. Errors after an edit still show up by themselves.
 - **`pi-lens` installs linters and language servers by itself unless the `PI_LENS_DISABLE_*` variables in `config.fish`
   are set.** It has no config setting for that.
-- **`pi-lens` doesn't follow `#` imports, so a "clean" result covers only the edited file.** It finds the files an edit
-  could break from their imports, and it reads relative ones and tsconfig `paths`, but not `imports` in `package.json`.
 - **`pi-vcc` does the compacting, and Pi's `compaction` settings decide when.** `reserveTokens` is the space to keep free,
   so 600k compacts at 400k. It assumes a 1M context window. A model with 600k or less would compact constantly, so give
   one its own value under `compaction.modelOverrides`.
