@@ -32,6 +32,8 @@
 
 ## Pi (coding agent)
 
+- **Check `pi-packages.md` before suggesting a Pi package, and update it after each decision.** It lists what was picked,
+  put off, and turned down, and which package categories are left to go through.
 - **Keep the Pi setup separate from the Claude Code one, even where it duplicates it.** Both run side by side for now,
   and Pi has to work alone if Claude Code goes. Don't point Pi at `~/.claude` files.
 - **Pi's image paste keeps Ctrl+V,** because Zed sends that when the clipboard holds an image.
