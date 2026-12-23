@@ -1,4 +1,5 @@
 import path from "node:path"
+import process from "node:process"
 
 import { host, PRIVATE_DIRECTORY_MODE, PRIVATE_FILE_MODE } from "tsinfra"
 import { brewPackages } from "tsinfra/integrations/brew"
@@ -31,8 +32,18 @@ import { readFileHandlers } from "#hosts/macbook/file-handlers.ts"
 import { MACOS_DEFAULTS } from "#hosts/macbook/macos-defaults.ts"
 import { PRINTERS } from "#hosts/macbook/printers.ts"
 
+// Set `PATH` for the programs this script runs itself, like `sops`. The host's `path` below covers only its steps.
+// A fresh Mac's shell doesn't have Homebrew on `PATH` yet.
+process.env["PATH"] = `/opt/homebrew/bin:${process.env["PATH"] ?? ""}`
+
 export default host(
-  { name: "macbook", target: "@local", sudo: { password: await secret("homelab_password") } },
+  {
+    name: "macbook",
+    target: "@local",
+    sudo: { password: await secret("homelab_password") },
+    // Keep Homebrew last because `brew shellenv` prints nothing when its folders already come first in `PATH`.
+    path: ["~/.bun/bin", "~/.local/share/fnm/aliases/default/bin", "/opt/homebrew/bin"],
+  },
   async (h) => {
     await hostname(h, "adam-macbook", { displayName: "Adam’s MacBook Pro" })
 

@@ -82,14 +82,12 @@ there.
 Bootstrap ends by printing the one command to paste next:
 
 ```sh
-cd ~/homelab && eval "$(/opt/homebrew/bin/brew shellenv)" && PATH="$HOME/.bun/bin:$HOME/.local/share/fnm/aliases/default/bin:$PATH" bunx tsinfra apply macbook
+cd ~/homelab && /opt/homebrew/bin/bunx tsinfra apply macbook
 ```
 
-It loads Homebrew's PATH itself because bootstrap can't. The script runs as its own process, so the
-`brew shellenv` it does for its own use is gone when it exits, and a new terminal doesn't have
-Homebrew on PATH either until the apply sets up fish. It also adds the folders where the apply installs
-Bun's global packages and Node, because later steps run `skills`, `pi`, and `npm` from them. The folders
-don't have to exist yet when the apply starts.
+`bunx` needs its full path because Homebrew isn't on the shell's PATH until the apply sets up fish.
+Everything the apply's steps run, like `brew`, `skills`, and `npm`, is found through the `path` option in
+`hosts/macbook.ts`.
 
 Everything downstream is a pure function of (passphrase + repo). A wiped machine is recoverable
 with nothing but this command and something you remember.

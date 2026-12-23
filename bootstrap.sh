@@ -34,8 +34,15 @@ if [ ! -f "$AGE_KEY" ]; then
 fi
 
 # Print the apply command instead of running it, so the apply stays a step of its own.
-# Have it load `brew shellenv` because this script can't change the PATH of the shell that ran it.
-# Have it add Bun's and Node's folders because the apply runs programs it installs there, before fish sets up the PATH.
-echo "Bootstrap done. Run this to apply the macbook host:"
-# shellcheck disable=SC2016 # Print the command literally, for the user's shell to expand.
-echo '  cd ~/homelab && eval "$(/opt/homebrew/bin/brew shellenv)" && PATH="$HOME/.bun/bin:$HOME/.local/share/fnm/aliases/default/bin:$PATH" bunx tsinfra apply macbook'
+# Give `bunx` its full path because this script can't change the PATH of the shell that ran it.
+cat <<'EOF'
+
+Bootstrap done. Before you apply the macbook host, make sure that:
+  - This account is named adam, and its password is homelab_password from the vault
+  - FileVault is on
+  - You're signed in to iCloud and the App Store, or the apply fails on the App Store apps
+  - The Canon printer is on
+
+Then run:
+  cd ~/homelab && /opt/homebrew/bin/bunx tsinfra apply macbook
+EOF
