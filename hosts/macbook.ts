@@ -59,6 +59,7 @@ export default host(
       "turbo",
       "@earendil-works/pi-coding-agent",
       "skills",
+      "agent-browser",
     ])
 
     // Install Node before the steps that run `skills` and `pi`, because both are Node programs.
@@ -67,6 +68,7 @@ export default host(
     await piSkills(
       h,
       {
+        "agent-browser": "vercel-labs/agent-browser",
         arktype: "arktypeio/arktype",
         daisyui: "saadeghi/daisyui",
         "frontend-design": "anthropics/skills",
@@ -156,6 +158,18 @@ export default host(
     })
 
     await h.run("Update Pi", { after: "always", command: "pi update --all" })
+
+    // Download agent-browser its own Chrome, because otherwise it runs the everyday one, which then won't open a window.
+    // Remove every version except the newest, because it never deletes old ones.
+    await h.run("Update agent-browser's Chrome", {
+      after: "always",
+      command: async ({ exec }) => {
+        await exec("agent-browser install")
+        const newestFirst = await exec("ls -t ~/.agent-browser/browsers")
+        const versions = newestFirst.split("\n").filter((name) => name.startsWith("chrome-"))
+        for (const version of versions.slice(1)) await exec(`rm -rf ~/.agent-browser/browsers/"${version}"`)
+      },
+    })
 
     await fish(h)
   },

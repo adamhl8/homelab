@@ -103,6 +103,8 @@
   CLI can't restore global skills from its lock file.
 - **`piSkills` updates by running `skills add` again, not `skills update`.** `skills update` fetches only the skill's
   folder, and that finds nothing in some repos, like arktype's.
+- **Pi's browser is the `agent-browser` CLI and its skill, not a Pi package.** If its background process is force-killed,
+  its Chrome keeps running, and neither `agent-browser close` nor `doctor` stops it. Stop that Chrome by hand.
 
 ## Node (`hosts/integrations/node.ts`)
 
