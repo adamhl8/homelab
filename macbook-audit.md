@@ -48,37 +48,36 @@ below is something the script doesn't cover, not something it gets wrong here.
 - [x] **3.2 CameraController.** Its "Default" profile, which sets the white balance to 4000, is in `macos-defaults.ts`.
       The app never applies a profile by itself, so that's a manual step in the README.
 - [x] **3.3 LosslessCut.** Left out, because its settings don't matter.
-- [ ] **3.4 Zen extension data.** The 4 Tampermonkey scripts, 3 Stylus styles, and uBlock Origin's settings are only in
-      the Zen profile. Zen's own sync doesn't include them. I didn't check whether Tampermonkey or Stylus syncs to a
-      cloud drive.
-  - Decide for each one: turn on its own sync, or keep exporting it before a wipe. Whatever syncs can come off the
-    README's backup list.
-- [ ] **3.5 Work that exists only on this Mac.** Push, merge, or delete each of these branches:
-  - `homelab`: `main`, `bun-infra`, `bun`, `temp`
-  - `prevet`: `eng-1003`
-  - `bask`: `coverage-bun-harness`, `coverage-istanbul`
-  - `tsinfra`: `main`
-  - `adamhl.dev`: `test`
-  - `configs`: `update`
-  - `inspectarr`: `actions-test`
+- [x] **3.4 Zen.** Copy the whole `~/Library/Application Support/zen` folder before a wipe, with Zen closed. The commands
+      are in the README. A copy before a wipe is enough, so there's no regular backup.
+  - Sync covers spaces, pinned tabs, bookmarks, and extensions, but not most extension data.
+  - Zen's built-in backup (checked in 1.27.1b) copies neither the extensions' own storage nor `zen-sessions.jsonlz4`,
+    which holds the spaces and pinned tabs.
+- [x] **3.5 Work that exists only on this Mac.** Deleted the old local branches in `homelab`, `prevet`, `bask`,
+      `adamhl.dev`, `configs`, and `inspectarr`. The only unpushed commits left are on `homelab`'s `main`, which has to be
+      pushed for the VM test anyway (4.1).
 
 ## 4. The final VM test
 
 - [ ] **4.1 Get ready for it.**
   - Push `main`, because the VM clones from GitHub.
-  - Free up disk space. The macOS 27 image isn't downloaded, so the test needs 74 GB free, and this Mac had 69 GB.
-    `~/Library/Caches` is 6.4 GB and `~/.cache` is 2.9 GB, but `~/.cache` includes Pi Voice's 698 MB model.
+  - Free up disk space. The macOS 27 image isn't downloaded, so the test needs 74 GB free. After clearing caches and
+    old `node_modules` folders, this Mac has 73.8 GB. `~/Library/Caches/node-gyp` and `~/Library/Caches/jdtls` are
+    another 600 MB that's safe to delete.
 - [ ] **4.2 Run `bask vm-test`, then the one-liner and the apply.** The last passing run was on 2026-11-19, so
       everything added since is untested on a clean Mac, like Pi, Node, and the repo clones.
 - [ ] **4.3 Check that sandboxed apps keep their settings.** The script writes an app's defaults before its first
       launch, when its container doesn't exist yet. Apple's docs say macOS moves them into the container on that
       launch, but this is untested. In the VM, open Shottr, ProtonVPN, and CameraController, then run
-      `tsinfra plan macbook` again. Any drift means they were lost. Pure Paste, Menu Bar Calendar, and AudioWrangler are sandboxed too, but come from the
-      App Store, so the VM can't test them.
+      `tsinfra plan macbook` again. Any drift means they were lost. Pure Paste, Menu Bar Calendar, and AudioWrangler are
+      sandboxed too, but come from the App Store, so the VM can't test them.
 - [ ] **4.4 Compare the VM with this Mac.** Take the same inventory in both and look at what differs. These settings
       need the VM's values, because I couldn't tell if you changed them:
   - `NowPlaying`, `VoiceControl`, and `ShowSuggestions` in `com.apple.controlcenter`, under `-currentHost`
   - The lock screen's password delay, which is 5 minutes here (`sysadminctl -screenLock status`)
+- [ ] **4.5 Try the Zen restore.** Unpacking the backup is tested, but opening Zen with it isn't. Check the pinned tabs,
+      the Tampermonkey scripts, and the Stylus styles. Don't change anything in that Zen, because it could sync back to
+      this Mac.
 
 ## 5. Afterwards
 

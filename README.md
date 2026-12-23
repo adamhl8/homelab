@@ -180,7 +180,14 @@ aren't in iCloud. Back these up, or decide they can go:
       Adobe keys.
 - [ ] **Raycast:** run "Export Settings & Data". Never put the `.rayconfig` in this repo, because it can include
       clipboard history. Keep its password in 1Password.
-- [ ] **Zen:** export the Tampermonkey scripts, Stylus styles, and uBlock Origin settings.
+- [ ] **Zen:** quit it, pack up its whole folder (about 700 MB), and move the file off this Mac. Zen's sync and its
+      built-in backup both leave out most extension data, like the Tampermonkey scripts and Stylus styles. Keep the copy
+      as safe as a password, because its cookies are signed in to your accounts.
+
+  ```sh
+  tar -czf ~/zen-backup.tar.gz -C ~/Library/"Application Support" zen
+  ```
+
 - [ ] **Openscreen:** `recordings` and `projects` in `~/Library/Application Support/openscreen`.
 - [ ] **License keys** for ForkLift, Shottr, and AltTab Pro: make sure they're in 1Password.
 - [ ] **Photos and Messages:** check that both have finished syncing to iCloud.
@@ -206,9 +213,16 @@ you to approve the file handlers, and to let the terminal control System Events.
 
 #### After the apply
 
+- [ ] **Restore Zen before opening it.** If it has been opened already, quit it and delete
+      `~/Library/Application Support/zen` first. With the backup in the home folder:
+
+  ```sh
+  tar -xzf ~/zen-backup.tar.gz -C ~/Library/"Application Support"
+  ```
+
 - [ ] **Sign in to:**
   - 1Password first, because the other passwords are in it
-  - Zen, for its sync
+  - Zen's sync, if the restore didn't keep it signed in
   - Discord, Slack, Signal, Steam, Battle.net, Bambu Studio, and Claude
   - Tailscale and ProtonVPN, and approve their network extensions
   - Pi, and Linear inside Pi
@@ -226,7 +240,7 @@ you to approve the file handlers, and to let the terminal control System Events.
 - [ ] **Make Zen the default browser.**
 - [ ] **Turn off Siri's "Listen for" and its keyboard shortcut.**
 - [ ] **Import the Raycast settings** by opening the `.rayconfig` from the backup.
-- [ ] **Restore the rest of the backup,** including the Zen extension data.
+- [ ] **Restore the rest of the backup.**
 - [ ] **Google Messages:** open it in Chrome and install it as an app.
 - [ ] **Shottr:** choose Documents as the save folder again. Shottr is sandboxed, so the setting alone might not give
       it access.
