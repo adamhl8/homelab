@@ -58,8 +58,11 @@ It has to be `sh -c "$(curl ...)"`, not `curl ... | sh`. Piped, the script's std
 than the terminal, and the Homebrew installer then goes non-interactive and refuses to ask for the
 sudo password.
 
-That is the whole manual surface. `bootstrap.sh` is safe to re-run, and it does only the four
-things that have to happen before tsinfra can take over:
+On this Mac, a few things have to be in place first, and some can only be done by hand afterwards. See
+[Reinstalling this Mac](#reinstalling-this-mac).
+
+`bootstrap.sh` is safe to re-run, and it does only the four things that have to happen before tsinfra
+can take over:
 
 1. **Install homebrew.** Its installer also installs the Xcode Command Line Tools, which is
    where `git` actually comes from, so it is a strict superset of `xcode-select --install`.
@@ -79,7 +82,8 @@ into tsinfra, because `hosts/macbook.ts` decrypts its sudo password with sops wh
 it: the key has to be on disk before tsinfra starts, so tsinfra can never be the thing that puts it
 there.
 
-Bootstrap ends by printing the one command to paste next:
+Bootstrap ends by printing what has to be in place [before the apply](#before-the-apply), and the one
+command to paste next:
 
 ```sh
 cd ~/homelab && /opt/homebrew/bin/bunx tsinfra apply macbook
@@ -93,6 +97,9 @@ Everything downstream is a pure function of (passphrase + repo). A wiped machine
 with nothing but this command and something you remember.
 
 ### What layer -1 does not cover
+
+**Backups, sign-ins, permissions, and a few settings.** They're listed in the order you need them under
+[Reinstalling this Mac](#reinstalling-this-mac).
 
 **`aws sso login --profile adamhl8`.** The AWS profile authenticates through SSO, so its
 credentials are a session token minted in a browser, not a key on disk. The macbook host writes
@@ -152,6 +159,96 @@ writing it first would break every `git commit` on the machine until the key sho
 Brew converges in both directions: apply installs what the package list names, and runs
 `brew bundle cleanup --force` on anything installed outside them. `tsinfra plan macbook` lists both
 before anything is installed or removed.
+
+### Reinstalling this Mac
+
+Everything the script can't do, in order.
+
+#### Before wiping it
+
+The script brings back config, not data. This Mac has no Time Machine backup, and Desktop and Documents
+aren't in iCloud. Back these up, or decide they can go:
+
+- [ ] **Git work that isn't pushed.** Check every repo in `~/dev`, plus `~/homelab`, `~/obsidian`, and
+      `~/parlay/prevet`, for unpushed commits on every branch, uncommitted files, and stashes.
+- [ ] **Files git ignores:**
+  - `.env` in `discord-app-bot`, `guild-sim`, and `inspectarr`
+  - The local databases: `dev.db` in `discord-app-bot` and `guild-sim`, and `data/` in `guild-sim`
+  - The specs and plans in each repo's `docs/superpowers`
+- [ ] **Folders:** `~/Documents`, `~/Desktop`, `~/Downloads`, `~/Movies`, and `~/tools`.
+- [ ] **Calibre:** `~/Calibre Library`, and `~/Library/Preferences/calibre`, which holds the DeDRM plugin and its
+      Adobe keys.
+- [ ] **Raycast:** run "Export Settings & Data". Never put the `.rayconfig` in this repo, because it can include
+      clipboard history. Keep its password in 1Password.
+- [ ] **Zen:** export the Tampermonkey scripts, Stylus styles, and uBlock Origin settings.
+- [ ] **Openscreen:** `recordings` and `projects` in `~/Library/Application Support/openscreen`.
+- [ ] **License keys** for ForkLift, Shottr, and AltTab Pro: make sure they're in 1Password.
+- [ ] **Photos and Messages:** check that both have finished syncing to iCloud.
+- [ ] **Only if you'd miss them:**
+  - Signal's message history
+  - OrbStack's Docker volumes, like the `prevet` database
+  - Zed's saved prompts and chats, in `~/.config/zed/prompts` and `~/.config/zed/conversations`
+  - Claude Code's, Pi's, and fish's history, in `~/.claude/projects`, `~/.pi/agent/sessions`, and
+    `~/.local/share/fish/fish_history`
+
+#### Before the apply
+
+- [ ] **Name the macOS account `adam`, and give it the password in `homelab_password`.** The script uses that
+      password for sudo, and one setting has `/Users/adam` in its path.
+- [ ] **Turn on FileVault.**
+- [ ] **Sign in to iCloud and the App Store.** Without the App Store, its apps can't install, and that stops the
+      apply.
+- [ ] **Turn on the Canon printer.** The script waits for it.
+
+Then run the one-liner and the apply command from
+[Bootstrapping a machine from nothing](#bootstrapping-a-machine-from-nothing). During the apply, macOS asks
+you to approve the file handlers, and to let the terminal control System Events.
+
+#### After the apply
+
+- [ ] **Sign in to:**
+  - 1Password first, because the other passwords are in it
+  - Zen, for its sync
+  - Discord, Slack, Signal, Steam, Battle.net, Bambu Studio, and Claude
+  - Tailscale and ProtonVPN, and approve their network extensions
+  - Pi, and Linear inside Pi
+  - `gh auth login`, `aws sso login --profile adamhl8`, and `docker login` for Docker Hub and
+    `registry.vulcan.mil`
+  - Drata, by enrolling its agent
+- [ ] **Enter the licenses** for ForkLift, Shottr, and AltTab Pro. AltTab's titles style and second shortcut need Pro.
+- [ ] **Allow permissions** in System Settings, Privacy & Security:
+  - Accessibility: 1Password, AltTab, Ghostty, LinearMouse, Openscreen, Parsec, Pure Paste, Raycast, Shottr
+  - Screen Recording: 1Password, AltTab, Chrome, Discord, Ghostty, KeepTop, Openscreen, Parsec, Shottr, Slack, Zen
+  - Full Disk Access: ForkLift, Ghostty, Keka, QDirStat, Zed
+- [ ] **Turn on "launch at login"** in the apps that should start by themselves. In December 2026 those were 1Password,
+      AudioWrangler, LinearMouse, Menu Bar Calendar, OrbStack, Pure Paste, Raycast, Shottr, and Signal Shifter.
+      AltTab, Tailscale, and Drata did it on their own.
+- [ ] **Make Zen the default browser.**
+- [ ] **Turn off Siri's "Listen for" and its keyboard shortcut.**
+- [ ] **Import the Raycast settings** by opening the `.rayconfig` from the backup.
+- [ ] **Restore the rest of the backup,** including the Zen extension data.
+- [ ] **Google Messages:** open it in Chrome and install it as an app.
+- [ ] **Shottr:** choose Documents as the save folder again. Shottr is sandboxed, so the setting alone might not give
+      it access.
+- [ ] **AudioWrangler:** put the audio devices in order.
+- [ ] **CameraController:** with the webcam plugged in, apply the "Default" profile, which sets the white balance. The
+      script adds the profile, but the app never applies one by itself.
+- [ ] **Pi Voice:** run `/voice-settings` in Pi, which offers to download its model.
+- [ ] **Wi-Fi profile** (`wifi.cloudpath.net`): go through that network's own setup.
+- [ ] **Notifications:** set them per app, if the defaults bother you.
+- [ ] **ForkLift's default view options:** text size 14, show hidden files, and always calculate sizes.
+- [ ] **ForkLift's favorites:** add both to the Favorites group, and leave Local Path, Base URL, and Note empty. NAS is
+      a folder on the Tailscale share, so mount `http://100.100.100.100:8080/` before adding it.
+
+  | Field       | NAS                                                               | NAS (smb)     |
+  | ----------- | ----------------------------------------------------------------- | ------------- |
+  | Protocol    | Local                                                             | SMB           |
+  | Server      |                                                                   | `incus.lan`   |
+  | Port        |                                                                   | 445           |
+  | Username    |                                                                   | `adam`        |
+  | Password    |                                                                   | Enter by hand |
+  | Path        | `/Volumes/100.100.100.100/adamhl8.github/incus-tailscale/storage` | `/storage`    |
+  | Color Label | Blue                                                              | Orange        |
 
 ### Testing recovery in a VM
 

@@ -1,266 +1,116 @@
 # MacBook audit (layer -1)
 
-What's on this Mac that `hosts/macbook.ts` doesn't capture, as of 2026-11-19. The goal: wipe the
-Mac, run bootstrap and `tsinfra apply macbook`, and get it back the way you want it.
+What's left before `hosts/macbook.ts` can rebuild this Mac, from a second audit on 2026-12-22. The goal: after a fresh
+macOS install, run bootstrap and `tsinfra apply macbook`, and have the Mac set up the same way with as little manual
+work as possible.
 
-How it was built: a read-only collector ran on this Mac and in a clean macOS 26 Tart VM. The VM
-diff removed factory defaults. Then everything `macbook.ts`, `brew.ts`, `dotfiles.ts`, and
-`macos-defaults.ts` already manage was struck out. What's left was filtered by one question: would
-you notice it missing after a rebuild? The VM is a macOS version behind this Mac, so a few Apple
-keys below are marked "confirm" because they may just be macOS 27 writing a default.
+This replaces the finished audit from 2026-11-19, which is in git history (`git show 241dbf0:macbook-audit.md`). Steps
+that can't be scripted are in the README, under "Reinstalling this Mac".
 
-Items are grouped by the kind of work. "Confirm" means I think it's yours, but check it first.
+Work through the items in order, one at a time. When one is done, check it off and add what was decided.
 
-## Before you wipe anything (data, not config)
+`tsinfra plan macbook` on 2026-12-22 found no config drift, only updates for `opentofu` and `skills`. So everything
+below is something the script doesn't cover, not something it gets wrong here.
 
-The VM test proves config comes back. It says nothing about data, and this Mac has no Time Machine
-destination, and Desktop/Documents are not in iCloud.
+## 1. Before the apply on a fresh Mac
 
-- [ ] Push or commit what only exists here. On 2026-12-21, unpushed commits: homelab 23, prevet 18, bask 5,
-      and adamhl.dev, configs, and inspectarr 1 each. Uncommitted files: homelab and obsidian. Check every
-      repo again right before the wipe.
-- [ ] Data outside git and iCloud: `~/Documents`, `~/Desktop`, `~/Downloads`, `~/Calibre Library`,
-      `~/dev/snippets`, `~/tools` (SimpDL, the `ofscraper` binary, URL lists). Back these up
-      somewhere, or decide they're disposable.
-- [ ] Raycast, right before the wipe: run "Export Settings & Data", and save the `.rayconfig` with the
-      rest of the backup, never in this repo. Keep its password in 1Password.
+- [x] **1.1 Say that the App Store sign-in comes first.** `bootstrap.sh` lists it before the apply command, and so does
+      the README. The script doesn't check for it: without the sign-in, the apply fails, and that's fine.
+  - Problem: `brewPackages` is the second step of the script. `brew bundle` exits with an error when an App Store app
+    fails to install, so the step fails and the whole apply stops there.
+  - How sure: this comes from reading Homebrew's and tsinfra's code, not from a test. The VM test can't catch it,
+    because it skips App Store apps.
+- [x] **1.2 Say what the macOS account has to be.** It's in the same two lists.
+  - Problem: the script uses `homelab_password` from sops as the sudo password, so an account with another password
+    fails. Shottr's `defaultFolder` in `macos-defaults.ts` is `/Users/adam/Documents`, so the account has to be named
+    `adam`.
 
-## 1. New integrations (or extensions of existing ones)
+## 2. Gaps to fix in the script
 
-- [x] **Extend `macosDefaults` to cover what it can't write today.** It handles scalar values in
-      the normal domain only. Several items below need more:
-  - `-currentHost` domains (modifier remap, screensaver idle time, tap to click)
-  - dict and array values (symbolic hotkeys, Color Picker formats, IINA plugin order)
-  - data blobs (AltTab's hold shortcut is an archived `NSData`)
-  - keys with spaces need quoting in the `defaults write` command
+- [x] **2.1 LinearMouse settings.** Redone from a fresh launch (0.14.0). `linearmouse.json` is linked, with pointer
+      acceleration off and the tracking speed at 0.8. The menu bar, Dock, and update settings are in `macos-defaults.ts`.
+  - LinearMouse saves through the link, so changes made in the app land in the repo.
+  - LinearMouse puts the mouse's serial number in each new entry, and this repo is public. Remove it before committing.
+    The entry still matches the mouse by vendor and product, and changing it in the app doesn't bring the serial back.
+- [x] **2.2 `pi-vcc` config.** `pi-vcc-config.json` is linked. Every value in it is still `pi-vcc`'s default. `pi-vcc`
+      adds new settings to the file by itself, and keeps the link when it does.
+- [x] **2.3 Default browser.** Left as a manual step in the README. tsinfra's `fileHandlers` takes file extensions, not
+      `http` and `https`, and macOS would ask to confirm the change anyway.
+- [x] **2.4 Text files in Zed.** Added to `file-handlers.ts`: CSS, JavaScript, JSON, log, Markdown, shell, text, XML,
+      and YAML files. `.ts` stays with IINA. macOS has no type for some extensions, like `.toml` and `.tsx`, so they
+      can't be set.
+- [x] **2.5 "Show menu bar background".** Added as `SLSMenuBarUseBlurredAppearance` in `macos-defaults.ts`. Confirmed
+      with `bask defaults-diff`: turning the switch off removes the key.
 
-- [x] **Login items:** managed by hand, because apps add themselves and what should start changes.
-      `removeStaleLoginItems` (`hosts/integrations/macos/login-items.ts`) removes the ones whose
-      app is gone, and leaves the rest alone.
+## 3. Things to decide
 
-- [x] **System keyboard shortcuts** (`com.apple.symbolichotkeys`, `AppleSymbolicHotKeys`). These
-      are the ones you changed. Copy each entry's exact value from
-      `defaults read com.apple.symbolichotkeys`, then run
-      `/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u`
-      so they apply without a logout.
-  - [x] 64 and 65 disabled: Spotlight (Cmd-Space) and Finder search (Cmd-Opt-Space). Raycast's
-        hotkey is Cmd-Space, so this one matters. The defaults integration runs `activateSettings -u`
-        after a hotkey change.
-  - [x] 28 to 31 disabled: the Cmd-Shift-3/4 screenshot shortcuts, for Shottr.
-  - [x] 27 disabled: move focus to next window (Cmd-`), which AltTab uses.
-  - [x] 263 enabled on Ctrl-Opt-Cmd-`: "Ask Siri about active window". Moved off its default,
-        Cmd-Shift-Space, which 1Password's Quick Access uses.
-  - [x] Left out: 61, select next input source (Ctrl-Opt-Space), which is macOS's default shortcut.
-  - [x] 260 (Game Overlay, Cmd-Esc) and 164 disabled. 164 is probably Dictation, but Apple's table
-        doesn't list it.
-  - [x] Deferred: 176, with the rest of Siri (section 3).
-  - Names and default shortcuts for most IDs:
-    `/System/Library/ExtensionKit/Extensions/KeyboardSettings.appex/Contents/Resources/en.lproj/DefaultShortcutsTable.xml`
+- [x] **3.1 Adobe Digital Editions.** Removed on purpose.
+- [x] **3.2 CameraController.** Its "Default" profile, which sets the white balance to 4000, is in `macos-defaults.ts`.
+      The app never applies a profile by itself, so that's a manual step in the README.
+- [x] **3.3 LosslessCut.** Left out, because its settings don't matter.
+- [ ] **3.4 Zen extension data.** The 4 Tampermonkey scripts, 3 Stylus styles, and uBlock Origin's settings are only in
+      the Zen profile. Zen's own sync doesn't include them. I didn't check whether Tampermonkey or Stylus syncs to a
+      cloud drive.
+  - Decide for each one: turn on its own sync, or keep exporting it before a wipe. Whatever syncs can come off the
+    README's backup list.
+- [ ] **3.5 Work that exists only on this Mac.** Push, merge, or delete each of these branches:
+  - `homelab`: `main`, `bun-infra`, `bun`, `temp`
+  - `prevet`: `eng-1003`
+  - `bask`: `coverage-bun-harness`, `coverage-istanbul`
+  - `tsinfra`: `main`
+  - `adamhl.dev`: `test`
+  - `configs`: `update`
+  - `inspectarr`: `actions-test`
 
-- [x] Left out: the Cmd and Option swap for the Logitech keyboard. Not used anymore.
+## 4. The final VM test
 
-- [x] **Printer.** Canon TS6420a over AirPrint, which advertises itself as "Canon TS6400 series".
-      Declared with tsinfra's `printers` integration in `hosts/macbook.ts`.
+- [ ] **4.1 Get ready for it.**
+  - Push `main`, because the VM clones from GitHub.
+  - Free up disk space. The macOS 27 image isn't downloaded, so the test needs 74 GB free, and this Mac had 69 GB.
+    `~/Library/Caches` is 6.4 GB and `~/.cache` is 2.9 GB, but `~/.cache` includes Pi Voice's 698 MB model.
+- [ ] **4.2 Run `bask vm-test`, then the one-liner and the apply.** The last passing run was on 2026-11-19, so
+      everything added since is untested on a clean Mac, like Pi, Node, and the repo clones.
+- [ ] **4.3 Check that sandboxed apps keep their settings.** The script writes an app's defaults before its first
+      launch, when its container doesn't exist yet. Apple's docs say macOS moves them into the container on that
+      launch, but this is untested. In the VM, open Shottr, ProtonVPN, and CameraController, then run
+      `tsinfra plan macbook` again. Any drift means they were lost. Pure Paste, Menu Bar Calendar, and AudioWrangler are sandboxed too, but come from the
+      App Store, so the VM can't test them.
+- [ ] **4.4 Compare the VM with this Mac.** Take the same inventory in both and look at what differs. These settings
+      need the VM's values, because I couldn't tell if you changed them:
+  - `NowPlaying`, `VoiceControl`, and `ShowSuggestions` in `com.apple.controlcenter`, under `-currentHost`
+  - The lock screen's password delay, which is 5 minutes here (`sysadminctl -screenLock status`)
 
-- [x] **IINA plugins.** `iinaPlugins` (`hosts/integrations/macos/iina-plugins.ts`) keeps only your
-      `iina-video-cleaner`, on its latest version, and `macos-defaults.ts` turns it on. Left out the
-      three that come with IINA, which you don't use.
+## 5. Afterwards
 
-- [x] Skipped for now: Claude Code skills from the skills CLI (`gh-stack` and `openscreen-demo`),
-      because Pi is taking over from Claude Code. `piSkills` installs both for Pi.
+- [ ] **5.1 Siri**, deferred to the next macOS reinstall by the first audit. "Listen for" and the keyboard shortcut
+      should be off, and both are off here. Until it's scripted, it's a manual step in the README. To script it, run
+      `bask defaults-diff` while toggling each one, then test that writing the keys works.
+  - "Listen for": `VoiceTriggerUserEnabled` in `com.apple.Siri`, or `VoiceTrigger Enabled` in `com.apple.voicetrigger`.
+    CIS's macOS 26 benchmark says only System Settings can turn it off.
+  - Shortcut: `KeyboardShortcutSAE` or `KeyboardShortcutPreSAE` in `com.apple.Siri`, or symbolic hotkey 176.
+- [ ] **5.2 Delete `~/macbook-audit-backups`** (38 MB), the app settings saved during the first audit, once nothing
+      needs them.
 
-- [x] **Git repos.** `gitClones` (`hosts/integrations/git-clones.ts`) clones every repo of yours into
-      `~/dev`, except archived ones, forks, and `share`. Your vault goes to `~/obsidian` and
-      Parlay's `prevet` to `~/parlay/prevet`. Left out `~/tools/SimpDL`, which is someone else's.
+## Left out on purpose
 
-## 2. Files to bring into the repo
+Decided in one of the two audits, so the next one doesn't have to bring them up again.
 
-- [x] Skipped for now, with the rest of Claude Code: `~/.claude/commands/cleanup-comments.md` and
-      `~/.claude/skills/{pr-description,review-pr-findings,typescript}/SKILL.md`.
-- [x] `~/bin/dev-cleanup.sh`: deleted, because it isn't needed. It was a copy of the public
-      `jemishavasoya/dev-cleaner`.
-- [x] `~/.config/cyberdrop-dl/config.yaml`: linked, with only the videos-only filter, because the rest
-      was defaults. If you ever add a login or API key, that file needs sops.
-- [x] **Zed extensions.** 20 are listed under `auto_install_extensions` in
-      `hosts/files/zed/settings.json`, so Zed installs them itself. The other 13 were uninstalled.
-      Zed doesn't remove an extension that's taken off the list.
-- [x] `~/.orbstack/vmconfig.json`: written with only `mount_hide_shared`, not linked, because OrbStack
-      replaces a link when it saves. Turned `data_allow_backup` (Time Machine) off, because Time
-      Machine isn't set up. Turn it back on to include Docker volumes in a Time Machine backup.
-- [x] **Raycast.** Not in the repo, because the export can include clipboard history and the repo is
-      public. It's in the backup list at the top instead.
-- [x] `~/.npmrc`: deleted, not managed. It held only an expired token, and `npm login` tokens last two
-      hours. Run `npm login` when npm is needed by hand. Releases use `npm_ci_token` in CI.
-- [x] `~/bin/iina-plugin`: left out. It's a link to IINA's plugin tool, made by hand.
-- [x] `/usr/local/bin/tailscale`: nothing to do. The cask's installer creates it.
-
-## 3. Settings to add to `macos-defaults.ts`
-
-Values are what this Mac has now. Anything that needs section 1's extension is marked.
-
-**macOS**
-
-- [x] `com.apple.AppleMultitouchTrackpad` `ActuateDetents: 0` (the other half of "Force Click and
-      haptic feedback" off, with `ForceSuppressed`)
-- [x] Left out: `-currentHost` `NSGlobalDomain` `com.apple.mouse.tapBehavior: 1`. `Clicking` is the
-      tap to click setting. This one is a user default, which the login window can't read before
-      login, and nothing shows it's needed. If tap to click is off after a reinstall, add it.
-- [x] `-currentHost` `com.apple.screensaver` `idleTime: 0` (Lock Screen, "Start Screen Saver when
-      inactive": Never)
-- [x] `NSGlobalDomain` `AppleIconAppearanceTheme: "RegularLight"` (Icon & widget style, light
-      variant). The other two keys aren't settings: `NSAutoFillHeuristicControllerEnabled` is dead
-      on macOS 27 (section 6), and `shouldShowRSVPDataDetectors` is a cache iCloud's
-      `CloudSubscriptionFeatures` daemon writes.
-- [ ] Deferred to the next macOS reinstall: Siri. Want "Listen for" and the keyboard shortcut off.
-      `Assistant Enabled` isn't managed. Until then, set both by hand. Run `bask defaults-diff`
-      while toggling each one, then test that writing the keys works.
-  - "Listen for": `com.apple.Siri` `VoiceTriggerUserEnabled` or `com.apple.voicetrigger`
-    `VoiceTrigger Enabled`. CIS's macOS 26 benchmark says only the GUI can turn it off.
-  - Shortcut: `com.apple.Siri` `KeyboardShortcutSAE`, `KeyboardShortcutPreSAE`, or symbolic hotkey
-    176, which has the same shape as `KeyboardShortcutSAE`.
-
-**Already-managed apps, keys not yet in the file**
-
-- [x] Shottr: redone from a fresh launch (1.10.0). Four hotkeys, `afterGrab*`, `defaultFolder`,
-      `showIntro`, and `showMenubarIcon`. The other keys in the file are gone.
-- [x] Ice: removed, because it's no longer maintained. Its menu bar spacing is now set directly, with
-      `NSStatusItemSpacing` and `NSStatusItemSelectionPadding` under `currentHost`.
-- [x] AltTab: redone from a fresh launch (11.10.2). Added `appearanceStyle` and `showTitles`, updated
-      the archived shortcut, and dropped `updatePolicy`, which is back at its default.
-
-**Other apps**
-
-- [x] ForkLift: redone from a fresh launch (4.7.8). Added the toolbar items, `cloudSync`,
-      `listViewNameColumnSizing`, and `setupDone`, which skips the setup screen.
-- [x] Left out: ForkLift's `theme`, which is its default, and `viewSettings`, one archive that also has
-      the sort order and column widths. ForkLift rewrites it with its keys in a different order.
-- [x] IINA: redone from a fresh launch (1.5.1). Twelve keys, and `hardwareDecoder` and
-      `enableAdvancedSettings` are gone.
-- [x] IINA: the `PluginEnabled.<id>: true` key for your own plugin. Left out `PluginOrder`, which IINA writes by
-      itself.
-- [x] Pure Paste: redone from a fresh launch (1.14.6), with the same four settings as before.
-- [x] Menu Bar Calendar: `menuBarIcon: "date"`, `useGoogleCalendar: true`. Checked against a fresh
-      launch. Left out `calendarDayClickAction`, `dimWeekend`, and `showWeekNumbers`, which weren't
-      changed from its defaults.
-- [x] Left out: Onigiri, which you've removed since the audit.
-- [x] AudioWrangler: `showMenuBarIcon: false`, `prependNewDevices: false`. Checked against a fresh launch. Left out the
-      `inputDevices` and `outputDevices` lists, which change with every new device and can hold hardware
-      addresses. Order the devices by hand.
-- [x] Left out: Color Picker. Its settings were reset to check them, and nothing needed changing.
-- [x] Tailscale: `HideDockIcon: true`, `TailscaleStartOnLogin: true`
-- [x] ProtonVPN: `Firewall: true` (kill switch) and `NetShieldadamhl: 0` (off). Left out `alternativeRouting` and `StartOnBoot`, which are
-      defaults (6.5.2), `ConnectOnDemand`, which only records that it has connected, and
-      `smartProtocol`, which needs the system extension approved first.
-- [x] Left out: UTM, which you've removed since the audit.
-- [x] Left out: Keka. A fresh launch writes the same settings, so none of them were changed.
-- [x] File handlers: IINA and Keka open what their own plists say, set by `fileHandlers`. This audit missed
-      IINA's.
-
-## 4. Packages
-
-- [x] Apps installed outside brew:
-  - Claude: added (cask `claude`).
-  - Openscreen, Adobe Digital Editions, Video DownloadHelper CoApp: added (casks `openscreen`,
-    `adobe-digital-editions`, `netdownloadhelpercoapp`). The `openscreen` cask already follows the
-    maintained `getopenscreen/openscreen` fork. `Adobe Digital Editions.app` is the installer's own
-    symlink to the 4.5 app, not a second copy.
-  - TinkerTool: `installTinkerTool` in `hosts/macbook/apps/tinkertool.ts` keeps it on the
-    version its product page lists, and fills in the download page's form, because there's no cask.
-  - Archon: `installArchon` installs it from its latest GitHub release, and it updates itself.
-  - vibe: removed, with its 1.6 GB of models.
-- [x] **Claude Code CLI.** Uses the `claude-code@latest` cask, with
-      `CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE` in its settings so it updates itself. After the next
-      apply, remove the native install: `~/.local/bin/claude` and `~/.local/share/claude`.
-- [x] **Node.** `nodeVersions` installs the newest `latest` and `22` with `fnm`, makes `latest` the
-      default, and removes every other version.
-- [x] **Rust.** Dropped, because it isn't used. The toolchain came from rustup's own installer, so
-      `rustup self uninstall` removes `~/.rustup` and `~/.cargo`. The `~/.cargo/bin` path is gone too.
-      Starship keeps its `$rust` module, which shows nothing without `rustc`.
-- [x] Hermes agent: dropped, because it isn't used. `~/.hermes` was already gone, and its three wrappers
-      in `~/.local/bin` are removed.
-
-## 5. Can't be automated (README: "what layer -1 doesn't cover")
-
-- **Sign-ins:** App Store, 1Password, Raycast, Zen (Firefox Sync, if you use it), Discord, Slack,
-  Signal, Steam, Battle.net, Tailscale, ProtonVPN, Claude, `gh auth login`, `aws sso login`, and
-  `docker login` for Docker Hub and registry.vulcan.mil (Docker keeps these in the keychain).
-- **Licenses:** ForkLift and Shottr store theirs in defaults (`registrationData`, `kc-license`).
-  AltTab Pro is in its keychain, and the titles style and second shortcut need it.
-  Keep the keys in 1Password and enter them by hand.
-- **Privacy permissions:** Accessibility, Screen Recording, and Full Disk Access for AltTab,
-  LinearMouse, Raycast, Shottr, Ghostty, and others. macOS only allows granting these by hand or
-  through MDM.
-- **Wi-Fi configuration profile** (`wifi.cloudpath.net`): installed through that network's own
-  onboarding.
-- **Shottr's save folder:** choose Documents again in its settings. Shottr is sandboxed and also
-  stores a bookmark to the folder. `defaultFolder` alone might not be enough (untested).
-- **ForkLift's default view options:** text size 14, show hidden files, always calculate sizes.
-- **ForkLift's favorites:** both are in the Favorites group, with Local Path, Base URL, and Note empty.
-
-  | Field       | NAS                                                               | NAS (smb)     |
-  | ----------- | ----------------------------------------------------------------- | ------------- |
-  | Protocol    | Local                                                             | SMB           |
-  | Server      |                                                                   | `incus.lan`   |
-  | Port        |                                                                   | 445           |
-  | Username    |                                                                   | `adam`        |
-  | Password    |                                                                   | Enter by hand |
-  | Path        | `/Volumes/100.100.100.100/adamhl8.github/incus-tailscale/storage` | `/storage`    |
-  | Color Label | Blue                                                              | Orange        |
-
-  NAS is a folder on the Tailscale share, so mount `http://100.100.100.100:8080/` before adding it.
-
-- **Raycast import:** double-click the `.rayconfig` from the backup.
-- **Drata agent:** enrollment.
-- **"Launch at login" toggles inside 1Password and AudioWrangler.** They register themselves with
-  macOS when you flip the switch in the app, and they keep nothing in defaults to write.
-  (AltTab and Tailscale also register themselves, but their defaults keys in section 3 cover them.)
-- **Automation permission** for the terminal to control System Events, the first time the
-  stale login items step reads them. `plan` asks for it too, because the check reads the list.
-- **Per-app notification settings:** stored in `com.apple.ncprefs` as opaque flags.
-
-## 6. Junk to clean up (optional, a wipe removes it anyway)
-
-- [x] Leftover files from apps you no longer have: moved to the Trash on 2026-12-21.
-- [x] `com.launch.vlabelprinter`: removed, with its files and drivers. It was a service from a label printer
-      app (Labelife) that's gone. Reinstall the app and its driver to use the label printer again.
-- [x] Login items for apps you no longer have: Loop, Blip, LocalSend, BentoBox, boringBar,
-      Onigiri. `removeStaleLoginItems` removed them.
-- [x] `/Applications/Banking.app`: not junk. It's Robinhood's banking app for iPhone, which has a
-      different layout from a Mac app.
-- [x] The duplicate Adobe Digital Editions 4.5: not a duplicate. `Adobe Digital Editions.app` is
-      the installer's symlink to the 4.5 app.
-- [x] Removed. Fish: the `sponge_*` universal variables (sponge isn't in `fish_plugins`), five stale
-      `fishd.tmp.*` files, and `fish_user_paths` (`config.fish` already adds `~/.local/bin`).
-- [x] `~/.config/zed/settings_backup.json`: left alone, because Zed writes it again.
-- [x] Removed. `NSAutoFillHeuristicControllerEnabled` in `NSGlobalDomain`: a global copy of the macOS 26.0
-      AutoFill lag workaround. macOS 27's AppKit doesn't read it (it reads `NSAutoFillHeuristicsEnabled`).
-- [x] Removed. `PluginEnabled.com.example.iina-plugin-template` in `com.colliderli.iina`: the plugin isn't
-      installed.
-
-## 7. Looked at and skipped
-
-- Brew formulae and casks: already in sync (`bask plan macbook` shows no cleanup candidates).
-- Mac App Store apps: all 10 match `brew.ts`.
-- bun globals and uv tools: already declared. Gems: stock system Ruby. Cargo: nothing installed.
-- Fish abbreviations: already in `config.fish`. Fish completions: generated by bun, uv, fisher,
-  and OrbStack.
-- Text replacements: only the macOS default (`omw`).
-- `/etc`: nothing hand-edited apart from the printer and fish in `/etc/shells` (the fish
-  integration does that). No hosts entries, resolvers, `sudoers.d`, or Touch ID `sudo_local`.
-- Fonts: Iosevka (fonts integration) and Atkinson Hyperlegible (cask).
-- Firewall off, no DNS overrides on any interface.
-- Input sources: U.S. plus the built-in palettes. Built-in keyboard modifier mapping: no-op.
-- Finder, Dock, Terminal, Safari, Preview, Calendar, Notes: window state and usage counters
-  beyond what's managed. Safari has the Develop menu on, but you browse in Zen.
-- QDirStat: Qt writes every setting, so there's nothing to tell apart.
-- Electron apps (Slack, Discord, Obsidian, Signal, 1Password, LosslessCut): only boilerplate keys.
-- Claude Desktop config: preferences only, no MCP servers. `~/.claude.json`: app state.
-- `~/.config/gh/hosts.yml`, `~/.docker/config.json`: auth (section 5).
-- `~/.kube`, `~/.terraform.d`: empty.
-- Menu bar item visibility (Battery, Wi-Fi): laptop defaults.
-- OrbStack's `~/bin` and `/usr/local/bin` links: OrbStack recreates them.
-- Google updater LaunchAgents: come back with the Chrome cask.
-- Background tasks (Claude, Discord, Ghostty, Obsidian, OrbStack, Signal, Slack, Zed, Zen,
-  BambuStudio, 1Password), Raycast's updater agent, Ghostty's dock tile, and the QLVideo
-  Spotlight importer: each app registers these itself on first launch.
-- Remote Login (SSH into this Mac): off, which is the macOS default.
+- **World of Warcraft:** not backed up or managed, including its addons and settings.
+- **Login items:** apps add their own, and what should start changes. The script only removes ones whose app is gone.
+- **Raycast's settings:** the export can include clipboard history, and this repo is public. It's in the README's backup
+  list.
+- **Claude Code's skills and `cleanup-comments` command:** Pi is taking over from it.
+- **ForkLift's `viewSettings`:** ForkLift rewrites it in a different order every time.
+- **AudioWrangler's device lists:** they change with every new device, and can hold hardware addresses.
+- **ProtonVPN's `smartProtocol`:** it needs the system extension approved first.
+- **Color Picker, Keka, and QDirStat:** nothing was changed from the defaults, or there's no way to tell.
+- **KeepTop, Signal Shifter, and Brother iPrint&Scan:** they store only window and menu bar positions.
+- **LosslessCut:** a few settings differ from its defaults, but they don't matter.
+- **Adobe Digital Editions:** removed on purpose.
+- **Jellyfin Media Player:** its settings looked like defaults.
+- **Bambu Studio's presets:** they have IDs from your Bambu account, so they should come back when you sign in.
+- **Tap to click before login (`com.apple.mouse.tapBehavior`):** nothing shows it's needed. Add it if tap to click is off
+  after a reinstall.
+- **Notification settings:** macOS stores them as flags nobody documents.
+- **`~/.npmrc`:** npm logins last two hours, and releases use a token in CI. Run `npm login` when it's needed.
+- **Rust and the Hermes agent:** not used anymore.
