@@ -1,0 +1,18 @@
+{
+  "$schema" : "https:\/\/schema.linearmouse.app\/0.14.0",
+  "schemes" : [
+    {
+      "if" : {
+        "device" : {
+          "category" : "mouse",
+          "productID" : "0xb037",
+          "vendorID" : "0x46d"
+        }
+      },
+      "pointer" : {
+        "acceleration" : 0.8,
+        "disableAcceleration" : true
+      }
+    }
+  ]
+}

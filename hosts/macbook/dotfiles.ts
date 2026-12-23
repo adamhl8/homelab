@@ -19,6 +19,7 @@ export const DOTFILES = {
   "~/.config/zed/snippets/typescript.json": "files/zed/snippets/typescript.json",
   "~/.config/ghostty/config": "macbook/files/ghostty",
   "~/Library/KeyBindings/DefaultKeyBinding.dict": "macbook/files/DefaultKeyBinding.dict",
+  "~/Library/Application Support/linearmouse/linearmouse.json": "macbook/files/linearmouse.json",
   "~/.config/git/ignore": "macbook/files/git-ignore",
   "~/.config/codebook/codebook.toml": "macbook/files/codebook.toml",
   "~/.config/cyberdrop-dl/config.yaml": "macbook/files/cyberdrop-dl.yaml",

@@ -163,6 +163,15 @@ export const MACOS_DEFAULTS = {
     showRemainingTime: 1,
     trackAllFilesInRecentOpenMenu: 0,
   },
+  "com.lujjjh.LinearMouse": {
+    // Check for updates without asking first.
+    SUEnableAutomaticChecks: true,
+    // Hide the menu bar icon. The value is JSON, so it has its own quotes.
+    menuBarVisibilityMode: '"never"',
+    // Skip a migration that resets `menuBarVisibilityMode` on the first launch.
+    menuBarVisibilityModeMigrationCompleted: true,
+    showInDock: false,
+  },
   "com.sindresorhus.Menu-Bar-Calendar": {
     menuBarIcon: "date",
     useGoogleCalendar: true,
