@@ -1,3 +1,5 @@
+import { Buffer } from "node:buffer"
+
 import type { MacosDefaults } from "tsinfra/integrations/macos/defaults"
 import { data } from "tsinfra/integrations/macos/defaults"
 
@@ -8,6 +10,33 @@ const ALT_TAB_HOLD_COMMAND = {
     "YnBsaXN0MDDUAQIDBAUGBwpYJHZlcnNpb25ZJGFyY2hpdmVyVCR0b3BYJG9iamVjdHMSAAGGoF8QD05TS2V5ZWRBcmNoaXZlctEICVRyb290gAGlCwwZGhtVJG51bGzWDQ4PEBESExQVFBcUXW1vZGlmaWVyRmxhZ3NfEBtjaGFyYWN0ZXJzSWdub3JpbmdNb2RpZmllcnNWJGNsYXNzWmNoYXJhY3RlcnNXa2V5Q29kZVd2ZXJzaW9ugAOAAIAEgACAAoAAEf//EgAQAADSHB0eH1okY2xhc3NuYW1lWCRjbGFzc2VzWlNSU2hvcnRjdXSiHiBYTlNPYmplY3QIERokKTI3SUxRU1lfbHqYn6qyury+wMLExsnO097n8vUAAAAAAAABAQAAAAAAAAAhAAAAAAAAAAAAAAAAAAAA/g==",
   ),
 }
+
+// The webcam profile, which sets the white balance to 4000. CameraController needs every setting in a profile.
+// Keep the keys in this order because `macosDefaults` compares the saved bytes.
+const CAMERA_PROFILES = [
+  {
+    settings: {
+      zoom: 100,
+      brightness: 128,
+      sharpness: 128,
+      exposureTime: 250,
+      focusAuto: true,
+      pan: 0,
+      backlightCompensation: 0,
+      exposureMode: 8,
+      saturation: 128,
+      whiteBalanceAuto: false,
+      gain: 0,
+      contrast: 128,
+      tilt: 0,
+      focus: 0,
+      powerline: 2,
+      whiteBalance: 4000,
+    },
+    name: "Default",
+    isDefault: false,
+  },
+]
 
 export const MACOS_DEFAULTS = {
   hotkeys: {
@@ -40,6 +69,8 @@ export const MACOS_DEFAULTS = {
     NSAutomaticPeriodSubstitutionEnabled: false,
     NSAutomaticSpellingCorrectionEnabled: false,
     NSFileViewer: "com.binarynights.ForkLift",
+    // Show the menu bar's background.
+    SLSMenuBarUseBlurredAppearance: true,
     WebAutomaticSpellingCorrectionEnabled: false,
     "com.apple.keyboard.fnState": true,
     "com.apple.swipescrolldirection": false,
@@ -162,6 +193,9 @@ export const MACOS_DEFAULTS = {
     resumeLastPosition: 0,
     showRemainingTime: 1,
     trackAllFilesInRecentOpenMenu: 0,
+  },
+  "com.itaysoft.CameraController": {
+    profiles: data(Buffer.from(JSON.stringify(CAMERA_PROFILES)).toString("base64")),
   },
   "com.lujjjh.LinearMouse": {
     // Check for updates without asking first.
