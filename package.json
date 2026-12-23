@@ -33,12 +33,12 @@
     "@earendil-works/pi-coding-agent": "^1.11.0",
     "@earendil-works/pi-tui": "^1.11.0",
     "@types/bun": "^1.5.0",
-    "knip": "^6.57.0",
+    "knip": "^6.58.0",
     "markdown-toc": "^1.2.0",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
     "oxlint-tsgolint": "^7.1.2000",
-    "tsinfra": "^0.22.0",
+    "tsinfra": "^0.23.0",
     "typescript": "7.1.2"
   },
   "engines": {
