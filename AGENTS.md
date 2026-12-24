@@ -107,6 +107,11 @@
   CLI can't restore global skills from its lock file.
 - **`piSkills` updates by running `skills add` again, not `skills update`.** `skills update` fetches only the skill's
   folder, and that finds nothing in some repos, like arktype's.
+- **`cc-safety-net` checks a package's own shell tool only when it's listed under `command_tools`.** `hosts/macbook.ts` lists
+  `bg_run`. Check each new Pi package for a tool that runs commands, and add it there.
+- **To get past a `cc-safety-net` block once, type the command yourself with `!`,** like `!cat .env`. It checks only the
+  agent's tool calls, and Pi still sees the output. To allow a file for a whole project, list it under
+  `secret_protection.allow_paths` in that project's `.cc-safety-net/policy.json`, which applies from the next tool call.
 - **Pi's browser is the `agent-browser` CLI and its skill, not a Pi package.** If its background process is force-killed,
   its Chrome keeps running, and neither `agent-browser close` nor `doctor` stops it. Stop that Chrome by hand.
 

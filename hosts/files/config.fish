@@ -50,6 +50,10 @@ type -q fzf_configure_bindings; and set -gx fzf_fd_opts -u
 set -gx PI_LENS_DISABLE_TOOL_INSTALL 1
 set -gx PI_LENS_DISABLE_LSP_INSTALL 1
 
+# Log only the commands CC Safety Net blocks, because it logs every shell command by default.
+# It has no config setting for this.
+set -gx CC_SAFETY_NET_AUDIT_SCOPE blocked
+
 type -q sops; and set -gx OPENAI_API_KEY (sops -d --extract "['openai_api_key']" ~/homelab/secrets/credentials.yaml)
 type -q sops; and set -gx EXA_API_KEY (sops -d --extract "['exa_api_key']" ~/homelab/secrets/credentials.yaml)
 type -q sops; and set -gx GEMINI_API_KEY (sops -d --extract "['google_ai_api_key']" ~/homelab/secrets/credentials.yaml)

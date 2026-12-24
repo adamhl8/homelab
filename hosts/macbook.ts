@@ -157,6 +157,13 @@ export default host(
       mode: PRIVATE_FILE_MODE,
     })
 
+    // Write the file instead of linking it, because CC Safety Net refuses to read a linked one.
+    // It checks only Pi's own shell tools by default, so list the ones our Pi packages add.
+    await h.file(
+      "~/.cc-safety-net/rules/rule.json",
+      `${JSON.stringify({ version: 1, rules: [], command_tools: ["bg_run"] }, undefined, 2)}\n`,
+    )
+
     await h.run("Update Pi", { after: "always", command: "pi update --all" })
 
     // Download agent-browser its own Chrome, because otherwise it runs the everyday one, which then won't open a window.

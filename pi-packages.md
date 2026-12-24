@@ -4,7 +4,7 @@ Going through the Pi package list one category at a time to see what's worth add
 records what was decided and why, so nothing gets suggested twice. What's installed is in
 `hosts/macbook/files/pi/settings.json`, and how it's set up is in `AGENTS.md`.
 
-**Next up:** a decision on category 41.
+**Next up:** category 45.
 
 ## Come back to these
 
@@ -79,7 +79,7 @@ Notes for building it:
   its own model or thinking level.
 - **[`pi-tidy`](https://www.npmjs.com/package/pi-tidy):** folds a whole run into one line. It would replace `pi-polish`
   if long runs feel cluttered.
-- **Permissions:** set aside for now, with nothing picked.
+- **Permissions:** `cc-safety-net` blocks dangerous commands and secret files. Permission prompts are set aside for now.
 - **Hold-to-talk:** set aside. Pi Voice's developers say live transcription is coming.
 
 ## Turned down
@@ -101,7 +101,7 @@ Don't suggest these again unless something about them changes.
   `pi-vcc` already does, or compacts sessions too early.
 - **Notifications and sleep:** `pi-caffeinate`, `@sherif-fanous/pi-notification-center`.
 - **Undo:** `pi-rewind`, `pi-checkpoints`, `pi-vet`.
-- **Other:** `@nicknisi/pi-answer`, `cc-safety-net`, `pi-agent-browser-native`, and the `notices.cacheMisses` setting.
+- **Other:** `@nicknisi/pi-answer`, `pi-agent-browser-native`, and the `notices.cacheMisses` setting.
 
 ## How to go through a category
 
@@ -119,62 +119,62 @@ rough, so a few packages are in the wrong category.
 
 ## Categories
 
-| #   | Category                               | Result                                                                                                      |
-| --- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| 1   | Footers and status lines               | Kept our own footer. Added `@narumitw/pi-github-pr`                                                         |
-| 2   | Tool output display and diffs          | Nothing. `pi-polish` covers it                                                                              |
-| 3   | Themes, spinners, and mascots          | Added `@sherif-fanous/pi-catppuccin`. Turned on `quietStartup` and terminal progress                        |
-| 4   | Markdown, math, and diagrams           | Nothing now, two to come back to                                                                            |
-| 5   | Usage, cost, context, and speed meters | Nothing. `pi-plan-limits` and `pi-context-view` cover it                                                    |
-| 6   | Notifications and sleep                | Nothing now, one to come back to                                                                            |
-| 7   | Prompt editor and input                | Added `@pi-kaush/pi-double-paste`                                                                           |
-| 8   | Prompt templates and prompt management | Nothing                                                                                                     |
-| 9   | Questions and decision dialogs         | Nothing. `rpiv-ask-user-question` covers it                                                                 |
-| 10  | Side chats                             | Skipped                                                                                                     |
-| 11  | Voice and speech                       | Kept Pi Voice. Wrote `dictation.ts` to clean up what it hears                                               |
-| 12  | Skill managers and inline skills       | Nothing now, one to come back to                                                                            |
-| 13  | Session names, search, and history     | Nothing. `/resume` and `pi-session-name` cover it                                                           |
-| 14  | Undo, checkpoints, and rewind          | Added `@patrick-lindemann/pi-abort-edit`. One to come back to                                               |
-| 15  | Memory                                 | Nothing. `AGENTS.md` covers it. Led to the learn idea above                                                 |
-| 16  | Compaction                             | Nothing. Kept `pi-vcc`                                                                                      |
-| 17  | Context trimming and token saving      | Nothing                                                                                                     |
-| 18  | Subagents                              | Kept `pi-subagents`                                                                                         |
-| 19  | Workflows and multi-agent teams        | Nothing new. Turned on the workflows built into `pi-subagents`                                              |
-| 20  | Goal and autonomous loops              | Nothing                                                                                                     |
-| 21  | Agent-to-agent messaging               | Nothing                                                                                                     |
-| 22  | Second opinions and advisors           | Nothing. Also turned down the `oracle` agent in `pi-subagents`                                              |
-| 23  | Scheduling and reminders               | Nothing                                                                                                     |
-| 24  | Background commands and processes      | Kept `pi-background`                                                                                        |
-| 25  | Error recovery and retries             | Nothing. Pi retries failed requests by itself                                                               |
-| 26  | Planning and spec-driven development   | Nothing. Superpowers covers it                                                                              |
-| 27  | Todo and task lists                    | Kept `pi-tasklist`                                                                                          |
-| 28  | Code review                            | Nothing new. Turned on `/parallel-review` from `pi-subagents` to try it. If it misses too much, turn it off |
-| 29  | Git, GitHub, and pull requests         | Nothing. `gh`, our own skills, and the footer cover it                                                      |
-| 30  | Linting, type checks, tests, and evals | Kept `pi-lens`                                                                                              |
-| 31  | Code search and navigation             | Nothing now, `@ff-labs/pi-fff` to come back to                                                              |
-| 32  | File reading and editing tools         | Nothing. Pi's own edits rarely fail                                                                         |
-| 33  | Library docs                           | Nothing. `node_modules` and `pi-web-access` cover it                                                        |
-| 34  | Skills and skill packs                 | Nothing now, two to come back to. superpowers is installed                                                  |
-| 35  | Editor and IDE integration             | Nothing. In Zed's agent panel, Cmd+> sends the selection to Pi                                              |
-| 36  | Terminal multiplexers                  | Nothing. We don't use a multiplexer. Most of these need Herdr                                               |
-| 37  | Web search and page fetching           | Kept `pi-web-access`                                                                                        |
-| 38  | Browser automation                     | Added `agent-browser`, a CLI and a skill. `playwright-cli` is the fallback                                  |
-| 39  | Computer, phone, and device control    | Nothing now, `agent-desktop` to come back to                                                                |
-| 40  | Images, video, and media               | Nothing. Pi shows images and Mermaid itself, and `pi-web-access` covers video                               |
-| 41  | Office files, PDFs, and data           | To do                                                                                                       |
-| 42  | Work apps and business tools           | To do                                                                                                       |
-| 43  | MCP and codemode                       | To do                                                                                                       |
-| 44  | Permissions and command safety         | To do                                                                                                       |
-| 45  | Sandboxes, remote machines, and cloud  | To do                                                                                                       |
-| 46  | Secrets and security scanning          | To do                                                                                                       |
-| 47  | Other model providers                  | To do                                                                                                       |
-| 48  | Model switching and routing            | To do                                                                                                       |
-| 49  | Login, accounts, and Anthropic auth    | To do. `pi-anthropic-auth` is installed                                                                     |
-| 50  | Web and desktop interfaces             | To do                                                                                                       |
-| 51  | Chat apps and phone control            | To do                                                                                                       |
-| 52  | Claude Code compatibility              | To do                                                                                                       |
-| 53  | Setup bundles and package managers     | To do                                                                                                       |
-| 54  | Tracing and telemetry                  | To do                                                                                                       |
-| 55  | Building blocks for extension authors  | To do                                                                                                       |
-| 56  | Parts of another app or suite          | To do                                                                                                       |
-| 57  | Unsorted                               | To do                                                                                                       |
+| #   | Category                               | Result                                                                                                                                                                                                     |
+| --- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Footers and status lines               | Kept our own footer. Added `@narumitw/pi-github-pr`                                                                                                                                                        |
+| 2   | Tool output display and diffs          | Nothing. `pi-polish` covers it                                                                                                                                                                             |
+| 3   | Themes, spinners, and mascots          | Added `@sherif-fanous/pi-catppuccin`. Turned on `quietStartup` and terminal progress                                                                                                                       |
+| 4   | Markdown, math, and diagrams           | Nothing now, two to come back to                                                                                                                                                                           |
+| 5   | Usage, cost, context, and speed meters | Nothing. `pi-plan-limits` and `pi-context-view` cover it                                                                                                                                                   |
+| 6   | Notifications and sleep                | Nothing now, one to come back to                                                                                                                                                                           |
+| 7   | Prompt editor and input                | Added `@pi-kaush/pi-double-paste`                                                                                                                                                                          |
+| 8   | Prompt templates and prompt management | Nothing                                                                                                                                                                                                    |
+| 9   | Questions and decision dialogs         | Nothing. `rpiv-ask-user-question` covers it                                                                                                                                                                |
+| 10  | Side chats                             | Skipped                                                                                                                                                                                                    |
+| 11  | Voice and speech                       | Kept Pi Voice. Wrote `dictation.ts` to clean up what it hears                                                                                                                                              |
+| 12  | Skill managers and inline skills       | Nothing now, one to come back to                                                                                                                                                                           |
+| 13  | Session names, search, and history     | Nothing. `/resume` and `pi-session-name` cover it                                                                                                                                                          |
+| 14  | Undo, checkpoints, and rewind          | Added `@patrick-lindemann/pi-abort-edit`. One to come back to                                                                                                                                              |
+| 15  | Memory                                 | Nothing. `AGENTS.md` covers it. Led to the learn idea above                                                                                                                                                |
+| 16  | Compaction                             | Nothing. Kept `pi-vcc`                                                                                                                                                                                     |
+| 17  | Context trimming and token saving      | Nothing                                                                                                                                                                                                    |
+| 18  | Subagents                              | Kept `pi-subagents`                                                                                                                                                                                        |
+| 19  | Workflows and multi-agent teams        | Nothing new. Turned on the workflows built into `pi-subagents`                                                                                                                                             |
+| 20  | Goal and autonomous loops              | Nothing                                                                                                                                                                                                    |
+| 21  | Agent-to-agent messaging               | Nothing                                                                                                                                                                                                    |
+| 22  | Second opinions and advisors           | Nothing. Also turned down the `oracle` agent in `pi-subagents`                                                                                                                                             |
+| 23  | Scheduling and reminders               | Nothing                                                                                                                                                                                                    |
+| 24  | Background commands and processes      | Kept `pi-background`                                                                                                                                                                                       |
+| 25  | Error recovery and retries             | Nothing. Pi retries failed requests by itself                                                                                                                                                              |
+| 26  | Planning and spec-driven development   | Nothing. Superpowers covers it                                                                                                                                                                             |
+| 27  | Todo and task lists                    | Kept `pi-tasklist`                                                                                                                                                                                         |
+| 28  | Code review                            | Nothing new. Turned on `/parallel-review` from `pi-subagents` to try it. If it misses too much, turn it off                                                                                                |
+| 29  | Git, GitHub, and pull requests         | Nothing. `gh`, our own skills, and the footer cover it                                                                                                                                                     |
+| 30  | Linting, type checks, tests, and evals | Kept `pi-lens`                                                                                                                                                                                             |
+| 31  | Code search and navigation             | Nothing now, `@ff-labs/pi-fff` to come back to                                                                                                                                                             |
+| 32  | File reading and editing tools         | Nothing. Pi's own edits rarely fail                                                                                                                                                                        |
+| 33  | Library docs                           | Nothing. `node_modules` and `pi-web-access` cover it                                                                                                                                                       |
+| 34  | Skills and skill packs                 | Nothing now, two to come back to. superpowers is installed                                                                                                                                                 |
+| 35  | Editor and IDE integration             | Nothing. In Zed's agent panel, Cmd+> sends the selection to Pi                                                                                                                                             |
+| 36  | Terminal multiplexers                  | Nothing. We don't use a multiplexer. Most of these need Herdr                                                                                                                                              |
+| 37  | Web search and page fetching           | Kept `pi-web-access`                                                                                                                                                                                       |
+| 38  | Browser automation                     | Added `agent-browser`, a CLI and a skill. `playwright-cli` is the fallback                                                                                                                                 |
+| 39  | Computer, phone, and device control    | Nothing now, `agent-desktop` to come back to                                                                                                                                                               |
+| 40  | Images, video, and media               | Nothing. Pi shows images and Mermaid itself, and `pi-web-access` covers video                                                                                                                              |
+| 41  | Office files, PDFs, and data           | Nothing. Pi already reads PDFs and simple Word and Excel files. `bun-docx` is the one to try for editing Word files                                                                                        |
+| 42  | Work apps and business tools           | Nothing, including an Obsidian skill of our own. Linear works through MCP, and GitHub through `gh`                                                                                                         |
+| 43  | MCP and codemode                       | Nothing. Pi's own MCP support is enough. `pi-mcp-adapter` starts servers only when they're used, so look again if we add more local ones                                                                   |
+| 44  | Permissions and command safety         | Installed `cc-safety-net`, for Pi, its subagents, and `bg_run`. It blocks fixed patterns without asking. `pi-automode` is the closest to Claude Code's auto mode, but makes a model call for most commands |
+| 45  | Sandboxes, remote machines, and cloud  | To do                                                                                                                                                                                                      |
+| 46  | Secrets and security scanning          | To do                                                                                                                                                                                                      |
+| 47  | Other model providers                  | To do                                                                                                                                                                                                      |
+| 48  | Model switching and routing            | To do                                                                                                                                                                                                      |
+| 49  | Login, accounts, and Anthropic auth    | To do. `pi-anthropic-auth` is installed                                                                                                                                                                    |
+| 50  | Web and desktop interfaces             | To do                                                                                                                                                                                                      |
+| 51  | Chat apps and phone control            | To do                                                                                                                                                                                                      |
+| 52  | Claude Code compatibility              | To do                                                                                                                                                                                                      |
+| 53  | Setup bundles and package managers     | To do                                                                                                                                                                                                      |
+| 54  | Tracing and telemetry                  | To do                                                                                                                                                                                                      |
+| 55  | Building blocks for extension authors  | To do                                                                                                                                                                                                      |
+| 56  | Parts of another app or suite          | To do                                                                                                                                                                                                      |
+| 57  | Unsorted                               | To do                                                                                                                                                                                                      |
