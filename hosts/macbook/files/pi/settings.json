@@ -31,8 +31,8 @@
     "npm:@nicknisi/pi-pin-last-prompt",
     { "source": "npm:visual-explainer", "extensions": [], "skills": [] },
     "npm:@nicknisi/pi-save-md",
-    "npm:@nicknisi/pi-recap",
-    "npm:pi-compress"
+    "npm:pi-compress",
+    "npm:pi-away"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@gotgenes/pi-anthropic-auth\",\"scope\":\"user\"}": "3.9.0",
@@ -46,8 +46,7 @@
     "{\"source\":\"npm:@pi-kaush/pi-double-paste\",\"scope\":\"user\"}": "0.1.2",
     "{\"source\":\"npm:@patrick-lindemann/pi-abort-edit\",\"scope\":\"user\"}": "0.2.3",
     "{\"source\":\"npm:@nicknisi/pi-pin-last-prompt\",\"scope\":\"user\"}": "0.1.4",
-    "{\"source\":\"npm:@nicknisi/pi-save-md\",\"scope\":\"user\"}": "0.1.4",
-    "{\"source\":\"npm:@nicknisi/pi-recap\",\"scope\":\"user\"}": "0.1.22"
+    "{\"source\":\"npm:@nicknisi/pi-save-md\",\"scope\":\"user\"}": "0.1.4"
   },
   "compaction": {
     "reserveTokens": 600000

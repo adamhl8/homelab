@@ -70,7 +70,7 @@ Some authors keep a whole set of Pi packages in one repo, and packages by the sa
 Go through each set and see if anything else is worth adding.
 
 - **We already use one or more from:** [`pringled/pi-extensions`](https://github.com/pringled/pi-extensions) (`pi-polish`,
-  `pi-background`, `pi-heads-up`, `pi-tasklist`, `pi-next-prompt`, `pi-compress`), [`nicknisi/pi-extensions`](https://github.com/nicknisi/pi-extensions),
+  `pi-background`, `pi-heads-up`, `pi-tasklist`, `pi-next-prompt`, `pi-compress`, `pi-away`), [`nicknisi/pi-extensions`](https://github.com/nicknisi/pi-extensions),
   [`narumiruna/pi-extensions`](https://github.com/narumiruna/pi-extensions),
   [`kaushikgopal/pi-kaush`](https://github.com/kaushikgopal/pi-kaush),
   [`juicesharp/rpiv-mono`](https://github.com/juicesharp/rpiv-mono), and
@@ -79,10 +79,10 @@ Go through each set and see if anything else is worth adding.
 - **Looked at, but none installed:** [`tmustier/pi-extensions`](https://github.com/tmustier/pi-extensions).
 - **We use something else by the author:** [`gotgenes/pi-packages`](https://github.com/gotgenes/pi-packages) and
   [`sherif-fanous/pi-extensions`](https://github.com/sherif-fanous/pi-extensions).
-- **Done:** `nicknisi/pi-extensions`. We use `@nicknisi/pi-session-name`, `@nicknisi/pi-pin-last-prompt`,
-  `@nicknisi/pi-save-md`, and `@nicknisi/pi-recap`.
+- **Done:** `pringled/pi-extensions`, and `nicknisi/pi-extensions`. From the second we use `@nicknisi/pi-session-name`,
+  `@nicknisi/pi-pin-last-prompt`, and `@nicknisi/pi-save-md`.
   `pi-llm-council` is under the review skills above.
-- **Next:** `pringled/pi-extensions`.
+- **Next:** `narumiruna/pi-extensions`.
 - Then look at the other big sets that came up in the categories.
 
 ## Come back to: sessions from another device
@@ -104,6 +104,9 @@ Find a way to open or resume the Pi sessions running on the MacBook from another
   its own model or thinking level.
 - **[`pi-tidy`](https://www.npmjs.com/package/pi-tidy):** folds a whole run into one line. It would replace `pi-polish`
   if long runs feel cluttered.
+- **[`pi-custom-agents`](https://www.npmjs.com/package/pi-custom-agents):** your own repeatable routine in one file, like plan,
+  pause for you, build, and run a check until it passes. It can't replace `pi-subagents`, because Pi can't start one with
+  any task it likes, and each agent loads every package.
 - **Artifacts:** local web pages made by Pi, with comments that go back to it.
   [`@nicknisi/pi-artifacts`](https://www.npmjs.com/package/@nicknisi/pi-artifacts) is the small one, for reports and
   diagrams. [`pi-open-artifacts`](https://www.npmjs.com/package/pi-open-artifacts) adds slides, spreadsheets, and
@@ -159,7 +162,8 @@ Don't suggest these again unless something about them changes.
 - **Notifications and sleep:** `pi-caffeinate`, `@sherif-fanous/pi-notification-center`. `@tmustier/pi-tab-status` replaces
   the session name in the tab title, which our notifications use too.
 - **Recaps:** `@tmustier/pi-session-recap`. After a compaction, it keeps describing the old task
-  ([#149](https://github.com/tmustier/pi-extensions/issues/149)), so `@nicknisi/pi-recap` replaced it.
+  ([#149](https://github.com/tmustier/pi-extensions/issues/149)), so we replaced it.
+  `@nicknisi/pi-recap` writes more than we want and cuts long lines off. We use `pi-away`.
 - **Questions:** `@nicknisi/pi-answer`, because `rpiv-ask-user-question` does the job with options to pick from. Pi tended to
   write its questions in the reply instead, so its global `AGENTS.md` now tells it to use the dialog.
   `@nicknisi/pi-ask-user-question` lets Pi decide by itself after 5 minutes.
