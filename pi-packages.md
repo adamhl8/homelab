@@ -42,7 +42,26 @@ Go through skills on their own, separately from the packages. Add the picks thro
   program, checks for updates every day, and adds files to each project. To try only its checker, run
   `npx impeccable detect <url>`. Compare `piSkills` with the npm package, `@herbertgao/pi-impeccable`.
 
-Before starting, count how often each skill gets used, from the saved Pi and Claude Code sessions. Pi saves every tool call,
+### Review skills
+
+Compare what's out there for reviewing code. `/parallel-review` from `pi-subagents` is what's on now. It found all six
+planted bugs in a small test project.
+
+- **In `pi-subagents` already, but turned off:** `/review-loop`, `/parallel-cleanup`, and `/council`, which is for decisions
+  rather than code changes. Turn one on in
+  `settings.json`, the way `/parallel-review` is.
+- [`@nicknisi/pi-llm-council`](https://www.npmjs.com/package/@nicknisi/pi-llm-council): several models review the same
+  change separately and score it, with `/council review`. It adds two tools and a skill. Its default models include
+  OpenAI's and Google's, which would be billed to the API keys in `config.fish`, so set `review.models` first.
+- [`mattpocock/skills`](https://github.com/mattpocock/skills) has a `code-review` skill.
+- [`earendil-works/pi-review`](https://github.com/earendil-works/pi-review): `/review` from the makers of Pi, with one
+  reviewer in the current session.
+- [`bug-hunter`](https://github.com/codexstar69/bug-hunter): one agent finds bugs, one argues against them, one decides.
+- Claude Code's `/code-review` is the one to compare them against.
+
+### Before the audit
+
+Count how often each skill gets used, from the saved Pi and Claude Code sessions. Pi saves every tool call,
 so look for the ones that read a `SKILL.md`.
 
 ## Come back to: other packages by the same authors
@@ -53,15 +72,17 @@ Go through each set and see if anything else is worth adding.
 - **We already use one or more from:** [`pringled/pi-extensions`](https://github.com/pringled/pi-extensions) (`pi-polish`,
   `pi-background`, `pi-heads-up`), [`nicknisi/pi-extensions`](https://github.com/nicknisi/pi-extensions),
   [`narumiruna/pi-extensions`](https://github.com/narumiruna/pi-extensions),
-  [`tmustier/pi-extensions`](https://github.com/tmustier/pi-extensions),
   [`kaushikgopal/pi-kaush`](https://github.com/kaushikgopal/pi-kaush),
   [`juicesharp/rpiv-mono`](https://github.com/juicesharp/rpiv-mono), and
   [`patrick-lindemann/pi-extensions`](https://github.com/patrick-lindemann/pi-extensions).
 - **Separate repos, same author:** [`nicobailon`](https://github.com/nicobailon) makes `pi-subagents` and `pi-web-access`.
+- **Looked at, but none installed:** [`tmustier/pi-extensions`](https://github.com/tmustier/pi-extensions).
 - **We use something else by the author:** [`gotgenes/pi-packages`](https://github.com/gotgenes/pi-packages) and
   [`sherif-fanous/pi-extensions`](https://github.com/sherif-fanous/pi-extensions).
-- **Start with `nicknisi/pi-extensions`,** which has over 30 small packages. We use `@nicknisi/pi-session-name` and
-  `@nicknisi/pi-pin-last-prompt`.
+- **Done:** `nicknisi/pi-extensions`. We use `@nicknisi/pi-session-name`, `@nicknisi/pi-pin-last-prompt`,
+  `@nicknisi/pi-save-md`, and `@nicknisi/pi-recap`.
+  `pi-llm-council` is under the review skills above.
+- **Next:** `pringled/pi-extensions`.
 - Then look at the other big sets that came up in the categories.
 
 ## Come back to: sessions from another device
@@ -136,12 +157,17 @@ Don't suggest these again unless something about them changes.
   `pi-vcc` already does, or compacts sessions too early.
 - **Notifications and sleep:** `pi-caffeinate`, `@sherif-fanous/pi-notification-center`. `@tmustier/pi-tab-status` replaces
   the session name in the tab title, which our notifications use too.
+- **Recaps:** `@tmustier/pi-session-recap`. After a compaction, it keeps describing the old task
+  ([#149](https://github.com/tmustier/pi-extensions/issues/149)), so `@nicknisi/pi-recap` replaced it.
+- **Questions:** `@nicknisi/pi-answer`, because `rpiv-ask-user-question` does the job with options to pick from. Pi tended to
+  write its questions in the reply instead, so its global `AGENTS.md` now tells it to use the dialog.
+  `@nicknisi/pi-ask-user-question` lets Pi decide by itself after 5 minutes.
 - **Usage and analytics:** `@narumitw/pi-analytics`, `@tmustier/pi-usage-extension`. `pi-plan-limits` already has
   `/usage` and `/plan-limits`, and the saved sessions have the rest.
 - **Undo:** `pi-rewind`, `pi-checkpoints`, `pi-vet`, `pi-workspace-history`. The last one was the best of them.
 - **An `/init` prompt of our own:** Pi can be asked in plain words, and the global `AGENTS.md` already tells it to create an
   `AGENTS.md` when something is worth saving.
-- **Other:** `@nicknisi/pi-answer`, `pi-agent-browser-native`, and the `notices.cacheMisses` setting.
+- **Other:** `pi-agent-browser-native`, and the `notices.cacheMisses` setting.
 
 ## How to go through a category
 
