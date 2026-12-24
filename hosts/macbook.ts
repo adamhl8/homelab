@@ -164,7 +164,7 @@ export default host(
       `${JSON.stringify({ version: 1, rules: [], command_tools: ["bg_run"] }, undefined, 2)}\n`,
     )
 
-    await h.run("Update Pi", { after: "always", command: "pi update --all" })
+    await h.run("Update Pi packages", { after: "always", command: "pi update --extensions" })
 
     // Download agent-browser its own Chrome, because otherwise it runs the everyday one, which then won't open a window.
     // Remove every version except the newest, because it never deletes old ones.
