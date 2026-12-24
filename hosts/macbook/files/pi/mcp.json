@@ -6,7 +6,8 @@
     },
     "openscreen": {
       "command": "/Applications/Openscreen.app/Contents/MacOS/Openscreen",
-      "args": ["mcp"]
+      "args": ["mcp"],
+      "enabled": false
     }
   }
 }

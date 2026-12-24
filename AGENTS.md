@@ -78,6 +78,9 @@
 - **`defaultTools` keeps codemode on even without MCP servers.** Pi turns it on by itself only while a server is enabled in
   `mcp.json`. Leave `codemode.mode` at its default, because `only` pushes nearly every tool call through a script and
   barely shrinks the request.
+- **Keep `openscreen` off in `mcp.json`, and turn it on from `/mcp` for a demo.** Pi starts every enabled local server in
+  every session, and each copy of Openscreen takes about 100 MB. `/mcp` saves the change to the repo, so turn it off again
+  afterwards.
 - **Don't give a subagent MCP servers.** Subagents can't reach them through codemode, even with `"tools": "inherit"`. An
   `mcp:<server>` entry in `tools` works, but declares every tool up front, which costs about 260k tokens for Linear.
 - **Keep `webSearch.allowedProviders` in `web-search.json` set to only `exa`.** Without it, a search that Exa can't answer
