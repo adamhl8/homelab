@@ -36,6 +36,10 @@ import { PRINTERS } from "#hosts/macbook/printers.ts"
 // A fresh Mac's shell doesn't have Homebrew on `PATH` yet.
 process.env["PATH"] = `/opt/homebrew/bin:${process.env["PATH"] ?? ""}`
 
+// Matches the lines of `pi update --extensions` for a package that moved, like `  npm:pi-lens 4.7.0 -> 4.8.0`, and its
+// warning for one that should have, like `npm:pi-lens is still 4.7.0 (registry reports 4.8.0)`.
+const PI_UPDATE_LINE = /^ {2}\S.* -> | is still /v
+
 export default host(
   {
     name: "macbook",
@@ -173,7 +177,14 @@ export default host(
       `${JSON.stringify({ version: 1, rules: [], command_tools: ["bg_run"] }, undefined, 2)}\n`,
     )
 
-    await h.run("Update Pi packages", { after: "always", command: "pi update --extensions" })
+    await h.run("Update Pi packages", {
+      after: "always",
+      command: async ({ exec }) => {
+        const output = await exec("pi update --extensions")
+        const updateLines = output.split("\n").filter((line) => PI_UPDATE_LINE.test(line))
+        return updateLines.map((line) => line.trim()).join("\n")
+      },
+    })
 
     // Download agent-browser its own Chrome, because otherwise it runs the everyday one, which then won't open a window.
     // Remove every version except the newest, because it never deletes old ones.
@@ -183,7 +194,10 @@ export default host(
         await exec("agent-browser install")
         const newestFirst = await exec("ls -t ~/.agent-browser/browsers")
         const versions = newestFirst.split("\n").filter((name) => name.startsWith("chrome-"))
-        for (const version of versions.slice(1)) await exec(`rm -rf ~/.agent-browser/browsers/"${version}"`)
+        const [newest, ...oldVersions] = versions
+        for (const version of oldVersions) await exec(`rm -rf ~/.agent-browser/browsers/"${version}"`)
+        const [previous] = oldVersions
+        return previous === undefined ? undefined : `${previous} -> ${newest}`
       },
     })
 

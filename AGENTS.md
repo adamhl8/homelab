@@ -17,6 +17,9 @@
   parse, filter, and compare it in TypeScript, like JSON with an ArkType schema, instead of with `jq`, `sed`, or `awk`.
   Use a host tool to parse only what TypeScript can't easily, like `plutil` for a binary plist. Bun's file APIs are right
   for the repo's own files.
+- **Make a `run` show what changed, and nothing when nothing did.** Return only those lines from its function, or work
+  them out when the command doesn't say, like `piSkills` does. Use a plain command when its output is already that short,
+  like `fisher update`.
 - **Use tsinfra's own integration when it ships one,** from `tsinfra/integrations/*`. `hosts/integrations/` holds only
   what tsinfra doesn't ship: git config and SSH keys, which tsinfra keeps as recipes, plus files, fish, fonts, and Node.
   Fix or extend a built-in one in `~/dev/tsinfra`, not here.

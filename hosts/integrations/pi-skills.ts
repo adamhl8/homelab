@@ -1,8 +1,12 @@
 import { type } from "arktype"
 import type { Host, StepNeeds } from "tsinfra"
 
+import { formatSkillUpdates } from "#hosts/integrations/pi-skills/skill-lock.ts"
+
 // The skills CLI's name for Pi, for its `--agent` flag.
 const SKILLS_AGENT = "pi"
+
+const READ_SKILL_LOCK = "cat ~/.agents/.skill-lock.json"
 
 const installedSkillSchema = type({ name: "string", agents: "string[]", source: "string | null" })
 const installedSkillsSchema = type("string.json.parse").to(installedSkillSchema.array())
@@ -52,7 +56,11 @@ export const piSkills = async (h: Host, sources: Record<string, string>, options
   await h.run("Update Pi skills", {
     after: "always",
     command: async ({ exec }) => {
+      // Compare the lock file because `skills add` prints the same thing whether or not the skill changed.
+      const before = await exec(READ_SKILL_LOCK)
       for (const [name, source] of Object.entries(sources)) await exec(toAddCommand(name, source))
+      const after = await exec(READ_SKILL_LOCK)
+      return formatSkillUpdates(before, after)
     },
   })
 
