@@ -115,6 +115,8 @@
 - **To get past a `cc-safety-net` block once, type the command yourself with `!`,** like `!cat .env`. It checks only the
   agent's tool calls, and Pi still sees the output. To allow a file for a whole project, list it under
   `secret_protection.allow_paths` in that project's `.cc-safety-net/policy.json`, which applies from the next tool call.
+- **Load only the commands from `visual-explainer`.** Its tool tells Pi to offer a visual explanation after any big change.
+  With the tool and the skill off, nothing is in context until a command runs. Pi then finds the skill's files itself.
 - **Pi's browser is the `agent-browser` CLI and its skill, not a Pi package.** If its background process is force-killed,
   its Chrome keeps running, and neither `agent-browser close` nor `doctor` stops it. Stop that Chrome by hand.
 

@@ -10,19 +10,14 @@ records what was decided and why, so nothing gets suggested twice. What's instal
 
 Saved while going through the categories. None of these are installed.
 
-| Package                                                                                      | What it's for                                                                                                                                                    | Check first                                                                                                                                                                                                                                             |
-| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`pi-multi-skills`](https://www.npmjs.com/package/pi-multi-skills)                           | Use several skills anywhere in a prompt, like `$typescript` and `$arktype`. Pi only loads one, at the very start                                                 | Few people use it (10 stars). Only its code has been read, so test it live                                                                                                                                                                              |
-| [`@nicknisi/pi-pin-last-prompt`](https://www.npmjs.com/package/@nicknisi/pi-pin-last-prompt) | Pins the prompt you're reading under to the top when you scroll up, like Claude Code                                                                             | It relies on Pi internals                                                                                                                                                                                                                               |
-| [`@tmustier/pi-tab-status`](https://www.npmjs.com/package/@tmustier/pi-tab-status)           | Marks each terminal tab as running, done, or stuck                                                                                                               | Whether it fights with `pi-session-name` over the tab title, or with `notify.ts`                                                                                                                                                                        |
-| [`pi-open-artifacts`](https://www.npmjs.com/package/pi-open-artifacts)                       | Local web pages, slides, and dashboards made by Pi, with comments that go back to it. Starred on GitHub                                                          | It was 16 days old in December, runs a background program, and adds to every system prompt                                                                                                                                                              |
-| [`visual-explainer`](https://www.npmjs.com/package/visual-explainer)                         | A skill for polished HTML explanations                                                                                                                           | It adds several commands                                                                                                                                                                                                                                |
-| [`pi-workspace-history`](https://www.npmjs.com/package/pi-workspace-history)                 | `/undo` and `/redo` for files and conversation together. Snapshots the whole folder with Git every turn, in its own repo outside the project                     | Only its code has been read, so test it live. Ignored files, `.env`, `dist`, and `build` aren't covered. Picked over `pi-rewind`, which goes by tool name to decide when to snapshot                                                                    |
-| [`@ff-labs/pi-fff`](https://www.npmjs.com/package/@ff-labs/pi-fff)                           | FFF's file and text search: forgives typos and ranks the files you use most first, for Pi's searches and the `@` file picker                                     | See the FFF notes below                                                                                                                                                                                                                                 |
-| [`mattpocock/skills`](https://github.com/mattpocock/skills)                                  | About 40 engineering skills, to pick from one by one. `retro` is close to the learn idea below, and `improve-codebase-architecture` looks for structure problems | Which other skills each one needs, and whether it overlaps with superpowers. Add the picks through `piSkills`                                                                                                                                           |
-| [`impeccable`](https://github.com/pbakaus/impeccable)                                        | Design critique, audits, and polish for web pages                                                                                                                | It downloads its own program, and overlaps with `frontend-design`. Compare installing it through `piSkills` with the npm package, `@herbertgao/pi-impeccable`                                                                                           |
-| [`agent-desktop`](https://github.com/vercel-labs/agent-desktop)                              | `agent-browser`'s sibling for Mac apps: lets Pi read, click, and type in them. Add it the same way, through `bunGlobals` and `piSkills`                          | Whether we need it, because AppleScript has covered everything so far. Pi has no permission prompts, so it could act in any open app. Try its open Mac bugs, like [typing into browser fields](https://github.com/vercel-labs/agent-desktop/issues/953) |
-| [`@narumitw/pi-analytics`](https://www.npmjs.com/package/@narumitw/pi-analytics)             | An `/analytics` page of which models, skills, and tools get used and how often they fail. Stays on the Mac                                                       | How it compares with `@tmustier/pi-usage-extension` below. It can be slow to open with a long history                                                                                                                                                   |
+| Package                                                                          | What it's for                                                                                                                                                    | Check first                                                                                                                                                                                                                                             |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`pi-workspace-history`](https://www.npmjs.com/package/pi-workspace-history)     | `/undo` and `/redo` for files and conversation together. Snapshots the whole folder with Git every turn, in its own repo outside the project                     | Only its code has been read, so test it live. Ignored files, `.env`, `dist`, and `build` aren't covered. Picked over `pi-rewind`, which goes by tool name to decide when to snapshot                                                                    |
+| [`@ff-labs/pi-fff`](https://www.npmjs.com/package/@ff-labs/pi-fff)               | FFF's file and text search: forgives typos and ranks the files you use most first, for Pi's searches and the `@` file picker                                     | See the FFF notes below                                                                                                                                                                                                                                 |
+| [`mattpocock/skills`](https://github.com/mattpocock/skills)                      | About 40 engineering skills, to pick from one by one. `retro` is close to the learn idea below, and `improve-codebase-architecture` looks for structure problems | Which other skills each one needs, and whether it overlaps with superpowers. Add the picks through `piSkills`                                                                                                                                           |
+| [`impeccable`](https://github.com/pbakaus/impeccable)                            | Design critique, audits, and polish for web pages                                                                                                                | It downloads its own program, and overlaps with `frontend-design`. Compare installing it through `piSkills` with the npm package, `@herbertgao/pi-impeccable`                                                                                           |
+| [`agent-desktop`](https://github.com/vercel-labs/agent-desktop)                  | `agent-browser`'s sibling for Mac apps: lets Pi read, click, and type in them. Add it the same way, through `bunGlobals` and `piSkills`                          | Whether we need it, because AppleScript has covered everything so far. Pi has no permission prompts, so it could act in any open app. Try its open Mac bugs, like [typing into browser fields](https://github.com/vercel-labs/agent-desktop/issues/953) |
+| [`@narumitw/pi-analytics`](https://www.npmjs.com/package/@narumitw/pi-analytics) | An `/analytics` page of which models, skills, and tools get used and how often they fail. Stays on the Mac                                                       | How it compares with `@tmustier/pi-usage-extension` below. It can be slow to open with a long history                                                                                                                                                   |
 
 **FFF notes**, from reading version 0.12.1 and its open issues. It hasn't been run yet.
 
@@ -72,6 +67,24 @@ Notes for building it:
 - [`compact-adviser`](https://www.npmjs.com/package/compact-adviser) judges when a task looks finished, which could help
   decide when to suggest `/learn`. It sends the session to an outside service, so only borrow the approach.
 
+## Come back to: other packages by the same authors
+
+Some authors keep a whole set of Pi packages in one repo, and packages by the same author tend to work well together.
+Go through each set and see if anything else is worth adding.
+
+- **We already use one or more from:** [`nicknisi/pi-extensions`](https://github.com/nicknisi/pi-extensions),
+  [`narumiruna/pi-extensions`](https://github.com/narumiruna/pi-extensions),
+  [`tmustier/pi-extensions`](https://github.com/tmustier/pi-extensions),
+  [`kaushikgopal/pi-kaush`](https://github.com/kaushikgopal/pi-kaush),
+  [`juicesharp/rpiv-mono`](https://github.com/juicesharp/rpiv-mono), and
+  [`patrick-lindemann/pi-extensions`](https://github.com/patrick-lindemann/pi-extensions).
+- **Separate repos, same author:** [`nicobailon`](https://github.com/nicobailon) makes `pi-subagents` and `pi-web-access`.
+- **We use something else by the author:** [`gotgenes/pi-packages`](https://github.com/gotgenes/pi-packages) and
+  [`sherif-fanous/pi-extensions`](https://github.com/sherif-fanous/pi-extensions).
+- **Start with `nicknisi/pi-extensions`,** which has over 30 small packages. We use `@nicknisi/pi-session-name` and
+  `@nicknisi/pi-pin-last-prompt`.
+- Then look at the other big sets that came up in the categories.
+
 ## Come back to: sessions from another device
 
 Find a way to open or resume the Pi sessions running on the MacBook from another device.
@@ -91,6 +104,10 @@ Find a way to open or resume the Pi sessions running on the MacBook from another
   its own model or thinking level.
 - **[`pi-tidy`](https://www.npmjs.com/package/pi-tidy):** folds a whole run into one line. It would replace `pi-polish`
   if long runs feel cluttered.
+- **Artifacts:** local web pages made by Pi, with comments that go back to it.
+  [`@nicknisi/pi-artifacts`](https://www.npmjs.com/package/@nicknisi/pi-artifacts) is the small one, for reports and
+  diagrams. [`pi-open-artifacts`](https://www.npmjs.com/package/pi-open-artifacts) adds slides, spreadsheets, and
+  whiteboards, but it's 122 MB, runs a background program, and sends usage counts by default.
 - **Permissions:** `cc-safety-net` blocks dangerous commands and secret files. Permission prompts are set aside for now.
 - **Hold-to-talk:** set aside. Pi Voice's developers say live transcription is coming.
 
@@ -106,12 +123,13 @@ Don't suggest these again unless something about them changes.
 - **Input:** `@nicknisi/pi-stash`, `@light4/pi-prompt-history`, `@nicknisi/pi-composer`.
 - **Inline skills:** `@tifan/pi-inline-skills` doesn't load a skill if Pi is working, or if it was used before a
   compaction. `pi-skillful` has no suggestions, pastes the whole skill into the sentence, and reports installs to its
-  author. `@butcool/pi-inline-skills` has no English README.
+  author. `@butcool/pi-inline-skills` has no English README. `pi-multi-skills` works, but asking for several skills in plain words does too: Pi loaded both in 5 of 5 tests.
 - **Sessions:** Deja (`pi-deja`), `pi-session-insights`, `@nicknisi/pi-handoff`, `@ogulcancelik/pi-session-recall`,
   `pi-sessions`, `pi-session-switch`, `pi-move-session`.
 - **Compaction:** `vcc-hybrid`, `pi-posthorse`, `pi-cached-compaction`, `@indexyz/pi-idle-compression`. Each does what
   `pi-vcc` already does, or compacts sessions too early.
-- **Notifications and sleep:** `pi-caffeinate`, `@sherif-fanous/pi-notification-center`.
+- **Notifications and sleep:** `pi-caffeinate`, `@sherif-fanous/pi-notification-center`. `@tmustier/pi-tab-status` replaces
+  the session name in the tab title, which our notifications use too.
 - **Undo:** `pi-rewind`, `pi-checkpoints`, `pi-vet`.
 - **Other:** `@nicknisi/pi-answer`, `pi-agent-browser-native`, and the `notices.cacheMisses` setting.
 
@@ -135,16 +153,16 @@ rough, so a few packages are in the wrong category.
 | --- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Footers and status lines               | Kept our own footer. Added `@narumitw/pi-github-pr`                                                                                                                                                        |
 | 2   | Tool output display and diffs          | Nothing. `pi-polish` covers it                                                                                                                                                                             |
-| 3   | Themes, spinners, and mascots          | Added `@sherif-fanous/pi-catppuccin`. Turned on `quietStartup` and terminal progress                                                                                                                       |
-| 4   | Markdown, math, and diagrams           | Nothing now, two to come back to                                                                                                                                                                           |
+| 3   | Themes, spinners, and mascots          | Added `@sherif-fanous/pi-catppuccin` and `@nicknisi/pi-pin-last-prompt`. Turned on `quietStartup` and terminal progress                                                                                    |
+| 4   | Markdown, math, and diagrams           | Added `visual-explainer`, only its commands                                                                                                                                                                |
 | 5   | Usage, cost, context, and speed meters | Nothing. `pi-plan-limits` and `pi-context-view` cover it                                                                                                                                                   |
-| 6   | Notifications and sleep                | Nothing now, one to come back to                                                                                                                                                                           |
+| 6   | Notifications and sleep                | Nothing. `notify.ts` covers it                                                                                                                                                                             |
 | 7   | Prompt editor and input                | Added `@pi-kaush/pi-double-paste`                                                                                                                                                                          |
 | 8   | Prompt templates and prompt management | Nothing                                                                                                                                                                                                    |
 | 9   | Questions and decision dialogs         | Nothing. `rpiv-ask-user-question` covers it                                                                                                                                                                |
 | 10  | Side chats                             | Skipped                                                                                                                                                                                                    |
 | 11  | Voice and speech                       | Kept Pi Voice. Wrote `dictation.ts` to clean up what it hears                                                                                                                                              |
-| 12  | Skill managers and inline skills       | Nothing now, one to come back to                                                                                                                                                                           |
+| 12  | Skill managers and inline skills       | Nothing. Asking for several skills in plain words works                                                                                                                                                    |
 | 13  | Session names, search, and history     | Nothing. `/resume` and `pi-session-name` cover it                                                                                                                                                          |
 | 14  | Undo, checkpoints, and rewind          | Added `@patrick-lindemann/pi-abort-edit`. One to come back to                                                                                                                                              |
 | 15  | Memory                                 | Nothing. `AGENTS.md` covers it. Led to the learn idea above                                                                                                                                                |
