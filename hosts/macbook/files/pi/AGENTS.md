@@ -49,6 +49,8 @@ Personal guidance for Pi across all projects.
   rules and disable the truly irrelevant ones.
 - **TypeScript scripts that shell out use Bun's `$` shell** (`import { $ } from "bun"`), not
   `node:child_process`.
+- **When a reply would end with two or more decisions for me, ask them with `ask_user_question`
+  instead.** This includes questions that come up at the end of a long task.
 - **Subagents run on the same model as the session that spawns them, unless I explicitly say
   otherwise.** Pass the session's model explicitly on every dispatch, because an agent type's own
   default model can override inheritance. This overrides any skill's model-selection guidance,
