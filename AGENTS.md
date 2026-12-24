@@ -99,6 +99,9 @@
   turns on. Errors after an edit still show up by themselves.
 - **`pi-lens` installs linters and language servers by itself unless the `PI_LENS_DISABLE_*` variables in `config.fish`
   are set.** It has no config setting for that.
+- **Add a new model to `enabledModels` before making it the default.** Pi ignores a `defaultModel` that isn't on that list,
+  and starts with the first model listed. The list also keeps OpenAI's and Google's models out of `/model`, where they'd
+  show because `config.fish` sets their API keys. Tab in `/model` still shows every model.
 - **`pi-vcc` does the compacting, and Pi's `compaction` settings decide when.** `reserveTokens` is the space to keep free,
   so 600k compacts at 400k. It assumes a 1M context window. A model with 600k or less would compact constantly, so give
   one its own value under `compaction.modelOverrides`.

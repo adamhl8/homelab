@@ -4,7 +4,7 @@ Going through the Pi package list one category at a time to see what's worth add
 records what was decided and why, so nothing gets suggested twice. What's installed is in
 `hosts/macbook/files/pi/settings.json`, and how it's set up is in `AGENTS.md`.
 
-**Next up:** category 48.
+**Next up:** category 49.
 
 ## Come back to these
 
@@ -168,7 +168,7 @@ rough, so a few packages are in the wrong category.
 | 45  | Sandboxes, remote machines, and cloud  | Nothing. For code we don't trust, run all of Pi in Docker, as its docs explain. `@99percentpeople/pi-ssh-remote` is the one to try for working on another machine                                          |
 | 46  | Secrets and security scanning          | Nothing. `cc-safety-net` blocks secret files, but not secrets in output, like from `env`. `@spences10/pi-redact` is the one to try for that, but it masks our own `!` commands too                         |
 | 47  | Other model providers                  | Nothing. Pi has about 35 providers built in, and already offers OpenAI and Google models through our API keys. Compare `pi-claude-bridge` with `pi-anthropic-auth` in category 49                          |
-| 48  | Model switching and routing            | To do                                                                                                                                                                                                      |
+| 48  | Model switching and routing            | Nothing. Set `enabledModels` instead, which limits `/model` and `Ctrl+P` to four Claude models. Every session so far has used Claude Opus, so there's nothing to route                                     |
 | 49  | Login, accounts, and Anthropic auth    | To do. `pi-anthropic-auth` is installed                                                                                                                                                                    |
 | 50  | Web and desktop interfaces             | To do                                                                                                                                                                                                      |
 | 51  | Chat apps and phone control            | To do                                                                                                                                                                                                      |
