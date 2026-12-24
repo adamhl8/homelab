@@ -105,10 +105,10 @@
 - **Add a new model to `enabledModels` before making it the default.** Pi ignores a `defaultModel` that isn't on that list,
   and starts with the first model listed. The list also keeps OpenAI's and Google's models out of `/model`, where they'd
   show because `config.fish` sets their API keys. Tab in `/model` still shows every model.
-- **`pi-vcc` does the compacting, and Pi's `compaction` settings decide when.** `reserveTokens` is the space to keep free,
+- **`pi-compress` does the compacting, and Pi's `compaction` settings decide when.** `reserveTokens` is the space to keep free,
   so 600k compacts at 400k. It assumes a 1M context window. A model with 600k or less would compact constantly, so give
   one its own value under `compaction.modelOverrides`.
-- **Keep `pi-vcc` out of `defaultExtensions`.** Subagents use Pi's own compaction, at the same trigger.
+- **Keep `pi-compress` out of `defaultExtensions`.** Subagents use Pi's own compaction, at the same trigger.
 - **Add a third-party skill to the `piSkills` list in `hosts/macbook.ts`, not with `npx skills add` by hand.** The skills
   CLI can't restore global skills from its lock file.
 - **`piSkills` updates by running `skills add` again, not `skills update`.** `skills update` fetches only the skill's

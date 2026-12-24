@@ -18,8 +18,8 @@ records what was decided and why, so nothing gets suggested twice. What's instal
 
 Notes for building it:
 
-- Pi's `session_before_compact` event fires before every kind of compaction and waits for the extension. `pi-vcc` uses it
-  to write the summary, so ours must not return one.
+- Pi's `session_before_compact` event fires before every kind of compaction and waits for the extension. `pi-compress`
+  uses it to write the summary, so ours must not return one.
 - Compaction doesn't delete anything from the session file, so learning could also run just after it, without holding it
   up.
 - It could make its own model call, like `dictation.ts` does, so it doesn't add to a context that's already full.
@@ -70,7 +70,7 @@ Some authors keep a whole set of Pi packages in one repo, and packages by the sa
 Go through each set and see if anything else is worth adding.
 
 - **We already use one or more from:** [`pringled/pi-extensions`](https://github.com/pringled/pi-extensions) (`pi-polish`,
-  `pi-background`, `pi-heads-up`), [`nicknisi/pi-extensions`](https://github.com/nicknisi/pi-extensions),
+  `pi-background`, `pi-heads-up`, `pi-tasklist`, `pi-next-prompt`, `pi-compress`), [`nicknisi/pi-extensions`](https://github.com/nicknisi/pi-extensions),
   [`narumiruna/pi-extensions`](https://github.com/narumiruna/pi-extensions),
   [`kaushikgopal/pi-kaush`](https://github.com/kaushikgopal/pi-kaush),
   [`juicesharp/rpiv-mono`](https://github.com/juicesharp/rpiv-mono), and
@@ -154,7 +154,8 @@ Don't suggest these again unless something about them changes.
 - **Sessions:** Deja (`pi-deja`), `pi-session-insights`, `@nicknisi/pi-handoff`, `@ogulcancelik/pi-session-recall`,
   `pi-sessions`, `pi-session-switch`, `pi-move-session`.
 - **Compaction:** `vcc-hybrid`, `pi-posthorse`, `pi-cached-compaction`, `@indexyz/pi-idle-compression`. Each does what
-  `pi-vcc` already does, or compacts sessions too early.
+  our own already does, or compacts sessions too early. `@sting8k/pi-vcc` is instant and free, but its summaries lose
+  older decisions, reasons, and findings, so `pi-compress` replaced it.
 - **Notifications and sleep:** `pi-caffeinate`, `@sherif-fanous/pi-notification-center`. `@tmustier/pi-tab-status` replaces
   the session name in the tab title, which our notifications use too.
 - **Recaps:** `@tmustier/pi-session-recap`. After a compaction, it keeps describing the old task
@@ -202,7 +203,7 @@ rough, so a few packages are in the wrong category.
 | 13  | Session names, search, and history     | Nothing. `/resume` and `pi-session-name` cover it                                                                                                                                                          |
 | 14  | Undo, checkpoints, and rewind          | Added `@patrick-lindemann/pi-abort-edit`                                                                                                                                                                   |
 | 15  | Memory                                 | Nothing. `AGENTS.md` covers it. Led to the learn idea above                                                                                                                                                |
-| 16  | Compaction                             | Nothing. Kept `pi-vcc`                                                                                                                                                                                     |
+| 16  | Compaction                             | Replaced `pi-vcc` with `pi-compress`                                                                                                                                                                       |
 | 17  | Context trimming and token saving      | Nothing                                                                                                                                                                                                    |
 | 18  | Subagents                              | Kept `pi-subagents`                                                                                                                                                                                        |
 | 19  | Workflows and multi-agent teams        | Nothing new. Turned on the workflows built into `pi-subagents`                                                                                                                                             |

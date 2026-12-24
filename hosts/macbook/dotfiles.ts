@@ -40,7 +40,6 @@ export const DOTFILES = {
   "~/.pi-lens/config.json": "macbook/files/pi/pi-lens.json",
   // Use owner-only because Pi Voice writes it 600.
   "~/.pi/agent/pi-voice.json": { source: "macbook/files/pi/pi-voice.json", mode: PRIVATE_FILE_MODE },
-  "~/.pi/agent/pi-vcc-config.json": "macbook/files/pi/pi-vcc-config.json",
   "~/.pi/agent/web-search.json": "macbook/files/pi/web-search.json",
   "~/.pi/agent/configs/recap.json": "macbook/files/pi/recap.json",
   "~/.pi/agent/configs/session-name.json": "macbook/files/pi/session-name.json",

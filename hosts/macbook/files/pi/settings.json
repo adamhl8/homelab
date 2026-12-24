@@ -21,7 +21,6 @@
     "npm:@earendil-works/pi-voice",
     "npm:pi-context-view",
     "npm:pi-next-prompt",
-    "npm:@sting8k/pi-vcc",
     "npm:pi-plan-limits",
     "npm:@nicknisi/pi-session-name",
     "npm:@narumitw/pi-github-pr",
@@ -32,16 +31,15 @@
     "npm:@nicknisi/pi-pin-last-prompt",
     { "source": "npm:visual-explainer", "extensions": [], "skills": [] },
     "npm:@nicknisi/pi-save-md",
-    "npm:@nicknisi/pi-recap"
+    "npm:@nicknisi/pi-recap",
+    "npm:pi-compress"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@gotgenes/pi-anthropic-auth\",\"scope\":\"user\"}": "3.9.0",
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.91.0",
     "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.8.0",
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0",
-    "{\"source\":\"npm:@tmustier/pi-session-recap\",\"scope\":\"user\"}": "0.6.2",
     "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.10.0",
-    "{\"source\":\"npm:@sting8k/pi-vcc\",\"scope\":\"user\"}": "0.13.2",
     "{\"source\":\"npm:pi-plan-limits\",\"scope\":\"user\"}": "0.5.0",
     "{\"source\":\"npm:@nicknisi/pi-session-name\",\"scope\":\"user\"}": "0.5.5",
     "{\"source\":\"npm:@narumitw/pi-github-pr\",\"scope\":\"user\"}": "0.49.12",
