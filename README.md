@@ -127,6 +127,9 @@ It manages:
 - **SSH keys**, written from `secrets/ssh.yaml`. Both the private and public halves are in the
   vault, so a fresh machine gets a working `git commit` and `ssh incus.lan` with no key ceremony.
 - **The AWS profile**, `~/.aws/{config,credentials}`.
+- **getbook's registration**, written from `getbook_registration` in `secrets/credentials.yaml`. Every book it
+  downloads is tied to this file, so tsinfra writes it only when it's missing. On a new Mac, apply before running
+  `getbook`, because otherwise it creates a new registration, and tsinfra leaves that one in place.
 - **Dotfiles**: the shared base from `hosts/files/` (used by every host, e.g. the coming WSL one)
   plus macbook-only extras from `hosts/macbook/files/`, linked into `$HOME`.
 - **macOS settings**: the hostname, `defaults`, file handlers, the Dock, power, the wallpaper, and
