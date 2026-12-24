@@ -57,6 +57,8 @@ planted bugs in a small test project.
 - [`earendil-works/pi-review`](https://github.com/earendil-works/pi-review): `/review` from the makers of Pi, with one
   reviewer in the current session.
 - [`bug-hunter`](https://github.com/codexstar69/bug-hunter): one agent finds bugs, one argues against them, one decides.
+- [`pi-review-loop`](https://github.com/nicobailon/pi-review-loop): Pi reviews its own work in the current session, again and
+  again, until it finds nothing more. Its last release was in April.
 - Claude Code's `/code-review` is the one to compare them against.
 
 ### Before the audit
@@ -64,26 +66,20 @@ planted bugs in a small test project.
 Count how often each skill gets used, from the saved Pi and Claude Code sessions. Pi saves every tool call,
 so look for the ones that read a `SKILL.md`.
 
-## Come back to: other packages by the same authors
+## Other packages by the same authors
 
-Some authors keep a whole set of Pi packages in one repo, and packages by the same author tend to work well together.
-Go through each set and see if anything else is worth adding.
+Some authors keep a whole set of Pi packages. We went through all of these on December 24, so only look again for new ones:
 
-- **We already use one or more from:** [`pringled/pi-extensions`](https://github.com/pringled/pi-extensions) (`pi-polish`,
-  `pi-background`, `pi-heads-up`, `pi-tasklist`, `pi-next-prompt`, `pi-compress`, `pi-away`), [`nicknisi/pi-extensions`](https://github.com/nicknisi/pi-extensions),
-  [`narumiruna/pi-extensions`](https://github.com/narumiruna/pi-extensions),
-  [`kaushikgopal/pi-kaush`](https://github.com/kaushikgopal/pi-kaush),
-  [`juicesharp/rpiv-mono`](https://github.com/juicesharp/rpiv-mono), and
-  [`patrick-lindemann/pi-extensions`](https://github.com/patrick-lindemann/pi-extensions).
-- **Separate repos, same author:** [`nicobailon`](https://github.com/nicobailon) makes `pi-subagents` and `pi-web-access`.
-- **Looked at, but none installed:** [`tmustier/pi-extensions`](https://github.com/tmustier/pi-extensions).
-- **We use something else by the author:** [`gotgenes/pi-packages`](https://github.com/gotgenes/pi-packages) and
-  [`sherif-fanous/pi-extensions`](https://github.com/sherif-fanous/pi-extensions).
-- **Done:** `pringled/pi-extensions`, and `nicknisi/pi-extensions`. From the second we use `@nicknisi/pi-session-name`,
-  `@nicknisi/pi-pin-last-prompt`, and `@nicknisi/pi-save-md`.
-  `pi-llm-council` is under the review skills above.
-- **Next:** `narumiruna/pi-extensions`.
-- Then look at the other big sets that came up in the categories.
+- [`pringled/pi-extensions`](https://github.com/pringled/pi-extensions)
+- [`nicknisi/pi-extensions`](https://github.com/nicknisi/pi-extensions)
+- [`narumiruna/pi-extensions`](https://github.com/narumiruna/pi-extensions)
+- [`tmustier/pi-extensions`](https://github.com/tmustier/pi-extensions)
+- [`kaushikgopal/pi-kaush`](https://github.com/kaushikgopal/pi-kaush)
+- [`juicesharp/rpiv-mono`](https://github.com/juicesharp/rpiv-mono)
+- [`patrick-lindemann/pi-extensions`](https://github.com/patrick-lindemann/pi-extensions)
+- [`gotgenes/pi-packages`](https://github.com/gotgenes/pi-packages)
+- [`sherif-fanous/pi-extensions`](https://github.com/sherif-fanous/pi-extensions)
+- [`nicobailon`](https://github.com/nicobailon), who has a separate repo for each package
 
 ## Come back to: sessions from another device
 
@@ -107,6 +103,8 @@ Find a way to open or resume the Pi sessions running on the MacBook from another
 - **[`pi-custom-agents`](https://www.npmjs.com/package/pi-custom-agents):** your own repeatable routine in one file, like plan,
   pause for you, build, and run a check until it passes. It can't replace `pi-subagents`, because Pi can't start one with
   any task it likes, and each agent loads every package.
+- **[`pi-annotate`](https://github.com/nicobailon/pi-annotate):** click elements on a web page and add comments, and Pi gets
+  the details and screenshots. It needs a Chrome extension installed by hand, and doesn't support Zen.
 - **Artifacts:** local web pages made by Pi, with comments that go back to it.
   [`@nicknisi/pi-artifacts`](https://www.npmjs.com/package/@nicknisi/pi-artifacts) is the small one, for reports and
   diagrams. [`pi-open-artifacts`](https://www.npmjs.com/package/pi-open-artifacts) adds slides, spreadsheets, and
@@ -148,9 +146,9 @@ Don't suggest these again unless something about them changes.
 - **Not needed:** checkpoints and rewind, goal loops, side chats (`pi-btw`), feedback.
 - **Memory packages:** auto memory is off, and lasting notes go in `AGENTS.md`. That covers `pi-hermes-memory`,
   `pi-project-memory`, `@cortexkit/pi-magic-context`, `@narumitw/pi-recall`, and similar ones.
-- **Looking at work:** plannotator, `pi-slopchop`, `pi-diff-review`, `@lyrumu/pi-diff`, `pi-anycopy`, `pi-stereo-view`,
+- **Looking at work:** `@narumitw/pi-inline`, plannotator, `pi-slopchop`, `pi-diff-review`, `@lyrumu/pi-diff`, `pi-anycopy`, `pi-stereo-view`,
   `pi-thinking-steps`.
-- **Input:** `@nicknisi/pi-stash`, `@light4/pi-prompt-history`, `@nicknisi/pi-composer`.
+- **Input:** `@patrick-lindemann/pi-command-aliases`, `@nicknisi/pi-stash`, `@light4/pi-prompt-history`, `@nicknisi/pi-composer`.
 - **Inline skills:** `@tifan/pi-inline-skills` doesn't load a skill if Pi is working, or if it was used before a
   compaction. `pi-skillful` has no suggestions, pastes the whole skill into the sentence, and reports installs to its
   author. `@butcool/pi-inline-skills` has no English README. `pi-multi-skills` works, but asking for several skills in plain words does too: Pi loaded both in 5 of 5 tests.
@@ -159,7 +157,7 @@ Don't suggest these again unless something about them changes.
 - **Compaction:** `vcc-hybrid`, `pi-posthorse`, `pi-cached-compaction`, `@indexyz/pi-idle-compression`. Each does what
   our own already does, or compacts sessions too early. `@sting8k/pi-vcc` is instant and free, but its summaries lose
   older decisions, reasons, and findings, so `pi-compress` replaced it.
-- **Notifications and sleep:** `pi-caffeinate`, `@sherif-fanous/pi-notification-center`. `@tmustier/pi-tab-status` replaces
+- **Notifications and sleep:** `pi-caffeinate`, `@sherif-fanous/pi-notification-center`, `@narumitw/pi-notify`. `@tmustier/pi-tab-status` replaces
   the session name in the tab title, which our notifications use too.
 - **Recaps:** `@tmustier/pi-session-recap`. After a compaction, it keeps describing the old task
   ([#149](https://github.com/tmustier/pi-extensions/issues/149)), so we replaced it.
