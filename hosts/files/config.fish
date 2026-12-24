@@ -88,19 +88,6 @@ function gbc --description 'git branch cleanup'
     git fetch -p && git branch -vv | grep ': gone]' | grep -v "\*" | awk '{print $1}' | xargs -r git branch -D
 end
 
-# Make Pi's recap wait until you haven't sent a message for 5 minutes, whichever window you're in.
-# TODO: Remove this once the pi-session-recap package can read these options from a settings file.
-function pi --description 'pi with a 5 minute recap timer'
-    # Pi rejects the recap options in its own commands and when extensions are off.
-    if contains -- "$argv[1]" install remove uninstall update list config auth mcp
-        or contains -- -ne $argv
-        or contains -- --no-extensions $argv
-        command pi $argv
-    else
-        command pi --recap-disable-focus --recap-idle-seconds 300 $argv
-    end
-end
-
 # abbreviations
 abbr -a gs 'git status'
 abbr -a gl 'git log --graph --format=\'%Cred%h%Creset%C(auto)%d%Creset %s %Cgreen(%ch)%Creset %C(bold blue)%an%Creset %Cblue<%ae>%Creset\''
