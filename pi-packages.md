@@ -4,7 +4,7 @@ Going through the Pi package list one category at a time to see what's worth add
 records what was decided and why, so nothing gets suggested twice. What's installed is in
 `hosts/macbook/files/pi/settings.json`, and how it's set up is in `AGENTS.md`.
 
-**Next up:** category 49.
+**Next up:** category 55.
 
 ## Come back to these
 
@@ -22,6 +22,7 @@ After the last category, go through this list again.
 | [`mattpocock/skills`](https://github.com/mattpocock/skills)                                  | About 40 engineering skills, to pick from one by one. `retro` is close to the learn idea below, and `improve-codebase-architecture` looks for structure problems | Which other skills each one needs, and whether it overlaps with superpowers. Add the picks through `piSkills`                                                                                                                                           |
 | [`impeccable`](https://github.com/pbakaus/impeccable)                                        | Design critique, audits, and polish for web pages                                                                                                                | It downloads its own program, and overlaps with `frontend-design`. Compare installing it through `piSkills` with the npm package, `@herbertgao/pi-impeccable`                                                                                           |
 | [`agent-desktop`](https://github.com/vercel-labs/agent-desktop)                              | `agent-browser`'s sibling for Mac apps: lets Pi read, click, and type in them. Add it the same way, through `bunGlobals` and `piSkills`                          | Whether we need it, because AppleScript has covered everything so far. Pi has no permission prompts, so it could act in any open app. Try its open Mac bugs, like [typing into browser fields](https://github.com/vercel-labs/agent-desktop/issues/953) |
+| [`@narumitw/pi-analytics`](https://www.npmjs.com/package/@narumitw/pi-analytics)             | An `/analytics` page of which models, skills, and tools get used and how often they fail. Stays on the Mac. Compare it with `@tmustier/pi-usage-extension` below |
 
 **FFF notes**, from reading version 0.12.1 and its open issues. It hasn't been run yet.
 
@@ -71,6 +72,17 @@ Notes for building it:
 - [`compact-adviser`](https://www.npmjs.com/package/compact-adviser) judges when a task looks finished, which could help
   decide when to suggest `/learn`. It sends the session to an outside service, so only borrow the approach.
 
+## Come back to: sessions from another device
+
+Find a way to open or resume the Pi sessions running on the MacBook from another device.
+
+- Tailscale is already on the MacBook, so nothing needs to be open to the internet.
+- Look at [`pi-mobile`](https://www.npmjs.com/package/pi-mobile), which opens running terminal sessions on a phone, and
+  [`@ygncode/pi-web`](https://www.npmjs.com/package/@ygncode/pi-web), which continues sessions in any browser. Both work
+  over Tailscale. We'd rather not use `tmux`.
+- [Pi GPUI](https://github.com/bytesbay/pi-gpui) was the best desktop app in category 50, if a window ever sounds better than
+  the terminal. It runs the installed Pi with the same sessions.
+
 ## Only if the need comes up
 
 - **[`@juicesharp/rpiv-args`](https://www.npmjs.com/package/@juicesharp/rpiv-args):** `$1`, `$ARGUMENTS`, and commands
@@ -86,7 +98,7 @@ Notes for building it:
 
 Don't suggest these again unless something about them changes.
 
-- **Not needed:** checkpoints and rewind, goal loops, side chats (`pi-btw`), using Pi from the phone, feedback.
+- **Not needed:** checkpoints and rewind, goal loops, side chats (`pi-btw`), feedback.
 - **Memory packages:** auto memory is off, and lasting notes go in `AGENTS.md`. That covers `pi-hermes-memory`,
   `pi-project-memory`, `@cortexkit/pi-magic-context`, `@narumitw/pi-recall`, and similar ones.
 - **Looking at work:** plannotator, `pi-slopchop`, `pi-diff-review`, `@lyrumu/pi-diff`, `pi-anycopy`, `pi-stereo-view`,
@@ -167,14 +179,14 @@ rough, so a few packages are in the wrong category.
 | 44  | Permissions and command safety         | Installed `cc-safety-net`, for Pi, its subagents, and `bg_run`. It blocks fixed patterns without asking. `pi-automode` is the closest to Claude Code's auto mode, but makes a model call for most commands |
 | 45  | Sandboxes, remote machines, and cloud  | Nothing. For code we don't trust, run all of Pi in Docker, as its docs explain. `@99percentpeople/pi-ssh-remote` is the one to try for working on another machine                                          |
 | 46  | Secrets and security scanning          | Nothing. `cc-safety-net` blocks secret files, but not secrets in output, like from `env`. `@spences10/pi-redact` is the one to try for that, but it masks our own `!` commands too                         |
-| 47  | Other model providers                  | Nothing. Pi has about 35 providers built in, and already offers OpenAI and Google models through our API keys. Compare `pi-claude-bridge` with `pi-anthropic-auth` in category 49                          |
+| 47  | Other model providers                  | Nothing. Pi has about 35 providers built in, and already offers OpenAI and Google models through our API keys.                                                                                             |
 | 48  | Model switching and routing            | Nothing. Set `enabledModels` instead, which limits `/model` and `Ctrl+P` to four Claude models. Every session so far has used Claude Opus, so there's nothing to route                                     |
-| 49  | Login, accounts, and Anthropic auth    | To do. `pi-anthropic-auth` is installed                                                                                                                                                                    |
-| 50  | Web and desktop interfaces             | To do                                                                                                                                                                                                      |
-| 51  | Chat apps and phone control            | To do                                                                                                                                                                                                      |
-| 52  | Claude Code compatibility              | To do                                                                                                                                                                                                      |
-| 53  | Setup bundles and package managers     | To do                                                                                                                                                                                                      |
-| 54  | Tracing and telemetry                  | To do                                                                                                                                                                                                      |
+| 49  | Login, accounts, and Anthropic auth    | Kept `pi-anthropic-auth`. Turned down testing `pi-claude-bridge`, which goes through Claude Code's own login but has open issues with `tool_search` and with extensions that add messages                  |
+| 50  | Web and desktop interfaces             | Nothing. Come back to reaching sessions from another device, see the section on that above                                                                                                                 |
+| 51  | Chat apps and phone control            | Nothing now. `pi-mobile` and `@ygncode/pi-web` to look at, see the section on sessions from another device                                                                                                 |
+| 52  | Claude Code compatibility              | Nothing. Our Claude Code plugins, skills, and prompts already have their own versions in Pi, and we have no hooks                                                                                          |
+| 53  | Setup bundles and package managers     | Nothing. This repo and tsinfra already set up, link, and update everything                                                                                                                                 |
+| 54  | Tracing and telemetry                  | Nothing now, `@narumitw/pi-analytics` on the maybe list. Most of the rest send sessions to a monitoring service                                                                                            |
 | 55  | Building blocks for extension authors  | To do                                                                                                                                                                                                      |
 | 56  | Parts of another app or suite          | To do                                                                                                                                                                                                      |
 | 57  | Unsorted                               | To do                                                                                                                                                                                                      |
