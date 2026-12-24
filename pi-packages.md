@@ -4,44 +4,7 @@ Going through the Pi package list one category at a time to see what's worth add
 records what was decided and why, so nothing gets suggested twice. What's installed is in
 `hosts/macbook/files/pi/settings.json`, and how it's set up is in `AGENTS.md`.
 
-**Next up:** every category is done. What's left is the list below, the ideas, and sessions from another device.
-
-## Come back to these
-
-Saved while going through the categories. None of these are installed.
-
-| Package                                                                          | What it's for                                                                                                                                                    | Check first                                                                                                                                                                                                                                             |
-| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`pi-workspace-history`](https://www.npmjs.com/package/pi-workspace-history)     | `/undo` and `/redo` for files and conversation together. Snapshots the whole folder with Git every turn, in its own repo outside the project                     | Only its code has been read, so test it live. Ignored files, `.env`, `dist`, and `build` aren't covered. Picked over `pi-rewind`, which goes by tool name to decide when to snapshot                                                                    |
-| [`@ff-labs/pi-fff`](https://www.npmjs.com/package/@ff-labs/pi-fff)               | FFF's file and text search: forgives typos and ranks the files you use most first, for Pi's searches and the `@` file picker                                     | See the FFF notes below                                                                                                                                                                                                                                 |
-| [`mattpocock/skills`](https://github.com/mattpocock/skills)                      | About 40 engineering skills, to pick from one by one. `retro` is close to the learn idea below, and `improve-codebase-architecture` looks for structure problems | Which other skills each one needs, and whether it overlaps with superpowers. Add the picks through `piSkills`                                                                                                                                           |
-| [`impeccable`](https://github.com/pbakaus/impeccable)                            | Design critique, audits, and polish for web pages                                                                                                                | It downloads its own program, and overlaps with `frontend-design`. Compare installing it through `piSkills` with the npm package, `@herbertgao/pi-impeccable`                                                                                           |
-| [`agent-desktop`](https://github.com/vercel-labs/agent-desktop)                  | `agent-browser`'s sibling for Mac apps: lets Pi read, click, and type in them. Add it the same way, through `bunGlobals` and `piSkills`                          | Whether we need it, because AppleScript has covered everything so far. Pi has no permission prompts, so it could act in any open app. Try its open Mac bugs, like [typing into browser fields](https://github.com/vercel-labs/agent-desktop/issues/953) |
-| [`@narumitw/pi-analytics`](https://www.npmjs.com/package/@narumitw/pi-analytics) | An `/analytics` page of which models, skills, and tools get used and how often they fail. Stays on the Mac                                                       | How it compares with `@tmustier/pi-usage-extension` below. It can be slow to open with a long history                                                                                                                                                   |
-
-**FFF notes**, from reading version 0.12.1 and its open issues. It hasn't been run yet.
-
-- **Setup:** use `override` mode in `~/.pi/agent/pi-fff.json`. It names the tools `grep` and `find`, and Pi then drops
-  its own instruction to search with `rg` and `find` in the shell. In the default mode that line stays and competes with
-  FFF's tools. Set `enableHomeDirScanning` to `false`.
-- **Conflicts:** none found by name. `pi-lens` handles definitions and code structure. Check that `pi-polish` still styles
-  the tools properly.
-- **Subagents:** they keep Pi's own search unless FFF is added to `defaultExtensions`.
-- **Wrong results:** a search limited to one path can return matches from elsewhere
-  ([#830](https://github.com/dmtrKovalenko/fff/issues/830), [#1036](https://github.com/dmtrKovalenko/fff/issues/1036)),
-  and searching an ignored folder like `node_modules` can say "No matches found"
-  ([#714](https://github.com/dmtrKovalenko/fff/issues/714)).
-- **Other downsides:** searching outside the project can block Pi for about 20 seconds
-  ([#843](https://github.com/dmtrKovalenko/fff/issues/843)), startup waits for indexing, and it adds about 1,000 tokens to
-  every request. Plain `rg` is already instant in projects this size.
-- **To test it:** run the same search tasks with and without it. Compare which tools Pi picks, whether the answers are
-  right, and the time and tokens. Check whether those issues still happen.
-
-**Not decided:**
-
-- [`@tmustier/pi-usage-extension`](https://www.npmjs.com/package/@tmustier/pi-usage-extension) (category 5): a bigger
-  usage dashboard, suggested as a maybe. It also uses `/usage`, so its command would need renaming.
-- A `/init` prompt file of our own, because Pi has nothing built in that writes a project's first `AGENTS.md`.
+**Next up:** every category is done. What's left is the "Come back to" sections and the ideas.
 
 ## Ideas to build ourselves
 
@@ -67,12 +30,28 @@ Notes for building it:
 - [`compact-adviser`](https://www.npmjs.com/package/compact-adviser) judges when a task looks finished, which could help
   decide when to suggest `/learn`. It sends the session to an outside service, so only borrow the approach.
 
+## Come back to: skills
+
+Go through skills on their own, separately from the packages. Add the picks through `piSkills` in `hosts/macbook.ts`.
+
+- [`mattpocock/skills`](https://github.com/mattpocock/skills) has about 40 engineering skills, to pick from one by one.
+  `retro` is close to the learn idea above, and `improve-codebase-architecture` looks for structure problems. Check which
+  other skills each one needs, and whether it overlaps with superpowers.
+- [`impeccable`](https://github.com/pbakaus/impeccable) critiques, audits, and polishes web pages, and works best on ones that
+  already exist. It started out from `frontend-design`, so decide whether it replaces that skill. It downloads its own
+  program, checks for updates every day, and adds files to each project. To try only its checker, run
+  `npx impeccable detect <url>`. Compare `piSkills` with the npm package, `@herbertgao/pi-impeccable`.
+
+Before starting, count how often each skill gets used, from the saved Pi and Claude Code sessions. Pi saves every tool call,
+so look for the ones that read a `SKILL.md`.
+
 ## Come back to: other packages by the same authors
 
 Some authors keep a whole set of Pi packages in one repo, and packages by the same author tend to work well together.
 Go through each set and see if anything else is worth adding.
 
-- **We already use one or more from:** [`nicknisi/pi-extensions`](https://github.com/nicknisi/pi-extensions),
+- **We already use one or more from:** [`pringled/pi-extensions`](https://github.com/pringled/pi-extensions) (`pi-polish`,
+  `pi-background`, `pi-heads-up`), [`nicknisi/pi-extensions`](https://github.com/nicknisi/pi-extensions),
   [`narumiruna/pi-extensions`](https://github.com/narumiruna/pi-extensions),
   [`tmustier/pi-extensions`](https://github.com/tmustier/pi-extensions),
   [`kaushikgopal/pi-kaush`](https://github.com/kaushikgopal/pi-kaush),
@@ -108,8 +87,35 @@ Find a way to open or resume the Pi sessions running on the MacBook from another
   [`@nicknisi/pi-artifacts`](https://www.npmjs.com/package/@nicknisi/pi-artifacts) is the small one, for reports and
   diagrams. [`pi-open-artifacts`](https://www.npmjs.com/package/pi-open-artifacts) adds slides, spreadsheets, and
   whiteboards, but it's 122 MB, runs a background program, and sends usage counts by default.
+- **[`agent-desktop`](https://github.com/vercel-labs/agent-desktop):** `agent-browser`'s sibling for Mac apps, which lets
+  Pi read, click, and type in them. Add it the same way, through `bunGlobals` and `piSkills`. Pi has no permission
+  prompts, so it could act in any open app. Check its open Mac bugs first, like
+  [typing into browser fields](https://github.com/vercel-labs/agent-desktop/issues/953).
 - **Permissions:** `cc-safety-net` blocks dangerous commands and secret files. Permission prompts are set aside for now.
 - **Hold-to-talk:** set aside. Pi Voice's developers say live transcription is coming.
+
+### FFF (`@ff-labs/pi-fff`)
+
+From reading version 0.12.1 and its open issues. It hasn't been run yet. FFF is a file and text search that forgives typos
+and ranks the files you use most first, for Pi's searches and the `@` file picker. Skipped because of the wrong results
+below. Those bugs were still open on December 24, so check them first.
+
+- **Setup:** use `override` mode in `~/.pi/agent/pi-fff.json`. It names the tools `grep` and `find`, and Pi then drops
+  its own instruction to search with `rg` and `find` in the shell. In the default mode that line stays and competes with
+  FFF's tools. Set `enableHomeDirScanning` to `false`.
+- **Conflicts:** none found by name. `pi-lens` handles definitions and code structure. Check that `pi-polish` still styles
+  the tools properly.
+- **Subagents:** they keep Pi's own search unless FFF is added to `defaultExtensions`.
+- **Wrong results:** a search limited to one path can return matches from elsewhere
+  ([#830](https://github.com/dmtrKovalenko/fff/issues/830), [#1036](https://github.com/dmtrKovalenko/fff/issues/1036)),
+  and searching an ignored folder like `node_modules` can say "No matches found"
+  ([#714](https://github.com/dmtrKovalenko/fff/issues/714)).
+- **Other downsides:** searching outside the project can block Pi for about 20 seconds
+  ([#843](https://github.com/dmtrKovalenko/fff/issues/843)), startup waits for indexing, and it adds about 1,000 tokens to
+  every request. Plain `rg` is already instant in projects this size.
+- **Only the picker:** FFF has no setting for that, so its three tools would have to be turned off separately.
+- **To test it:** run the same search tasks with and without it. Compare which tools Pi picks, whether the answers are
+  right, and the time and tokens. Check whether those issues still happen.
 
 ## Turned down
 
@@ -130,7 +136,11 @@ Don't suggest these again unless something about them changes.
   `pi-vcc` already does, or compacts sessions too early.
 - **Notifications and sleep:** `pi-caffeinate`, `@sherif-fanous/pi-notification-center`. `@tmustier/pi-tab-status` replaces
   the session name in the tab title, which our notifications use too.
-- **Undo:** `pi-rewind`, `pi-checkpoints`, `pi-vet`.
+- **Usage and analytics:** `@narumitw/pi-analytics`, `@tmustier/pi-usage-extension`. `pi-plan-limits` already has
+  `/usage` and `/plan-limits`, and the saved sessions have the rest.
+- **Undo:** `pi-rewind`, `pi-checkpoints`, `pi-vet`, `pi-workspace-history`. The last one was the best of them.
+- **An `/init` prompt of our own:** Pi can be asked in plain words, and the global `AGENTS.md` already tells it to create an
+  `AGENTS.md` when something is worth saving.
 - **Other:** `@nicknisi/pi-answer`, `pi-agent-browser-native`, and the `notices.cacheMisses` setting.
 
 ## How to go through a category
@@ -164,7 +174,7 @@ rough, so a few packages are in the wrong category.
 | 11  | Voice and speech                       | Kept Pi Voice. Wrote `dictation.ts` to clean up what it hears                                                                                                                                              |
 | 12  | Skill managers and inline skills       | Nothing. Asking for several skills in plain words works                                                                                                                                                    |
 | 13  | Session names, search, and history     | Nothing. `/resume` and `pi-session-name` cover it                                                                                                                                                          |
-| 14  | Undo, checkpoints, and rewind          | Added `@patrick-lindemann/pi-abort-edit`. One to come back to                                                                                                                                              |
+| 14  | Undo, checkpoints, and rewind          | Added `@patrick-lindemann/pi-abort-edit`                                                                                                                                                                   |
 | 15  | Memory                                 | Nothing. `AGENTS.md` covers it. Led to the learn idea above                                                                                                                                                |
 | 16  | Compaction                             | Nothing. Kept `pi-vcc`                                                                                                                                                                                     |
 | 17  | Context trimming and token saving      | Nothing                                                                                                                                                                                                    |
@@ -181,15 +191,15 @@ rough, so a few packages are in the wrong category.
 | 28  | Code review                            | Nothing new. Turned on `/parallel-review` from `pi-subagents` to try it. If it misses too much, turn it off                                                                                                |
 | 29  | Git, GitHub, and pull requests         | Nothing. `gh`, our own skills, and the footer cover it                                                                                                                                                     |
 | 30  | Linting, type checks, tests, and evals | Kept `pi-lens`                                                                                                                                                                                             |
-| 31  | Code search and navigation             | Nothing now, `@ff-labs/pi-fff` to come back to                                                                                                                                                             |
+| 31  | Code search and navigation             | Nothing. FFF only if the need comes up                                                                                                                                                                     |
 | 32  | File reading and editing tools         | Nothing. Pi's own edits rarely fail                                                                                                                                                                        |
 | 33  | Library docs                           | Nothing. `node_modules` and `pi-web-access` cover it                                                                                                                                                       |
-| 34  | Skills and skill packs                 | Nothing now, two to come back to. superpowers is installed                                                                                                                                                 |
+| 34  | Skills and skill packs                 | Nothing now, two skills to come back to. superpowers is installed                                                                                                                                          |
 | 35  | Editor and IDE integration             | Nothing. In Zed's agent panel, Cmd+> sends the selection to Pi                                                                                                                                             |
 | 36  | Terminal multiplexers                  | Nothing. We don't use a multiplexer. Most of these need Herdr                                                                                                                                              |
 | 37  | Web search and page fetching           | Kept `pi-web-access`                                                                                                                                                                                       |
 | 38  | Browser automation                     | Added `agent-browser`, a CLI and a skill. `playwright-cli` is the fallback                                                                                                                                 |
-| 39  | Computer, phone, and device control    | Nothing now, `agent-desktop` to come back to                                                                                                                                                               |
+| 39  | Computer, phone, and device control    | Nothing. `agent-desktop` only if the need comes up                                                                                                                                                         |
 | 40  | Images, video, and media               | Nothing. Pi shows images and Mermaid itself, and `pi-web-access` covers video                                                                                                                              |
 | 41  | Office files, PDFs, and data           | Nothing. Pi already reads PDFs and simple Word and Excel files. `bun-docx` is the one to try for editing Word files                                                                                        |
 | 42  | Work apps and business tools           | Nothing, including an Obsidian skill of our own. Linear works through MCP, and GitHub through `gh`                                                                                                         |
@@ -204,7 +214,7 @@ rough, so a few packages are in the wrong category.
 | 51  | Chat apps and phone control            | Nothing now. `pi-mobile` and `@ygncode/pi-web` to look at, see the section on sessions from another device                                                                                                 |
 | 52  | Claude Code compatibility              | Nothing. Our Claude Code plugins, skills, and prompts already have their own versions in Pi, and we have no hooks                                                                                          |
 | 53  | Setup bundles and package managers     | Nothing. This repo and tsinfra already set up, link, and update everything                                                                                                                                 |
-| 54  | Tracing and telemetry                  | Nothing now, `@narumitw/pi-analytics` on the maybe list. Most of the rest send sessions to a monitoring service                                                                                            |
+| 54  | Tracing and telemetry                  | Nothing. The saved sessions already have the numbers. Most of these send sessions to a monitoring service                                                                                                  |
 | 55  | Building blocks for extension authors  | Nothing. Pi's docs and examples cover our three small extensions. Turned down `pi-acp`, which makes Pi a normal chat in Zed's agent panel, because our footer and dictation are built for the terminal     |
 | 56  | Parts of another app or suite          | Nothing. Turned down `@dietrichgebert/ponytail`, whose shortest-diff rule conflicts with our `AGENTS.md`, and running `!` commands in fish                                                                 |
 | 57  | Unsorted                               | Nothing. Mostly tiny packages or links to one service                                                                                                                                                      |
