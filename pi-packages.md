@@ -4,11 +4,11 @@ Going through the Pi package list one category at a time to see what's worth add
 records what was decided and why, so nothing gets suggested twice. What's installed is in
 `hosts/macbook/files/pi/settings.json`, and how it's set up is in `AGENTS.md`.
 
-**Next up:** category 55.
+**Next up:** every category is done. What's left is the list below, the ideas, and sessions from another device.
 
 ## Come back to these
 
-After the last category, go through this list again.
+Saved while going through the categories. None of these are installed.
 
 | Package                                                                                      | What it's for                                                                                                                                                    | Check first                                                                                                                                                                                                                                             |
 | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -22,7 +22,7 @@ After the last category, go through this list again.
 | [`mattpocock/skills`](https://github.com/mattpocock/skills)                                  | About 40 engineering skills, to pick from one by one. `retro` is close to the learn idea below, and `improve-codebase-architecture` looks for structure problems | Which other skills each one needs, and whether it overlaps with superpowers. Add the picks through `piSkills`                                                                                                                                           |
 | [`impeccable`](https://github.com/pbakaus/impeccable)                                        | Design critique, audits, and polish for web pages                                                                                                                | It downloads its own program, and overlaps with `frontend-design`. Compare installing it through `piSkills` with the npm package, `@herbertgao/pi-impeccable`                                                                                           |
 | [`agent-desktop`](https://github.com/vercel-labs/agent-desktop)                              | `agent-browser`'s sibling for Mac apps: lets Pi read, click, and type in them. Add it the same way, through `bunGlobals` and `piSkills`                          | Whether we need it, because AppleScript has covered everything so far. Pi has no permission prompts, so it could act in any open app. Try its open Mac bugs, like [typing into browser fields](https://github.com/vercel-labs/agent-desktop/issues/953) |
-| [`@narumitw/pi-analytics`](https://www.npmjs.com/package/@narumitw/pi-analytics)             | An `/analytics` page of which models, skills, and tools get used and how often they fail. Stays on the Mac. Compare it with `@tmustier/pi-usage-extension` below |
+| [`@narumitw/pi-analytics`](https://www.npmjs.com/package/@narumitw/pi-analytics)             | An `/analytics` page of which models, skills, and tools get used and how often they fail. Stays on the Mac                                                       | How it compares with `@tmustier/pi-usage-extension` below. It can be slow to open with a long history                                                                                                                                                   |
 
 **FFF notes**, from reading version 0.12.1 and its open issues. It hasn't been run yet.
 
@@ -187,6 +187,6 @@ rough, so a few packages are in the wrong category.
 | 52  | Claude Code compatibility              | Nothing. Our Claude Code plugins, skills, and prompts already have their own versions in Pi, and we have no hooks                                                                                          |
 | 53  | Setup bundles and package managers     | Nothing. This repo and tsinfra already set up, link, and update everything                                                                                                                                 |
 | 54  | Tracing and telemetry                  | Nothing now, `@narumitw/pi-analytics` on the maybe list. Most of the rest send sessions to a monitoring service                                                                                            |
-| 55  | Building blocks for extension authors  | To do                                                                                                                                                                                                      |
-| 56  | Parts of another app or suite          | To do                                                                                                                                                                                                      |
-| 57  | Unsorted                               | To do                                                                                                                                                                                                      |
+| 55  | Building blocks for extension authors  | Nothing. Pi's docs and examples cover our three small extensions. Turned down `pi-acp`, which makes Pi a normal chat in Zed's agent panel, because our footer and dictation are built for the terminal     |
+| 56  | Parts of another app or suite          | Nothing. Turned down `@dietrichgebert/ponytail`, whose shortest-diff rule conflicts with our `AGENTS.md`, and running `!` commands in fish                                                                 |
+| 57  | Unsorted                               | Nothing. Mostly tiny packages or links to one service                                                                                                                                                      |
