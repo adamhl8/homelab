@@ -4,7 +4,7 @@ Going through the Pi package list one category at a time to see what's worth add
 records what was decided and why, so nothing gets suggested twice. What's installed is in
 `hosts/macbook/files/pi/settings.json`, and how it's set up is in `AGENTS.md`.
 
-**Next up:** category 45.
+**Next up:** category 48.
 
 ## Come back to these
 
@@ -165,9 +165,9 @@ rough, so a few packages are in the wrong category.
 | 42  | Work apps and business tools           | Nothing, including an Obsidian skill of our own. Linear works through MCP, and GitHub through `gh`                                                                                                         |
 | 43  | MCP and codemode                       | Nothing. Pi's own MCP support is enough. `pi-mcp-adapter` starts servers only when they're used, so look again if we add more local ones                                                                   |
 | 44  | Permissions and command safety         | Installed `cc-safety-net`, for Pi, its subagents, and `bg_run`. It blocks fixed patterns without asking. `pi-automode` is the closest to Claude Code's auto mode, but makes a model call for most commands |
-| 45  | Sandboxes, remote machines, and cloud  | To do                                                                                                                                                                                                      |
-| 46  | Secrets and security scanning          | To do                                                                                                                                                                                                      |
-| 47  | Other model providers                  | To do                                                                                                                                                                                                      |
+| 45  | Sandboxes, remote machines, and cloud  | Nothing. For code we don't trust, run all of Pi in Docker, as its docs explain. `@99percentpeople/pi-ssh-remote` is the one to try for working on another machine                                          |
+| 46  | Secrets and security scanning          | Nothing. `cc-safety-net` blocks secret files, but not secrets in output, like from `env`. `@spences10/pi-redact` is the one to try for that, but it masks our own `!` commands too                         |
+| 47  | Other model providers                  | Nothing. Pi has about 35 providers built in, and already offers OpenAI and Google models through our API keys. Compare `pi-claude-bridge` with `pi-anthropic-auth` in category 49                          |
 | 48  | Model switching and routing            | To do                                                                                                                                                                                                      |
 | 49  | Login, accounts, and Anthropic auth    | To do. `pi-anthropic-auth` is installed                                                                                                                                                                    |
 | 50  | Web and desktop interfaces             | To do                                                                                                                                                                                                      |
