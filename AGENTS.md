@@ -76,6 +76,9 @@
   conversation, so there's no word list to keep up.
 - **Give the dictation cleanup model only names, never the agent's instructions or the conversation.** With those, it
   answers the dictation as if it were the agent, and `pi-anthropic-auth` prints a warning over the screen.
+- **`learn.ts` runs `/learn` by itself after 200k tokens of new context,** counted from its own hidden message in the
+  session, across compactions. Change `LEARN_TOKEN_LIMIT` if it comes up too often. Its instructions for the subagent are
+  in the same file.
 - **Pi Voice's model isn't in the repo.** On a new Mac, `/voice-settings` offers to download it again.
 - **Keep `rpiv-ask-user-question` out of `defaultExtensions`.** Subagents have no way to show you a question.
 - **`defaultTools` keeps codemode on even without MCP servers.** Pi turns it on by itself only while a server is enabled in

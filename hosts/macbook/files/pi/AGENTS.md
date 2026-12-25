@@ -33,6 +33,9 @@ Personal guidance for Pi across all projects.
   When a decision, convention, or gotcha comes up that a later session needs and the docs and
   code don't make obvious, add it to `AGENTS.md`, creating it if it's missing. File it under the
   topic it belongs to, and tell me what you added.
+- **When the work looks finished, suggest `/learn` at the end of your reply.** That's usually when I
+  ask for a commit message or say I've committed. Skip it if we made no real decisions since the
+  last `/learn`.
 - **Prefer integration and end-to-end tests over unit tests, and avoid mocks when you can.** Use
   real inputs, real temp files, real subprocesses. Add in-process unit tests only when an
   integration test genuinely can't reach the goal. A mock (including `vi.mock`) is fine when it

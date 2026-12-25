@@ -4,38 +4,14 @@ Going through the Pi package list one category at a time to see what's worth add
 records what was decided and why, so nothing gets suggested twice. What's installed is in
 `hosts/macbook/files/pi/settings.json`, and how it's set up is in `AGENTS.md`.
 
-**Next up:** every category is done. What's left is the "Come back to" sections and the ideas.
-
-## Ideas to build ourselves
-
-**Learn:** save what a session taught to `AGENTS.md` before it's lost. Nothing is built yet.
-
-1. A `/learn` prompt that looks back over the session and writes lasting decisions, conventions, and gotchas to the
-   project's `AGENTS.md`.
-2. Run it by itself before every compaction, both automatic and `/compact`.
-3. Many sessions never compact, so also add a line to Pi's global `AGENTS.md` that tells it to suggest `/learn` when the
-   task looks done.
-
-Notes for building it:
-
-- Pi's `session_before_compact` event fires before every kind of compaction and waits for the extension. `pi-compress`
-  uses it to write the summary, so ours must not return one.
-- Compaction doesn't delete anything from the session file, so learning could also run just after it, without holding it
-  up.
-- It could make its own model call, like `dictation.ts` does, so it doesn't add to a context that's already full.
-- Decide whether it writes to `AGENTS.md` directly or shows the change first.
-- Pi's global `AGENTS.md` already says to save lasting decisions during the work. This catches what that misses.
-- [`@mblarsen/pi-idle-learn`](https://www.npmjs.com/package/@mblarsen/pi-idle-learn) is the closest package to borrow
-  from. It reviews a session after 10 idle minutes and suggests `AGENTS.md` changes as a diff.
-- [`compact-adviser`](https://www.npmjs.com/package/compact-adviser) judges when a task looks finished, which could help
-  decide when to suggest `/learn`. It sends the session to an outside service, so only borrow the approach.
+**Next up:** every category is done. What's left is the "Come back to" sections.
 
 ## Come back to: skills
 
 Go through skills on their own, separately from the packages. Add the picks through `piSkills` in `hosts/macbook.ts`.
 
 - [`mattpocock/skills`](https://github.com/mattpocock/skills) has about 40 engineering skills, to pick from one by one.
-  `retro` is close to the learn idea above, and `improve-codebase-architecture` looks for structure problems. Check which
+  `retro` is close to our own `/learn`, and `improve-codebase-architecture` looks for structure problems. Check which
   other skills each one needs, and whether it overlaps with superpowers.
 - [`impeccable`](https://github.com/pbakaus/impeccable) critiques, audits, and polishes web pages, and works best on ones that
   already exist. It started out from `frontend-design`, so decide whether it replaces that skill. It downloads its own
@@ -204,7 +180,7 @@ rough, so a few packages are in the wrong category.
 | 12  | Skill managers and inline skills       | Nothing. Asking for several skills in plain words works                                                                                                                                                    |
 | 13  | Session names, search, and history     | Nothing. `/resume` and `pi-session-name` cover it                                                                                                                                                          |
 | 14  | Undo, checkpoints, and rewind          | Added `@patrick-lindemann/pi-abort-edit`                                                                                                                                                                   |
-| 15  | Memory                                 | Nothing. `AGENTS.md` covers it. Led to the learn idea above                                                                                                                                                |
+| 15  | Memory                                 | Nothing. `AGENTS.md` covers it. Led to our own `/learn`                                                                                                                                                    |
 | 16  | Compaction                             | Replaced `pi-vcc` with `pi-compress`                                                                                                                                                                       |
 | 17  | Context trimming and token saving      | Nothing                                                                                                                                                                                                    |
 | 18  | Subagents                              | Kept `pi-subagents`                                                                                                                                                                                        |
