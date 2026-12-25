@@ -1,0 +1,32 @@
+{
+  "stages": [
+    { "name": "Plan", "description": "Write the plan.", "use": ["brainstorming"], "doneWhen": ["approved"] },
+    {
+      "forEach": "piece",
+      "compact": true,
+      "stages": [
+        {
+          "forEach": "sub-piece",
+          "stages": [
+            { "name": "Build", "description": "Build it.", "doneWhen": ["approved"], "commit": "wip" },
+            {
+              "name": "Comments",
+              "description": "Clean up the comments.",
+              "use": ["/cleanup-comments"],
+              "doneWhen": ["agent"],
+              "optional": true,
+              "commit": "wip"
+            }
+          ]
+        },
+        {
+          "name": "Commit",
+          "description": "Suggest a commit message.",
+          "doneWhen": ["approved", { "command": "test -z \"$(git status --porcelain)\"" }],
+          "commit": "squash"
+        }
+      ]
+    },
+    { "name": "Final review", "description": "Review the feature.", "doneWhen": ["approved"], "compact": true }
+  ]
+}
