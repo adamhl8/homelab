@@ -8,7 +8,7 @@ type Item = NonNullable<Progress["items"][string]>[number]
 
 const buildStage = (name: string, optional = false): Stage => ({
   name,
-  description: `Do ${name}.`,
+  prompt: `Do ${name}.`,
   use: [],
   doneWhen: ["agent"],
   optional,

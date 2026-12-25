@@ -10,8 +10,8 @@ import { loadWorkflowConfig } from "#hosts/macbook/files/pi/extensions/workflow/
 
 const FIXTURE_PATH = path.join(import.meta.dir, "fixtures/workflow.json")
 
-const PLAN = { name: "Plan", description: "Write the plan.", doneWhen: ["approved"] }
-const BUILD = { name: "Build", description: "Build it.", doneWhen: ["approved"] }
+const PLAN = { name: "Plan", prompt: "Write the plan.", doneWhen: ["approved"] }
+const BUILD = { name: "Build", prompt: "Build it.", doneWhen: ["approved"] }
 
 let tempDir: string
 
@@ -41,7 +41,7 @@ describe("loadWorkflowConfig", () => {
       stages: [
         {
           name: "Plan",
-          description: "Write the plan.",
+          prompt: "Write the plan.",
           use: ["brainstorming"],
           doneWhen: ["approved"],
           optional: false,
@@ -57,7 +57,7 @@ describe("loadWorkflowConfig", () => {
               stages: [
                 {
                   name: "Build",
-                  description: "Build it.",
+                  prompt: "Build it.",
                   use: [],
                   doneWhen: ["approved"],
                   optional: false,
@@ -66,7 +66,6 @@ describe("loadWorkflowConfig", () => {
                 },
                 {
                   name: "Comments",
-                  description: "Clean up the comments.",
                   use: ["/cleanup-comments"],
                   doneWhen: ["agent"],
                   optional: true,
@@ -77,7 +76,7 @@ describe("loadWorkflowConfig", () => {
             },
             {
               name: "Commit",
-              description: "Suggest a commit message.",
+              prompt: "Suggest a commit message.",
               use: [],
               doneWhen: ["approved", { command: 'test -z "$(git status --porcelain)"' }],
               optional: false,
@@ -88,7 +87,7 @@ describe("loadWorkflowConfig", () => {
         },
         {
           name: "Final review",
-          description: "Review the feature.",
+          prompt: "Review the feature.",
           use: [],
           doneWhen: ["approved"],
           optional: false,
@@ -129,9 +128,15 @@ describe("loadWorkflowConfig", () => {
     ],
     [
       "a missing field",
-      [{ name: "Plan", doneWhen: ["approved"] }],
-      "stages[0].description must be a string (was missing)",
+      [{ prompt: "Write the plan.", doneWhen: ["approved"] }],
+      "stages[0].name must be a string (was missing)",
     ],
+    [
+      "a stage in a loop with neither a prompt nor anything to use",
+      [PLAN, { forEach: "piece", stages: [{ name: "Build", doneWhen: ["approved"] }] }],
+      "stages[1].stages[0].prompt must be set when `use` is empty",
+    ],
+    ["a blank prompt", [{ ...PLAN, prompt: " ", use: ["typescript"] }], "stages[0].prompt must be non-blank"],
     ["a loop without stages", [PLAN, { forEach: "piece" }], "stages[1].stages must be an array (was missing)"],
     ["a loop without forEach", [PLAN, { stages: [BUILD] }], "stages[1].forEach must be a string (was missing)"],
     ["a blank name", [{ ...PLAN, name: " " }], "stages[0].name must be non-blank"],

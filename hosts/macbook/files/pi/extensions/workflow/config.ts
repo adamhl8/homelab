@@ -24,12 +24,15 @@ const conditionSchema = type("'approved' | 'agent'").or({ "+": "reject", command
 const stageSchema = type({
   "+": "reject",
   name: "string.nonblank",
-  description: "string.nonblank",
+  "prompt?": "string.nonblank",
   use: "string.nonblank[] = []",
   doneWhen: conditionSchema.array().atLeastLength(1),
   optional: "boolean = false",
   compact: "boolean = false",
   "commit?": "'wip' | 'squash'",
+}).narrow(({ prompt, use }, ctx) => {
+  if (prompt !== undefined || use.length > 0) return true
+  return ctx.reject({ expected: "set when `use` is empty", relativePath: ["prompt"] })
 })
 
 export const isLoop = (entry: Entry): entry is Loop => "forEach" in entry
