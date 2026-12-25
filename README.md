@@ -198,8 +198,7 @@ aren't in iCloud. Back these up, or decide they can go:
   - Signal's message history
   - OrbStack's Docker volumes, like the `prevet` database
   - Zed's saved prompts and chats, in `~/.config/zed/prompts` and `~/.config/zed/conversations`
-  - Claude Code's, Pi's, and fish's history, in `~/.claude/projects`, `~/.pi/agent/sessions`, and
-    `~/.local/share/fish/fish_history`
+  - Pi's and fish's history, in `~/.pi/agent/sessions` and `~/.local/share/fish/fish_history`
 
 #### Before the apply
 
@@ -226,7 +225,7 @@ you to approve the file handlers, and to let the terminal control System Events.
 - [ ] **Sign in to:**
   - 1Password first, because the other passwords are in it
   - Zen's sync, if the restore didn't keep it signed in
-  - Discord, Slack, Signal, Steam, Battle.net, Bambu Studio, and Claude
+  - Discord, Slack, Signal, Steam, Battle.net, and Bambu Studio
   - Tailscale and ProtonVPN, and approve their network extensions
   - Pi, and Linear inside Pi
   - `gh auth login`, `aws sso login --profile adamhl8`, and `docker login` for Docker Hub and

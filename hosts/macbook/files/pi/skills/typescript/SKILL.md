@@ -488,7 +488,7 @@ For a refactor meant to change no behavior, capture the program's real output be
 ## Project tasks
 
 - Project scripts are Bask tasks in `bask.ts`, not `package.json` scripts.
-- Check work with `env -u AI_AGENT -u CLAUDECODE bunx bask lint`. It applies lint fixes, formats, type-checks, and runs knip and the tests.
+- Check work with `env -u AI_AGENT bunx bask lint`. It applies lint fixes, formats, type-checks, and runs knip and the tests.
 
 ## Scripts / Entrypoints
 

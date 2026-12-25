@@ -25,9 +25,6 @@ export const DOTFILES = {
   "~/.config/cyberdrop-dl/config.yaml": "macbook/files/cyberdrop-dl.yaml",
   // Use owner-only like gh, which writes its config files 600 because the same directory can hold tokens.
   "~/.config/gh/config.yml": { source: "macbook/files/gh-config.yml", mode: PRIVATE_FILE_MODE },
-  "~/.claude/settings.json": "macbook/files/claude/settings.json",
-  "~/.claude/CLAUDE.md": "macbook/files/claude/CLAUDE.md",
-  "~/.claude/commands/organize-stars.md": "macbook/files/claude/commands/organize-stars.md",
   "~/.pi/agent/settings.json": "macbook/files/pi/settings.json",
   "~/.pi/agent/AGENTS.md": "macbook/files/pi/AGENTS.md",
   "~/.pi/agent/keybindings.json": "macbook/files/pi/keybindings.json",

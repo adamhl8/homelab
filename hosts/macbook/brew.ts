@@ -74,8 +74,6 @@ export const BREW_PACKAGES = {
 
     "ghostty",
     "zed",
-    "claude-code@latest",
-    "claude",
     "orbstack",
 
     "zen",

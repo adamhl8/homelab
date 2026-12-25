@@ -98,7 +98,6 @@ Decided in one of the two audits, so the next one doesn't have to bring them up 
 - **Login items:** apps add their own, and what should start changes. The script only removes ones whose app is gone.
 - **Raycast's settings:** the export can include clipboard history, and this repo is public. It's in the README's backup
   list.
-- **Claude Code's skills and `cleanup-comments` command:** Pi is taking over from it.
 - **ForkLift's `viewSettings`:** ForkLift rewrites it in a different order every time.
 - **AudioWrangler's device lists:** they change with every new device, and can hold hardware addresses.
 - **ProtonVPN's `smartProtocol`:** it needs the system extension approved first.
