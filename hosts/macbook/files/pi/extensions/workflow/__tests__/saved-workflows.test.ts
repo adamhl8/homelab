@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
+import process from "node:process"
 
 import { makeTempDir } from "@adamhl8/configs/test"
 import bun, { $ } from "bun"
@@ -38,11 +39,13 @@ describe("createWorkflow", () => {
     await createWorkflow(projectDir, "command-output", { stages: [] })
     await bun.write(path.join(projectDir, ".workflow/command-output/plan.md"), "The plan.")
     await bun.write(path.join(projectDir, "index.ts"), "")
-    await $`git init --quiet`.cwd(projectDir)
+    // Drop git's own variables, because in a worktree the commit hook gets a `GIT_DIR` that points at the real repo.
+    const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")))
+    await $`git init --quiet`.cwd(projectDir).env(env)
 
     // Leave out the user's own ignore file, so only the one in `.workflow` counts.
     const git = $`git -c core.excludesFile=/dev/null status --porcelain --untracked-files=all`
-    const status = await git.cwd(projectDir).text()
+    const status = await git.cwd(projectDir).env(env).text()
     await rm(projectDir, { recursive: true })
 
     expect(status).toBe("?? index.ts\n")
