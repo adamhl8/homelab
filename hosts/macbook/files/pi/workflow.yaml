@@ -57,7 +57,7 @@ stages:
       - what we're building and why
       - the design, and what we decided against and why
       - the pieces and their sub-pieces, in order
-      - the branch and commit the whole workflow starts from
+      - the branch and commit the whole workflow starts from. If something is uncommitted, ask me what to do with it first.
 
       Order the pieces so that no later one has to redo an earlier one. A small change can be one piece with one sub-piece.
       Leave the details of each sub-piece for its rundown.
@@ -72,7 +72,8 @@ stages:
       Fix what holds up. Then go over the plan with me, with all of its pieces and sub-pieces, and tell me what the review
       changed.
 
-      Once I approve it, ask me to run `/compact`. When I write again after that, go on to the next stage.
+      Once I approve it, note that in `plan.md` and ask me to run `/compact`. When I write again after that, go on to the
+      next stage.
 
   - forEach: piece
     stages:
@@ -143,7 +144,8 @@ stages:
 
       - name: Commit
         prompt: |
-          Run the project's full lint and tests. If something fails, fix it, show me what you changed, and make a WIP commit.
+          Run the project's full lint and tests, and fix what fails. If you or the lint changed anything, show me and make a
+          WIP commit.
 
           Then look at the branch and every commit since the piece's starting commit. If the branch is a different one, a
           commit isn't one of this piece's WIP commits, or one is already pushed, show me and change nothing.
@@ -184,4 +186,5 @@ stages:
 
   - name: Learn
     prompt: |
-      Ask me to run `/learn`. Once that's done, finish the workflow.
+      Ask me to run `/learn`. If it changed something in this project, ask me about committing that. Then finish the
+      workflow.
