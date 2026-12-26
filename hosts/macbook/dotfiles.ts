@@ -34,7 +34,7 @@ export const DOTFILES = {
   "~/.pi/agent/extensions/learn.ts": "macbook/files/pi/extensions/learn.ts",
   "~/.pi/agent/extensions/notify.ts": "macbook/files/pi/extensions/notify.ts",
   "~/.pi/agent/extensions/subagent/config.json": "macbook/files/pi/subagents.json",
-  "~/.pi-lens/config.json": "macbook/files/pi/pi-lens.json",
+  "~/.pi-lens/config.json": "macbook/files/pi/pi-lens-global.json",
   // Use owner-only because Pi Voice writes it 600.
   "~/.pi/agent/pi-voice.json": { source: "macbook/files/pi/pi-voice.json", mode: PRIVATE_FILE_MODE },
   "~/.pi/agent/web-search.json": "macbook/files/pi/web-search.json",

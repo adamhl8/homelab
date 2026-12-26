@@ -6,6 +6,8 @@
   project's copy from `node_modules`, so `tsinfra plan macbook` runs the version in `bun.lock` and keeps its exit codes,
   like 2 for drift. The bootstrap command is the exception: it uses `/opt/homebrew/bin/bunx`, because a fresh Mac
   has no global tsinfra until that first apply installs it.
+- **Never run `tsinfra apply` from a git worktree.** `linkFiles` links to the checkout it runs from, so the dotfiles would
+  point into the worktree and break once it's removed.
 - **Put values in the command text, and quote them by hand when the quoting is simple.** A value we wrote ourselves,
   like an app path with a space, goes in as `"${app}"`. Use `env` for anything that needs real escaping, like a script
   full of quotes and `$`, and for anything whose shape we can't know, like data from an API or a path parsed from
@@ -101,7 +103,9 @@
 - **`pi-lens` is trimmed to type errors, oxlint errors, and tools for navigating, reading, and ast-grep.** `bask lint`
   does the formatting, fixes, knip, and tests. Its new features can arrive switched on, so check its changelog when it
   starts doing something extra.
-- **The `pi-lens` tools are missing from Pi's tool list on purpose.** `tools.exposure` in `pi-lens.json` keeps their
+- **Don't name the global pi-lens config `pi-lens.json` in the repo.** That's an old name for a project's config, so in a
+  worktree pi-lens reads the copy as one and warns about it.
+- **The `pi-lens` tools are missing from Pi's tool list on purpose.** `tools.exposure` in `pi-lens-global.json` keeps their
   descriptions out of every request. Pi calls them from codemode, or loads them with `tool_search`, which `pi-subagents`
   turns on. Errors after an edit still show up by themselves.
 - **`pi-lens` installs linters and language servers by itself unless the `PI_LENS_DISABLE_*` variables in `config.fish`
