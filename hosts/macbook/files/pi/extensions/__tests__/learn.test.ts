@@ -3,7 +3,7 @@ import { rm } from "node:fs/promises"
 import path from "node:path"
 
 import type { ExtensionAPI, ToolResultEventResult } from "@earendil-works/pi-coding-agent"
-import { SessionManager } from "@earendil-works/pi-coding-agent"
+import { getAgentDir, SessionManager } from "@earendil-works/pi-coding-agent"
 import type { Component } from "@earendil-works/pi-tui"
 import { KeybindingsManager, TUI_KEYBINDINGS } from "@earendil-works/pi-tui"
 import bun from "bun"
@@ -394,6 +394,18 @@ describe("picking suggestions", () => {
     expect(text).not.toContain("Text for First.")
     expect(text).not.toContain("Text for Third.")
     expect(pi.state.screenOptions).toMatchObject({ blocked: { kind: "question" } })
+
+    await pi.removeTempFiles()
+  })
+
+  it("should list a global suggestion before the project's", async () => {
+    const pi = await startLearn()
+    const globalSuggestion = { ...SECOND, file: path.join(getAgentDir(), "AGENTS.md") }
+    const suggestions = JSON.stringify([FIRST, globalSuggestion])
+    const [text = ""] = (await pi.finishSubagent({ suggestions, keys: [SPACE, ENTER] })) ?? []
+
+    expect(text).toContain("Text for Second.")
+    expect(text).toContain("Turned down:\n- First")
 
     await pi.removeTempFiles()
   })

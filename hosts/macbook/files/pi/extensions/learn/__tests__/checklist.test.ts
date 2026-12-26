@@ -6,7 +6,7 @@ import type { TuiMouseEvent } from "@earendil-works/pi-tui"
 import { KeybindingsManager, stripTerminalSequences, TUI_KEYBINDINGS, visibleWidth } from "@earendil-works/pi-tui"
 
 import { createChecklist } from "#hosts/macbook/files/pi/extensions/learn/checklist.ts"
-import type { Suggestion } from "#hosts/macbook/files/pi/extensions/learn/suggestions.ts"
+import type { Suggestion, SuggestionGroup } from "#hosts/macbook/files/pi/extensions/learn/suggestions.ts"
 
 const UP = "\u001B[A"
 const DOWN = "\u001B[B"
@@ -50,6 +50,16 @@ const SECOND = buildSuggestion("Second")
 const THIRD = buildSuggestion("Third")
 const LONG = buildSuggestion("Long", { newText: buildLines(60) })
 
+const buildGroup = (name: string, file: string, titles: string[]): SuggestionGroup => ({
+  name,
+  file,
+  suggestions: titles.map((title) => buildSuggestion(title, { file })),
+})
+
+const GLOBAL = buildGroup("Global AGENTS.md", path.join(homedir(), ".pi/agent/AGENTS.md"), ["One", "Two"])
+const PROJECT = buildGroup("Project AGENTS.md", "/project/AGENTS.md", ["Three"])
+const SKILL = buildGroup("typescript skill", "/skills/typescript/SKILL.md", ["Four", "Five"])
+
 /** Moves the clock, which is safe beside other tests because none of these wait for anything. */
 const passTime = (milliseconds: number) => {
   setSystemTime(Date.now() + milliseconds)
@@ -66,7 +76,7 @@ interface ChecklistOptions {
   isJustOpened?: boolean
 }
 
-const openChecklist = (suggestions: Suggestion[], options: ChecklistOptions = {}) => {
+const openGroups = (groups: SuggestionGroup[], options: ChecklistOptions = {}) => {
   let { width = 80 } = options
   const terminal = { rows: options.rows ?? 40 }
   let picks: Suggestion[] | undefined
@@ -77,7 +87,7 @@ const openChecklist = (suggestions: Suggestion[], options: ChecklistOptions = {}
     },
   }
   const keybindings = new KeybindingsManager(TUI_KEYBINDINGS)
-  const checklist = createChecklist({ tui, theme: THEME, keybindings }, suggestions, (value) => {
+  const checklist = createChecklist({ tui, theme: THEME, keybindings }, groups, (value) => {
     picks = value
   })
 
@@ -131,6 +141,10 @@ const openChecklist = (suggestions: Suggestion[], options: ChecklistOptions = {}
     getPicks: () => picks,
   }
 }
+
+/** Opens the checklist with every suggestion in one group. */
+const openChecklist = (suggestions: Suggestion[], options?: ChecklistOptions) =>
+  openGroups([{ name: "Project AGENTS.md", file: "/project/AGENTS.md", suggestions }], options)
 
 describe("picking", () => {
   it("should start with nothing checked", () => {
@@ -197,6 +211,74 @@ describe("picking", () => {
   })
 })
 
+describe("groups", () => {
+  it("should list each group under its name and file, numbered from 1", () => {
+    const { getRows } = openGroups([GLOBAL, PROJECT, SKILL])
+    const rows = getRows().map((row) => row.trimEnd())
+
+    expect(rows.slice(2, 12)).toStrictEqual([
+      " Global AGENTS.md   ~/.pi/agent/AGENTS.md",
+      " > [ ] 1. One",
+      "   [ ] 2. Two",
+      "",
+      " Project AGENTS.md   /project/AGENTS.md",
+      "   [ ] 1. Three",
+      "",
+      " typescript skill   /skills/typescript/SKILL.md",
+      "   [ ] 1. Four",
+      "   [ ] 2. Five",
+    ])
+    expect(rows[0]).toContain("Learn: 5 suggestions")
+  })
+
+  it("should move from one group to the next, and wrap around", () => {
+    const { press, getHighlightedRow } = openGroups([GLOBAL, PROJECT, SKILL])
+    press(DOWN, DOWN)
+
+    expect(getHighlightedRow()).toContain("1. Three")
+
+    press(DOWN)
+
+    expect(getHighlightedRow()).toContain("1. Four")
+
+    press(UP, UP, UP, UP)
+
+    expect(getHighlightedRow()).toContain("2. Five")
+  })
+
+  it("should check and return only the picked ones when numbers repeat", () => {
+    const { press, getRows, getPicks } = openGroups([GLOBAL, PROJECT, SKILL])
+    press(DOWN, DOWN, SPACE)
+
+    expect(getRows().filter((row) => row.includes("[x]"))).toHaveLength(1)
+
+    press(DOWN, DOWN, SPACE, ENTER)
+
+    expect(getPicks()?.map(({ title }) => title)).toStrictEqual(["Three", "Five"])
+  })
+
+  it("should keep the highlighted suggestion's group name in view", () => {
+    const titles = Array.from({ length: 20 }, (_, index) => `Item ${index + 1}`)
+    const groups = [
+      buildGroup("Global AGENTS.md", "/global/AGENTS.md", titles),
+      buildGroup("Project AGENTS.md", "/project/AGENTS.md", titles),
+    ]
+    for (const rows of [12, 24, 60]) {
+      const { press, getRows, getHighlightedRow } = openGroups(groups, { rows })
+      for (const { name } of groups) {
+        for (const title of titles) {
+          const headings = getRows().filter((row) => row.includes("AGENTS.md   /"))
+
+          expect(getHighlightedRow()).toEndWith(title)
+          expect(headings.some((row) => row.includes(name))).toBe(true)
+
+          press(DOWN)
+        }
+      }
+    }
+  })
+})
+
 describe("opening while the developer is typing", () => {
   it("should not pick or close from the rest of a sentence", () => {
     const { press, typeText, getRows, getPicks } = openChecklist([FIRST, SECOND], { isJustOpened: true })
@@ -237,17 +319,17 @@ describe("opening while the developer is typing", () => {
 })
 
 describe("details", () => {
-  it("should show the highlighted suggestion's reason, file, and section", () => {
-    const inHome = buildSuggestion("Home", { file: path.join(homedir(), ".pi/agent/AGENTS.md") })
-    const { press, getRows } = openChecklist([inHome, SECOND])
+  it("should show the highlighted suggestion's reason and section", () => {
+    const { press, getRows } = openChecklist([FIRST, buildSuggestion("Second", { section: "Style" })])
 
-    expect(getRows().join("\n")).toContain("Reason for Home.")
-    expect(getRows().join("\n")).toContain("~/.pi/agent/AGENTS.md > Comments")
+    expect(getRows().join("\n")).toContain("Reason for First.")
+    expect(getRows().join("\n")).toContain('Under "Comments"')
 
     press(DOWN)
 
-    expect(getRows().join("\n")).not.toContain("Reason for Home.")
+    expect(getRows().join("\n")).not.toContain("Reason for First.")
     expect(getRows().join("\n")).toContain("Reason for Second.")
+    expect(getRows().join("\n")).toContain('Under "Style"')
   })
 
   it("should color old text as removed and new text as added", () => {
@@ -360,7 +442,7 @@ describe("fitting the window", () => {
   it("should fit the window at any size", () => {
     const awkward = buildSuggestion("A title\nwith a line break and 日本語 that goes on for quite a while ".repeat(3), {
       reason: "\tTabs\tand 日本語の文字 ".repeat(20),
-      file: `/${"long".repeat(50)}`,
+      section: "A long heading ".repeat(20),
       oldTexts: ["\t- Nested\n\t\t- Deeper"],
       newText: "日本語".repeat(100),
     })
@@ -370,7 +452,11 @@ describe("fitting the window", () => {
         [24, 16],
         [60, 42],
       ] as const) {
-        const { getColoredRows } = openChecklist([awkward, LONG, FIRST], { width, rows })
+        const groups = [
+          { name: "Project AGENTS.md", file: `/${"long".repeat(50)}`, suggestions: [awkward, LONG] },
+          { name: "typescript skill", file: "/skills/typescript/SKILL.md", suggestions: [FIRST] },
+        ]
+        const { getColoredRows } = openGroups(groups, { width, rows })
         const renderedRows = getColoredRows()
         // The hint wraps in a narrow window.
         const text = stripTerminalSequences(renderedRows.join(" ")).replaceAll(WHITESPACE, " ")

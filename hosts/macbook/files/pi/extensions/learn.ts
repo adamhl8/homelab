@@ -23,8 +23,8 @@ import {
   isPicksResult,
   NO_SUGGESTIONS_RESULT,
 } from "#hosts/macbook/files/pi/extensions/learn/instructions.ts"
-import type { Suggestion } from "#hosts/macbook/files/pi/extensions/learn/suggestions.ts"
-import { loadSuggestions } from "#hosts/macbook/files/pi/extensions/learn/suggestions.ts"
+import type { Suggestion, SuggestionGroup } from "#hosts/macbook/files/pi/extensions/learn/suggestions.ts"
+import { groupSuggestions, loadSuggestions } from "#hosts/macbook/files/pi/extensions/learn/suggestions.ts"
 
 /** How much the context grows before `/learn` runs by itself. */
 const LEARN_TOKEN_LIMIT = 200_000
@@ -152,10 +152,10 @@ const isLearnResult = (event: ToolResultEvent, briefPath: string) => {
   return event.toolName === "subagent" && !event.isError && typeof task === "string" && task.includes(briefPath)
 }
 
-const pickSuggestions = async (ctx: ExtensionContext, suggestions: Suggestion[]) =>
+const pickSuggestions = async (ctx: ExtensionContext, groups: SuggestionGroup[]) =>
   ctx.ui.custom<Suggestion[]>(
     // oxlint-disable-next-line max-params - Pi calls it with these four
-    (tui, theme, keybindings, done) => createChecklist({ tui, theme, keybindings }, suggestions, done),
+    (tui, theme, keybindings, done) => createChecklist({ tui, theme, keybindings }, groups, done),
     { blocked: { kind: "question", message: "Pick what /learn saves" } },
   )
 
@@ -212,7 +212,8 @@ const learnExtension = (pi: ExtensionAPI) => {
 
     pendingLearn = undefined
     if (suggestions.length === 0) return toResult(NO_SUGGESTIONS_RESULT)
-    const picks = await pickSuggestions(ctx, suggestions)
+    const groups = await groupSuggestions(suggestions)
+    const picks = await pickSuggestions(ctx, groups)
     return toResult(buildPicksResult(suggestions, picks, suggestionsPath))
   })
 }
