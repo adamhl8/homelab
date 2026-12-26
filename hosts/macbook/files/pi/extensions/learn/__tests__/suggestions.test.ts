@@ -1,8 +1,7 @@
 import { describe, expect, it } from "bun:test"
-import { mkdtemp, rm } from "node:fs/promises"
-import { tmpdir } from "node:os"
 import path from "node:path"
 
+import { makeTempDir } from "@adamhl8/configs/test"
 import bun from "bun"
 import { isErr, messageChain } from "ts-explicit-errors"
 
@@ -12,14 +11,9 @@ const BASE = { title: "Title", reason: "What happened.", file: "/project/AGENTS.
 
 /** Loads a real file with the given text, or a missing one without it. */
 const loadText = async (text?: string) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "learn-suggestions-"))
-  const suggestionsPath = path.join(dir, "suggestions.json")
-  try {
-    if (text !== undefined) await bun.write(suggestionsPath, text)
-    return await loadSuggestions(suggestionsPath)
-  } finally {
-    await rm(dir, { recursive: true })
-  }
+  const suggestionsPath = path.join(await makeTempDir(), "suggestions.json")
+  if (text !== undefined) await bun.write(suggestionsPath, text)
+  return loadSuggestions(suggestionsPath)
 }
 
 const loadError = async (text?: string) => {

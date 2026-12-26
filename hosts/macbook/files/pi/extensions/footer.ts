@@ -10,7 +10,8 @@ import type {
   ThemeColor,
 } from "@earendil-works/pi-coding-agent"
 import { SettingsManager } from "@earendil-works/pi-coding-agent"
-import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui"
+
+import { wrapItems } from "#hosts/macbook/files/pi/extensions/shared/wrap-items.ts"
 
 const BAR_WIDTH = 20
 const WARNING_PERCENT = 50
@@ -119,22 +120,6 @@ const getStatuses = (footerData: ReadonlyFooterDataProvider, theme: Theme): stri
       return STATUS_FORMATTERS.get(key)?.(line, theme) ?? line
     })
     .filter(Boolean)
-
-/** Joins the items into lines, and starts a new line when the next item doesn't fit. */
-const wrapItems = (items: string[], separator: string, width: number): string[] => {
-  const lines: string[] = []
-  let line = ""
-  for (const item of items) {
-    const extendedLine = line ? line + separator + item : item
-    if (line && visibleWidth(extendedLine) > width) {
-      lines.push(line)
-      line = item
-    } else line = extendedLine
-  }
-  lines.push(line)
-
-  return lines.map((fullLine) => truncateToWidth(fullLine, width))
-}
 
 const footerExtension = (pi: ExtensionAPI) => {
   let requestRender: (() => void) | undefined

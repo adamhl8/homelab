@@ -5,6 +5,7 @@ coverageSkipTestFiles = true
 coveragePathIgnorePatterns = ["**/__tests__/**"]
 concurrentTestGlob = "**/*.test.ts"
 onlyFailures = true
+preload = ["@adamhl8/configs/test/preload"]
 
 [install]
 linker = "isolated"

@@ -1,10 +1,20 @@
 import type { SlashCommandInfo } from "@earendil-works/pi-coding-agent"
 
-/** Finds the file behind a name in a stage's `use`. */
-export const findInstructionsPath = (name: string, commands: SlashCommandInfo[]): string | undefined => {
+/** A skill or prompt for a stage to follow. */
+export interface Instructions {
+  /** The name as it's written in the config, so a prompt starts with a slash. */
+  name: string
+  args: string
+  path: string | undefined
+}
+
+const WHITESPACE = /\s+/v
+
+export const findInstructions = (use: string, commands: SlashCommandInfo[]): Instructions => {
+  const [name = "", ...args] = use.trim().split(WHITESPACE)
   const isPrompt = name.startsWith("/")
   const source = isPrompt ? "prompt" : "skill"
   const commandName = isPrompt ? name.slice(1) : `skill:${name}`
   const command = commands.find((candidate) => candidate.source === source && candidate.name === commandName)
-  return command?.sourceInfo.path
+  return { name, args: args.join(" "), path: command?.sourceInfo.path }
 }

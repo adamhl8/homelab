@@ -19,6 +19,8 @@ Personal guidance for Pi across all projects.
   ask whether to create a new branch before making changes.
 - **Name a branch for an issue after the issue's identifier alone, in lowercase**, such as
   `eng-761`. Ignore Linear's suggested `gitBranchName` (`adam/eng-761`).
+- **Put a git worktree in the `.worktrees` folder beside the project,** at
+  `../.worktrees/<project>/<branch>` from the main checkout. Zed creates its own there too.
 - **Never commit, push, or open a PR unless asked.** I review and commit changes myself. When a
   skill's step says to commit, skip it and leave the changes uncommitted, except in skills that
   rely on per-task commits (for per-task review or recovery). Before starting one of those, ask
@@ -53,7 +55,9 @@ Personal guidance for Pi across all projects.
 - **TypeScript scripts that shell out use Bun's `$` shell** (`import { $ } from "bun"`), not
   `node:child_process`.
 - **When a list or plan we're discussing changes, show me the whole updated version,** not only the
-  part that changed. Keep it short enough to look over at once.
+  part that changed. Keep it short enough to look over at once. Before rewriting a written plan after
+  a discussion, give me a rundown of what we decided, what goes away, what stays, and what's new, and
+  wait for my go-ahead.
 - **When a reply would end with two or more decisions for me, ask them with `ask_user_question`
   instead.** This includes questions that come up at the end of a long task.
 - **Subagents run on the same model as the session that spawns them, unless I explicitly say

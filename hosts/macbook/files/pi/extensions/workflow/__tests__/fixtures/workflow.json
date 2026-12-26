@@ -1,31 +1,22 @@
 {
+  "prompt": "Ask me before you go to the next stage.",
   "stages": [
-    { "name": "Plan", "prompt": "Write the plan.", "use": ["brainstorming"], "doneWhen": ["approved"] },
+    { "name": "Plan", "prompt": "Write the plan.", "use": ["brainstorming"] },
     {
       "forEach": "piece",
-      "compact": true,
       "stages": [
         {
           "forEach": "sub-piece",
           "stages": [
-            { "name": "Build", "prompt": "Build it.", "doneWhen": ["approved"], "commit": "wip" },
-            {
-              "name": "Comments",
-              "use": ["/cleanup-comments"],
-              "doneWhen": ["agent"],
-              "optional": true,
-              "commit": "wip"
-            }
+            { "name": "Rundown", "prompt": "Write the rundown." },
+            { "name": "Build", "prompt": "Build it." },
+            { "name": "Comments", "use": ["/cleanup-comments everything since the last commit"], "optional": true }
           ]
         },
-        {
-          "name": "Commit",
-          "prompt": "Suggest a commit message.",
-          "doneWhen": ["approved", { "command": "test -z \"$(git status --porcelain)\"" }],
-          "commit": "squash"
-        }
+        { "name": "Commit", "prompt": "Suggest a commit message." }
       ]
     },
-    { "name": "Final review", "prompt": "Review the feature.", "doneWhen": ["approved"], "compact": true }
+    { "name": "Final review", "prompt": "Review the feature." },
+    { "name": "PR", "prompt": "Open a PR.", "optional": true }
   ]
 }

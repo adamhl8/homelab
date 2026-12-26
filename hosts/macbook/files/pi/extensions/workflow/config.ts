@@ -1,3 +1,6 @@
+import path from "node:path"
+
+import { getAgentDir } from "@earendil-works/pi-coding-agent"
 import type { ArkErrors, Traversal } from "arktype"
 import { type } from "arktype"
 import type { Result } from "ts-explicit-errors"
@@ -5,6 +8,8 @@ import type { Result } from "ts-explicit-errors"
 import { loadJson } from "#hosts/macbook/files/pi/extensions/shared/load-json.ts"
 
 export interface WorkflowConfig {
+  /** What the agent has to know in every stage. */
+  prompt?: string
   stages: Entry[]
 }
 
@@ -13,23 +18,17 @@ export type Entry = Stage | Loop
 /** Stages that repeat for each item, like each piece of a feature. */
 export interface Loop {
   forEach: string
-  compact: boolean
   stages: Entry[]
 }
 
 export type Stage = typeof stageSchema.infer
-
-const conditionSchema = type("'approved' | 'agent'").or({ "+": "reject", command: "string.nonblank" })
 
 const stageSchema = type({
   "+": "reject",
   name: "string.nonblank",
   "prompt?": "string.nonblank",
   use: "string.nonblank[] = []",
-  doneWhen: conditionSchema.array().atLeastLength(1),
   optional: "boolean = false",
-  compact: "boolean = false",
-  "commit?": "'wip' | 'squash'",
 }).narrow(({ prompt, use }, ctx) => {
   if (prompt !== undefined || use.length > 0) return true
   return ctx.reject({ expected: "set when `use` is empty", relativePath: ["prompt"] })
@@ -50,58 +49,29 @@ const checkList = (entries: Entry[], ctx: Traversal): boolean => {
 
   const names = entries.map((entry) => (isLoop(entry) ? undefined : entry.name))
   const repeatedIndex = names.findIndex((name, index) => name !== undefined && names.indexOf(name) !== index)
-  if (repeatedIndex === -1) return true
-  return ctx.reject({ expected: "unique in its list", relativePath: [repeatedIndex, "name"] })
+  if (repeatedIndex !== -1) return ctx.reject({ expected: "unique in its list", relativePath: [repeatedIndex, "name"] })
+
+  // Allow one loop in a list, so a label like `1a` always means one item.
+  const firstLoopIndex = entries.findIndex(isLoop)
+  const lastLoopIndex = entries.findLastIndex(isLoop)
+  if (firstLoopIndex === lastLoopIndex) return true
+  return ctx.reject({ expected: "a stage, because its list already has a loop", relativePath: [lastLoopIndex] })
 }
 
 const listSchema = entrySchema.array().narrow(checkList)
 
-const loopSchema = type({
-  "+": "reject",
-  forEach: "string.nonblank",
-  compact: "boolean = false",
-  stages: listSchema,
-})
+const loopSchema = type({ "+": "reject", forEach: "string.nonblank", stages: listSchema })
 
-interface PlacedEntry {
-  entry: Entry
-  path: PropertyKey[]
-}
+export const listStages = (entries: Entry[]): Stage[] =>
+  entries.flatMap((entry) => (isLoop(entry) ? listStages(entry.stages) : [entry]))
 
-/** Lists every entry in the order it runs, with the ones inside a loop right after it. */
-const flattenEntries = (entries: Entry[], parentPath: PropertyKey[]): PlacedEntry[] =>
-  entries.flatMap((entry, index) => {
-    const path = [...parentPath, "stages", index]
-    const nestedEntries = isLoop(entry) ? flattenEntries(entry.stages, path) : []
-    return [{ entry, path }, ...nestedEntries]
-  })
-
-export const listStages = (config: WorkflowConfig): Stage[] =>
-  flattenEntries(config.stages, []).flatMap(({ entry }) => (isLoop(entry) ? [] : [entry]))
-
-const checkConfig = (config: WorkflowConfig, ctx: Traversal): boolean => {
-  const [firstEntry] = config.stages
-  if (firstEntry && (isLoop(firstEntry) || firstEntry.optional))
+const workflowConfigSchema = type({ "+": "reject", "prompt?": "string.nonblank", stages: listSchema }).narrow(
+  ({ stages: [firstEntry] }, ctx) => {
+    if (firstEntry && !isLoop(firstEntry) && !firstEntry.optional) return true
     return ctx.reject({ expected: "a stage that isn't optional", relativePath: ["stages", 0] })
+  },
+)
 
-  const placedEntries = flattenEntries(config.stages, [])
-
-  const loops = placedEntries.flatMap(({ entry, path }) => (isLoop(entry) ? [{ name: entry.forEach, path }] : []))
-  const repeatedLoop = loops.find(({ name }, index) => loops.findIndex((loop) => loop.name === name) !== index)
-  if (repeatedLoop)
-    return ctx.reject({ expected: "unique in the config", relativePath: [...repeatedLoop.path, "forEach"] })
-
-  const stages = placedEntries.flatMap(({ entry, path }) => (isLoop(entry) ? [] : [{ ...entry, path }]))
-  const lastSquashIndex = stages.findLastIndex(({ commit, optional }) => commit === "squash" && !optional)
-  const unsquashedStage = stages.slice(lastSquashIndex + 1).find(({ commit }) => commit === "wip")
-  if (!unsquashedStage) return true
-  return ctx.reject({
-    expected: "followed by a squash stage that isn't optional",
-    relativePath: [...unsquashedStage.path, "commit"],
-  })
-}
-
-const workflowConfigSchema = type({ "+": "reject", stages: listSchema }).narrow(checkConfig)
-
-export const loadWorkflowConfig = async (configPath: string): Promise<Result<WorkflowConfig>> =>
-  loadJson(configPath, workflowConfigSchema, "workflow config")
+export const loadWorkflowConfig = async (
+  configPath = path.join(getAgentDir(), "workflow.json"),
+): Promise<Result<WorkflowConfig>> => loadJson(configPath, workflowConfigSchema, "workflow config")

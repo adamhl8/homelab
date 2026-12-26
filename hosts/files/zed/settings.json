@@ -66,6 +66,9 @@
     "dock": "left",
     "tree_view": true
   },
+  "git": {
+    "worktree_directory": "../.worktrees"
+  },
   "diff_view_style": "split",
   "agent": {
     "threads_sidebar": {

@@ -1,78 +1,45 @@
-import { afterAll, beforeAll, describe, expect, it } from "bun:test"
-import { mkdtemp, realpath, rm } from "node:fs/promises"
-import { tmpdir } from "node:os"
+import { describe, expect, it } from "bun:test"
+import { rm } from "node:fs/promises"
 import path from "node:path"
 
 import type { ExtensionAPI, RegisteredCommand } from "@earendil-works/pi-coding-agent"
-import { SessionManager } from "@earendil-works/pi-coding-agent"
-import bun from "bun"
 
-import { runPi } from "#hosts/macbook/files/pi/extensions/__tests__/run-pi.ts"
-import workflowExtension from "#hosts/macbook/files/pi/extensions/workflow.ts"
+import { createProject, NEW_STAGES } from "#hosts/macbook/files/pi/extensions/__tests__/create-project.ts"
+import { registerWorkflowCommand } from "#hosts/macbook/files/pi/extensions/workflow/command.ts"
 
-const EXTENSION_PATH = path.join(import.meta.dir, "../workflow.ts")
-const CONFIG_PATH = path.join(import.meta.dir, "../workflow/__tests__/fixtures/workflow.json")
 const USAGE = "info: Use /workflow start <name>, /workflow resume [name], or /workflow stop."
 const MISSING_INSTRUCTIONS =
   "warning: Pi doesn't have these skills and prompts from workflow.json: brainstorming (Plan), /cleanup-comments (Comments)"
-const NEW_WORKFLOW = { done: false, stages: {}, items: {} }
 
-let tempDir: string
+const FINISHED_STAGES = [{ name: "Plan", done: true, current: false }]
+const BROKEN_STAGES = [{ name: "Plan", done: "no", current: true }]
+const BROKEN_REASON = "stages[0].done must be boolean or stages[0].forEach must be a string"
 
-beforeAll(async () => {
-  // Resolve the path, because Pi shows the real one and macOS links its temp folder.
-  const realTmpDir = await realpath(tmpdir())
-  tempDir = await mkdtemp(path.join(realTmpDir, "workflow-"))
-})
-
-afterAll(async () => {
-  await rm(tempDir, { recursive: true })
-})
-
-/** Gives each test a project and a Pi folder of its own, because the tests run at the same time. */
-const createProject = async () => {
-  const dir = path.join(tempDir, bun.randomUUIDv7())
-  const agentDir = path.join(dir, "agent")
-  const cwd = path.join(dir, "project")
-  const configPath = path.join(agentDir, "workflow.json")
-  await bun.write(configPath, bun.file(CONFIG_PATH))
-  await bun.write(path.join(agentDir, "prompts/cleanup-comments.md"), "Clean up the comments.")
-  await bun.write(
-    path.join(agentDir, "skills/brainstorming/SKILL.md"),
-    "---\nname: brainstorming\ndescription: Explore ideas.\n---\nExplore ideas.",
-  )
-  await bun.write(path.join(cwd, "index.ts"), "")
-
-  const getProgressFile = (name: string) => bun.file(path.join(cwd, ".workflow", name, "progress.json"))
-  return {
-    cwd,
-    configPath,
-    getProgressFile,
-    removeInstructions: async () => {
-      await rm(path.join(agentDir, "skills"), { recursive: true })
-      await rm(path.join(agentDir, "prompts"), { recursive: true })
-    },
-    /** Creates a saved session with a message in it, because Pi doesn't save one without any. */
-    createSession: () => {
-      const session = SessionManager.create(cwd, path.join(agentDir, "sessions"))
-      const messageId = session.appendMessage({ role: "user", content: "Hi", timestamp: 0 })
-      return { messageId, sessionFile: session.getSessionFile() ?? "" }
-    },
-    writeProgress: async (name: string, progress: object) =>
-      getProgressFile(name).write(JSON.stringify({ ...NEW_WORKFLOW, ...progress })),
-    run: async (commands: string[], options: { choice?: string; sessionFile?: string } = {}) =>
-      runPi(commands, { extensionPath: EXTENSION_PATH, agentDir, cwd, ...options }),
-  }
-}
+const BUILDING_STAGES = [
+  ...FINISHED_STAGES,
+  {
+    forEach: "piece",
+    items: [
+      { title: "One", stages: FINISHED_STAGES },
+      {
+        title: "Two",
+        stages: [
+          {
+            forEach: "sub-piece",
+            items: [{ title: "First", stages: [{ name: "Build", done: false, current: true }] }],
+          },
+        ],
+      },
+    ],
+  },
+]
 
 describe("/workflow start", () => {
-  it("should create the workflow and name its first stage", async () => {
+  it("should create the workflow", async () => {
     const { run, getProgressFile } = await createProject()
 
-    expect(await run(["/workflow start Command output"])).toStrictEqual([
-      "info: Started command-output. The first stage is Plan.",
-    ])
-    expect(await getProgressFile("command-output").json()).toStrictEqual(NEW_WORKFLOW)
+    expect(await run(["/workflow start Command output"])).toStrictEqual(["info: Started command-output."])
+    expect(await getProgressFile("command-output").json()).toStrictEqual({ stages: NEW_STAGES })
   })
 
   it("should refuse a name that can't be a folder", async () => {
@@ -83,49 +50,28 @@ describe("/workflow start", () => {
     ])
   })
 
-  it("should refuse a name that's taken and point to resume when it's unfinished", async () => {
+  it("should refuse a name that's taken", async () => {
     const { run, writeProgress } = await createProject()
-    await writeProgress("one", { stages: { Plan: "done" } })
-    await writeProgress("two", { done: true })
+    await writeProgress("one", NEW_STAGES)
 
-    expect(await run(["/workflow start one", "/workflow start two"])).toStrictEqual([
-      "error: 'one' already exists, use /workflow resume one to pick it up",
-      "error: 'two' already exists and is finished, use another name",
+    expect(await run(["/workflow start one"])).toStrictEqual([
+      "error: 'one' already exists, use another name or /workflow resume one",
     ])
-  })
-
-  it("should say what's wrong with a workflow that has the name but can't be loaded", async () => {
-    const { run, writeProgress } = await createProject()
-    await writeProgress("broken", { done: "no" })
-    const [error] = await run(["/workflow start broken"])
-
-    expect(error).toStartWith(
-      "error: Failed to load 'broken', which already exists -> failed to validate the progress at ",
-    )
-    expect(error).toEndWith("done must be boolean")
   })
 
   it("should warn about skills and prompts that Pi doesn't have", async () => {
     const { run, removeInstructions } = await createProject()
     await removeInstructions()
 
-    expect(await run(["/workflow start one"])).toStrictEqual([
-      MISSING_INSTRUCTIONS,
-      "info: Started one. The first stage is Plan.",
-    ])
+    expect(await run(["/workflow start one"])).toStrictEqual([MISSING_INSTRUCTIONS, "info: Started one."])
   })
 })
 
 describe("/workflow resume", () => {
-  const pieces = [
-    { ...NEW_WORKFLOW, title: "One", done: true },
-    { ...NEW_WORKFLOW, title: "Two", items: { "sub-piece": [{ ...NEW_WORKFLOW, title: "First" }] } },
-  ]
-
   it("should pick up the only unfinished workflow", async () => {
     const { run, writeProgress } = await createProject()
-    await writeProgress("finished", { done: true })
-    await writeProgress("one", { stages: { Plan: "done" }, items: { piece: pieces } })
+    await writeProgress("finished", FINISHED_STAGES)
+    await writeProgress("one", BUILDING_STAGES)
 
     expect(await run(["/workflow resume", "/workflow stop"])).toStrictEqual([
       "info: Resumed one at 2a Build.",
@@ -135,8 +81,8 @@ describe("/workflow resume", () => {
 
   it("should ask which one when there are several", async () => {
     const { run, writeProgress } = await createProject()
-    await writeProgress("two", { stages: { Plan: "done" }, items: { piece: pieces } })
-    await writeProgress("one", {})
+    await writeProgress("two", BUILDING_STAGES)
+    await writeProgress("one", NEW_STAGES)
 
     expect(await run(["/workflow resume", "/workflow stop"], { choice: "two (2a Build)" })).toStrictEqual([
       "Which workflow? one (Plan) | two (2a Build)",
@@ -147,8 +93,8 @@ describe("/workflow resume", () => {
 
   it("should change nothing when the list is dismissed", async () => {
     const { run, writeProgress } = await createProject()
-    await writeProgress("one", {})
-    await writeProgress("two", {})
+    await writeProgress("one", NEW_STAGES)
+    await writeProgress("two", NEW_STAGES)
 
     expect(await run(["/workflow resume", "/workflow stop"])).toStrictEqual([
       "Which workflow? one (Plan) | two (Plan)",
@@ -158,19 +104,19 @@ describe("/workflow resume", () => {
 
   it("should warn about a broken workflow and still offer the others", async () => {
     const { run, cwd, writeProgress } = await createProject()
-    await writeProgress("broken", { done: "no" })
-    await writeProgress("one", {})
+    await writeProgress("broken", BROKEN_STAGES)
+    await writeProgress("one", NEW_STAGES)
     const brokenPath = path.join(cwd, ".workflow/broken/progress.json")
 
     expect(await run(["/workflow resume"])).toStrictEqual([
-      `warning: Failed to validate the progress at '${brokenPath}' -> done must be boolean`,
+      `warning: Failed to validate the progress at '${brokenPath}' -> ${BROKEN_REASON}`,
       "info: Resumed one at Plan.",
     ])
   })
 
   it("should only say what's wrong when no workflow can be loaded", async () => {
     const { run, writeProgress } = await createProject()
-    await writeProgress("broken", { done: "no" })
+    await writeProgress("broken", BROKEN_STAGES)
     const [warning, ...rest] = await run(["/workflow resume"])
 
     expect(warning).toStartWith("warning: Failed to validate the progress at ")
@@ -179,8 +125,8 @@ describe("/workflow resume", () => {
 
   it("should pick up the workflow that's named", async () => {
     const { run, writeProgress } = await createProject()
-    await writeProgress("one", {})
-    await writeProgress("command-output", {})
+    await writeProgress("one", NEW_STAGES)
+    await writeProgress("command-output", NEW_STAGES)
 
     expect(await run(["/workflow resume Command output", "/workflow stop"])).toStrictEqual([
       "info: Resumed command-output at Plan.",
@@ -190,23 +136,23 @@ describe("/workflow resume", () => {
 
   it("should refuse a name that can't be resumed", async () => {
     const { run, cwd, writeProgress } = await createProject()
-    await writeProgress("one", {})
-    await writeProgress("finished", { done: true })
-    await writeProgress("broken", { done: "no" })
+    await writeProgress("one", NEW_STAGES)
+    await writeProgress("finished", FINISHED_STAGES)
+    await writeProgress("broken", BROKEN_STAGES)
     const brokenPath = path.join(cwd, ".workflow/broken/progress.json")
     const commands = ["/workflow resume two", "/workflow resume finished", "/workflow resume broken", "/workflow stop"]
 
     expect(await run(commands)).toStrictEqual([
       "error: There's no workflow named 'two' here",
       "error: 'finished' is already finished",
-      `error: Failed to validate the progress at '${brokenPath}' -> done must be boolean`,
+      `error: Failed to validate the progress at '${brokenPath}' -> ${BROKEN_REASON}`,
       "info: This session isn't on a workflow.",
     ])
   })
 
   it("should warn about skills and prompts that Pi doesn't have", async () => {
     const { run, writeProgress, removeInstructions } = await createProject()
-    await writeProgress("one", {})
+    await writeProgress("one", NEW_STAGES)
     await removeInstructions()
 
     expect(await run(["/workflow resume"])).toStrictEqual([MISSING_INSTRUCTIONS, "info: Resumed one at Plan."])
@@ -231,15 +177,16 @@ describe("/workflow", () => {
     expect(await run(["/workflow stop"], { sessionFile })).toStrictEqual(["info: This session isn't on a workflow."])
   })
 
-  it("should not be on a workflow that was started on another branch of the session", async () => {
-    const { run, createSession } = await createProject()
-    const { messageId, sessionFile } = createSession()
+  it("should stop a workflow that can't be loaded", async () => {
+    const { run, writeProgress, createSession } = await createProject()
+    const { sessionFile } = createSession()
     await run(["/workflow start one"], { sessionFile })
-    const session = SessionManager.open(sessionFile)
-    session.branch(messageId)
-    session.appendMessage({ role: "user", content: "Try something else", timestamp: 0 })
+    await writeProgress("one", BROKEN_STAGES)
 
-    expect(await run(["/workflow stop"], { sessionFile })).toStrictEqual(["info: This session isn't on a workflow."])
+    expect(await run(["/workflow stop", "/tools"], { sessionFile })).toStrictEqual([
+      "info: Stopped the workflow.",
+      "info: no workflow tool",
+    ])
   })
 
   it("should show what's wrong with the config, and still stop", async () => {
@@ -255,12 +202,7 @@ describe("/workflow", () => {
   it("should show how to use it for anything else", async () => {
     const { run } = await createProject()
 
-    expect(await run(["/workflow", "/workflow start", "/workflow skip", "/workflow constructor"])).toStrictEqual([
-      USAGE,
-      USAGE,
-      USAGE,
-      USAGE,
-    ])
+    expect(await run(["/workflow", "/workflow start", "/workflow constructor"])).toStrictEqual([USAGE, USAGE, USAGE])
   })
 })
 
@@ -271,8 +213,10 @@ const complete = async (prefix: string) => {
     registerCommand: (_name: string, command: Pick<RegisteredCommand, "getArgumentCompletions">) =>
       commands.push(command),
   }
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion - The stand-in has only what the extension uses
-  workflowExtension(pi as unknown as ExtensionAPI)
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion - The stand-in has only what registering a command uses
+  registerWorkflowCommand(pi as unknown as ExtensionAPI, async () => {
+    await Promise.resolve()
+  })
   const completions = await commands[0]?.getArgumentCompletions?.(prefix)
   return completions?.map(({ value }) => value)
 }

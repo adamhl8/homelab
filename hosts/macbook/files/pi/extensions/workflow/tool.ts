@@ -1,0 +1,107 @@
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent"
+import type { Result } from "ts-explicit-errors"
+import { err, isErr, messageChain } from "ts-explicit-errors"
+
+import { formatError } from "#hosts/macbook/files/pi/extensions/shared/format-error.ts"
+import type { WorkflowSession } from "#hosts/macbook/files/pi/extensions/workflow/attached-workflow.ts"
+import {
+  detachWorkflow,
+  loadAttachedWorkflow,
+  WORKFLOW_TOOL_NAME,
+} from "#hosts/macbook/files/pi/extensions/workflow/attached-workflow.ts"
+import { loadWorkflowConfig } from "#hosts/macbook/files/pi/extensions/workflow/config.ts"
+import type { Progress } from "#hosts/macbook/files/pi/extensions/workflow/progress.ts"
+import { saveProgress } from "#hosts/macbook/files/pi/extensions/workflow/saved-workflows.ts"
+import {
+  addItems,
+  addStage,
+  finishWorkflow,
+  goToStage,
+  removeItem,
+  removeStage,
+  renameItem,
+} from "#hosts/macbook/files/pi/extensions/workflow/stage-list-changes.ts"
+import { formatStageList } from "#hosts/macbook/files/pi/extensions/workflow/stage-list.ts"
+import type { WorkflowCall } from "#hosts/macbook/files/pi/extensions/workflow/tool/call.ts"
+import { callSchema, parametersSchema } from "#hosts/macbook/files/pi/extensions/workflow/tool/call.ts"
+
+const DESCRIPTION = `
+Move through the stages of the workflow this session is on, and change them.
+
+A workflow is a list of stages to go through with the user, one at a time. You get the instructions for a stage when it starts. Some stages repeat for each item, like each piece of a feature. Items are numbered 1, then 1a inside it, then 1a1. A stage in an item has its number in front, like "1a Build".
+
+- go: make \`stage\` the current one. It can be any stage, before or after this one. Going forward marks the one you leave as done, unless you set \`skipped\`.
+- add-items: add \`items\` and their stages. They go at the end, or at the end of the item in \`in\`, or next to the item in \`before\` or \`after\`.
+- rename: change an item's \`title\`. To split an item, rename it for its first part and add the others after it.
+- add-stage: add \`stage\` next to the stage in \`before\` or \`after\`. Give its name without a number. Set \`prompt\` only for a stage that isn't in the workflow's config, because it replaces the config's instructions.
+- remove: remove a \`stage\`, or an \`item\` with all its stages.
+- list: show every stage and item.
+- finish: end the whole workflow, with any stages that are left. It can't be picked up again after that. It marks the current stage as done too, unless you set \`skipped\`.
+
+Numbers are positions, so they can change when you add or remove something, even between two calls in one reply. To remove several items, start with the last one. Use the numbers from the latest result, or get them with list. After changing stages or items, update any document that describes them.
+`.trim()
+
+type WorkflowChange = Exclude<WorkflowCall, { action: "list" }>
+
+const changeProgress = async (progress: Progress, change: WorkflowChange): Promise<Result<Progress>> => {
+  if (change.action === "go") return goToStage(progress, change)
+  if (change.action === "rename") return renameItem(progress, change)
+  if (change.action === "finish") return finishWorkflow(progress, change)
+  if (change.action === "remove")
+    return "item" in change ? removeItem(progress, change.item) : removeStage(progress, change.stage)
+
+  const config = await loadWorkflowConfig()
+  if (isErr(config)) return config
+  return change.action === "add-items" ? addItems(progress, change, config) : addStage(progress, change, config)
+}
+
+const describeChange = (change: Exclude<WorkflowChange, { action: "go" | "finish" }>): string => {
+  if (change.action === "add-items") return "Added the items."
+  if (change.action === "add-stage") return "Added the stage."
+  if (change.action === "rename") return `Renamed ${change.item}.`
+  return `Removed ${"item" in change ? change.item : change.stage}.`
+}
+
+const handleCall = async (session: WorkflowSession, call: WorkflowCall): Promise<Result<string>> => {
+  const { pi, ctx } = session
+  const workflow = await loadAttachedWorkflow(ctx)
+  if (isErr(workflow)) return workflow
+  if (!workflow) return err("the workflow is already finished", undefined)
+  const { name, dir, currentStage } = workflow
+  const stageList = formatStageList(workflow.progress)
+  if (call.action === "list") return stageList
+
+  const progress = await changeProgress(workflow.progress, call)
+  if (isErr(progress)) return err(`${messageChain(progress)}\n\n${stageList}`, undefined)
+  const saveResult = await saveProgress(dir, progress)
+  if (isErr(saveResult)) return saveResult
+
+  if (call.action === "go")
+    return call.stage === currentStage.label ? `Already at ${call.stage}.` : `Now at ${call.stage}.`
+  if (call.action === "finish") {
+    // Take the session off the workflow, because its folder can be deleted now.
+    detachWorkflow(pi)
+    return `Finished ${name}.`
+  }
+  // Give the whole list again, because a change can move the numbers.
+  return `${describeChange(call)}\n\n${formatStageList(progress)}`
+}
+
+export const registerWorkflowTool = (pi: ExtensionAPI): void => {
+  pi.registerTool({
+    name: WORKFLOW_TOOL_NAME,
+    label: "Workflow",
+    description: DESCRIPTION,
+    parameters: parametersSchema.toJsonSchema(),
+    exposure: "model-only",
+    defaultActive: false,
+    // Run every call in a reply in order, because one can rely on the numbers from the one before it.
+    executionMode: "sequential",
+    // oxlint-disable-next-line max-params - Pi passes them in this order
+    execute: async (_id, params, _signal, _onUpdate, ctx) => {
+      const message = await handleCall({ pi, ctx }, callSchema.assert(params))
+      if (isErr(message)) throw new Error(formatError(message))
+      return { content: [{ type: "text", text: message }], details: undefined }
+    },
+  })
+}
