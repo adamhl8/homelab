@@ -1,5 +1,5 @@
 ---
-description: Notes on working in a git worktree and cherry-picking it back (not a real prompt yet)
+description: Notes on working in a git worktree and bringing it back to main (not a real prompt yet)
 ---
 
 # Working in a git worktree
@@ -26,13 +26,17 @@ bun install
 git add <files>
 git commit -m "feat(pi): ..."
 
-# 4. Copy the commits onto main
-cd ~/homelab
-git cherry-pick main..my-change
+# 4. Move the commits on top of the latest main, still in the worktree, and test them there
+git rebase --fork-point main
+bunx bask build
 
-# 5. Clean up
+# 5. Bring them over
+cd ~/homelab
+git merge --ff-only my-change
+
+# 6. Clean up
 git worktree remove ../.worktrees/homelab/my-change
-git branch -D my-change
+git branch -d my-change
 ```
 
 ## What each step does
@@ -66,38 +70,52 @@ them right away, with no push or fetch.
 
 Only commits can be brought over, so commit everything first.
 
-### 4. Copy the commits onto main
+### 4. Rebase onto the latest main
 
-`git cherry-pick main..my-change` takes each commit that's on `my-change` but not on `main`, and makes a copy of it on the
-branch that's checked out, which is `main` here. For a single commit, `git cherry-pick my-change` does the same.
+The other agent has probably committed to `main` since the worktree was created. `git rebase` takes the commits made in the
+worktree and redoes them on top of `main` as it is now. This changes only `my-change`, so any conflicts get fixed in the
+worktree, and the combined code gets tested there before `main` has it.
 
-A merge would work too. Cherry-picking keeps the history a straight line with no merge commit, even when `main` has new
-commits since the worktree was created.
+`--fork-point` is for when I've squashed or amended commits on `main` in the meantime. The branch still has the old
+versions of those commits. Without it, Git treats them as part of my change and brings them back, with a lot of conflicts.
+With it, Git looks up where the branch started in its log of where `main` has been, and moves only what came after.
 
-Another agent can have uncommitted changes in the main checkout while this runs, with two limits. Git refuses to start when:
+`git log --oneline main..my-change` shows what will be brought over. It should list only the commits from this worktree.
 
-- **anything is staged,** even in other files
-- **an uncommitted change is in a file the commits also change**
+### 5. Bring them over
 
-Run `git status` first to check for both.
+`git merge --ff-only my-change` moves `main` forward to the last commit on `my-change`. There's no merge commit, and `main`
+ends up with exactly what was tested.
 
-### 5. Clean up
+Another agent can have uncommitted changes in the main checkout while this runs, as long as they're in other files. When
+something is in the way, Git refuses and changes nothing, so it's always safe to try.
+
+### 6. Clean up
 
 `git worktree remove` deletes the folder. It refuses when something in there isn't committed, so nothing gets lost by
 accident.
 
-`git branch -D` deletes the branch. The lowercase `-d` refuses, because the copies on `main` are new commits and Git doesn't
-see the branch as merged. Check with `git log` that the commits are on `main` first. I have to run this one myself, because
-`cc-safety-net` blocks it for agents.
+`git branch -d` deletes the branch. It refuses when the commits aren't on `main` yet.
+
+## Cherry-picking instead
+
+`git cherry-pick <commit>`, from the main checkout, copies a single commit onto `main`. It's handy for bringing over one
+commit while the rest of the worktree isn't ready.
+
+- The copy is a new commit, so `git branch -d` won't see the branch as merged. `git branch -D` deletes it anyway. I have to
+  run that one myself, because `cc-safety-net` blocks it for agents.
+- It refuses to start when anything is staged, or when an uncommitted change is in a file it needs.
+- **After a refusal, don't use `git cherry-pick --abort`. It can delete staged changes,** which could be another agent's
+  work. Use `git cherry-pick --quit` if Git says one is still in progress.
 
 ## When something goes wrong
 
-- **The cherry-pick was refused before it started** ("your local changes would be overwritten"). Run
-  `git cherry-pick --quit`, commit or unstage what's in the way, and try again. **Don't use `--abort` here. It deletes
-  staged changes,** which could be another agent's work.
-- **The cherry-pick stopped at a conflict.** Both sides changed the same lines. Fix the files, `git add` them, and run
-  `git cherry-pick --continue`. To give up, `git cherry-pick --abort` puts `main` back how it was, and leaves
-  uncommitted changes in other files alone.
+- **The rebase stopped at a conflict.** Both sides changed the same lines. Fix the files, `git add` them, and run
+  `git rebase --continue`. To give up, `git rebase --abort` puts the branch back how it was.
+- **The merge says "Not possible to fast-forward".** `main` got another commit after the rebase. Go back to the worktree and
+  do step 4 again.
+- **The merge says "your local changes would be overwritten".** Someone has uncommitted changes in one of the same files in
+  the main checkout. Commit those first, then do steps 4 and 5 again.
 - **The main checkout says "this operation must be run in a work tree".** Something set `core.bare` to `true`, which
   `git config core.bare false` undoes. In a worktree, Git gives hooks a `GIT_DIR` that points at the real repo, so a test
   that runs `git init` in a temp folder changes the real repo instead. Such a test has to drop the `GIT_*` variables.
