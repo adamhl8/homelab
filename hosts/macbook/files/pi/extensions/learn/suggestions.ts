@@ -6,7 +6,7 @@ import { type } from "arktype"
 import type { Result } from "ts-explicit-errors"
 import { attempt, isErr } from "ts-explicit-errors"
 
-import { loadJson } from "#hosts/macbook/files/pi/extensions/shared/load-json.ts"
+import { loadJson } from "#hosts/macbook/files/pi/extensions/shared/load-data.ts"
 
 /** A change to a skill or an `AGENTS.md`. Without `newText`, it only removes the old text. */
 export type Suggestion = typeof suggestionSchema.infer

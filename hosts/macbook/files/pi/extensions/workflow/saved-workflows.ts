@@ -4,7 +4,7 @@ import path from "node:path"
 import type { Result } from "ts-explicit-errors"
 import { attempt, err, isErr } from "ts-explicit-errors"
 
-import { loadJson } from "#hosts/macbook/files/pi/extensions/shared/load-json.ts"
+import { loadJson } from "#hosts/macbook/files/pi/extensions/shared/load-data.ts"
 import type { Progress } from "#hosts/macbook/files/pi/extensions/workflow/progress.ts"
 import { progressSchema } from "#hosts/macbook/files/pi/extensions/workflow/progress.ts"
 import type { StagePlace } from "#hosts/macbook/files/pi/extensions/workflow/stage-list.ts"

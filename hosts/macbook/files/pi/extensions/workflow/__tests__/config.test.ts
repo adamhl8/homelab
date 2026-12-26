@@ -7,13 +7,14 @@ import { isErr, messageChain } from "ts-explicit-errors"
 
 import { loadWorkflowConfig } from "#hosts/macbook/files/pi/extensions/workflow/config.ts"
 
-const FIXTURE_PATH = path.join(import.meta.dir, "fixtures/workflow.json")
+const FIXTURE_PATH = path.join(import.meta.dir, "fixtures/workflow.yaml")
+const REAL_CONFIG_PATH = path.join(import.meta.dir, "../../../workflow.yaml")
 
 const PLAN = { name: "Plan", prompt: "Write the plan." }
 const BUILD = { name: "Build", prompt: "Build it." }
 
 const writeConfig = async (text: string) => {
-  const configPath = path.join(await makeTempDir(), "workflow.json")
+  const configPath = path.join(await makeTempDir(), "workflow.yaml")
   await bun.write(configPath, text)
   return configPath
 }
@@ -47,6 +48,29 @@ describe("loadWorkflowConfig", () => {
         { name: "Final review", prompt: "Review the feature.", use: [], optional: false },
         { name: "PR", prompt: "Open a PR.", use: [], optional: true },
       ],
+    })
+  })
+
+  it("should load the config that's linked into Pi", async () => {
+    expect(await loadWorkflowConfig(REAL_CONFIG_PATH)).not.toBeInstanceOf(Error)
+  })
+
+  it("should keep the line breaks in a prompt", async () => {
+    const configPath = await writeConfig(`
+prompt: |
+  Ask me first.
+
+  - Only I can skip a stage.
+stages:
+  - name: Plan
+    prompt: |
+      Write the plan.
+      Then go on.
+`)
+
+    expect(await loadWorkflowConfig(configPath)).toStrictEqual({
+      prompt: "Ask me first.\n\n- Only I can skip a stage.\n",
+      stages: [{ name: "Plan", prompt: "Write the plan.\nThen go on.\n", use: [], optional: false }],
     })
   })
 
@@ -123,14 +147,22 @@ describe("loadWorkflowConfig", () => {
     expect(refusal).toContain("stages[1].name must be non-blank")
   })
 
-  it("should say where the file is when it isn't valid JSON", async () => {
+  it("should refuse an empty file", async () => {
+    const configPath = await writeConfig("")
+
+    expect(await getRefusal(configPath)).toBe(
+      `failed to validate the workflow config at '${configPath}' -> must be an object`,
+    )
+  })
+
+  it("should say where the file is when it isn't valid YAML", async () => {
     const configPath = await writeConfig("{ nope")
 
     expect(await getRefusal(configPath)).toStartWith(`failed to parse the workflow config at '${configPath}' -> `)
   })
 
   it("should say where the file should be when it's missing", async () => {
-    const configPath = path.join(await makeTempDir(), "missing.json")
+    const configPath = path.join(await makeTempDir(), "missing.yaml")
 
     expect(await getRefusal(configPath)).toStartWith(`failed to read the workflow config at '${configPath}' -> `)
   })

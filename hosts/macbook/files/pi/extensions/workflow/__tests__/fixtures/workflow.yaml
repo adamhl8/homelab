@@ -1,0 +1,30 @@
+prompt: Ask me before you go to the next stage.
+
+stages:
+  - name: Plan
+    use: [brainstorming]
+    prompt: Write the plan.
+
+  - forEach: piece
+    stages:
+      - forEach: sub-piece
+        stages:
+          - name: Rundown
+            prompt: Write the rundown.
+
+          - name: Build
+            prompt: Build it.
+
+          - name: Comments
+            optional: true
+            use: ["/cleanup-comments everything since the last commit"]
+
+      - name: Commit
+        prompt: Suggest a commit message.
+
+  - name: Final review
+    prompt: Review the feature.
+
+  - name: PR
+    optional: true
+    prompt: Open a PR.

@@ -9,7 +9,7 @@ import { registerWorkflowCommand } from "#hosts/macbook/files/pi/extensions/work
 
 const USAGE = "info: Use /workflow start <name>, /workflow resume [name], or /workflow stop."
 const MISSING_INSTRUCTIONS =
-  "warning: Pi doesn't have these skills and prompts from workflow.json: brainstorming (Plan), /cleanup-comments (Comments)"
+  "warning: Pi doesn't have these skills and prompts from workflow.yaml: brainstorming (Plan), /cleanup-comments (Comments)"
 
 const FINISHED_STAGES = [{ name: "Plan", done: true, current: false }]
 const BROKEN_STAGES = [{ name: "Plan", done: "no", current: true }]

@@ -22,7 +22,7 @@ const unwrap = <T>(result: Result<T>): T => {
   return result
 }
 
-const CONFIG = unwrap(await loadWorkflowConfig(path.join(import.meta.dir, "fixtures/workflow.json")))
+const CONFIG = unwrap(await loadWorkflowConfig(path.join(import.meta.dir, "fixtures/workflow.yaml")))
 const NEW = startProgress(CONFIG)
 const ITEMS = [{ title: "Output", items: [{ title: "Return" }, { title: "Print" }] }, { title: "Errors" }]
 const WITH_ITEMS = unwrap(addItems(NEW, { items: ITEMS }, CONFIG))

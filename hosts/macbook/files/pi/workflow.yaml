@@ -1,0 +1,187 @@
+# The workflow that `/workflow start <name>` follows. The top-level `prompt` applies to every stage.
+#
+# A stage has a `name`, and a `prompt`, a `use` list, or both. In `use`, `/name` is a prompt and `name` is a skill, and any
+# text after it is its arguments. An `optional` stage is left out until I ask for it. A `forEach` repeats its stages for each
+# item, like a piece.
+#
+# A changed `prompt` or `use` applies right away. A workflow that already started doesn't get new stages by itself.
+
+prompt: |
+  The plan is `plan.md` in the workflow's folder. It has the design, the pieces and sub-pieces, and every rundown. Keep it
+  up to date when something changes.
+
+  - A piece is one commit. It passes lint and tests, and makes sense by itself.
+  - A sub-piece is one review, with a diff that's easy to read. It doesn't have to pass lint until the end of its piece.
+
+  Moving through the stages:
+
+  - Ask me before you go to the next stage, and wait for my yes. Go on without asking only when a stage says to.
+  - Only I can skip a stage. When I skip the one you're on, set `skipped`.
+  - Go back whenever I ask. After reworking something, go through the stages after it again, because they covered the old
+    version.
+  - When a piece or sub-piece turns out too big, suggest how to split it. Once I agree, change the plan and the workflow.
+  - A change to work that's already committed goes into the current stage, or into a new piece when it needs a rundown.
+
+  Git:
+
+  - Inside a piece, commit a stage's changes before you leave it, with `--no-verify` and a message like `wip: 3a Build`.
+    My yes to moving on covers this commit too. Never change an earlier WIP commit.
+  - Outside of a piece, make a normal commit once I say so.
+  - Commit only the files that belong to this work, and tell me about any others.
+  - To see what a piece changed, compare with its starting commit in `plan.md`. For a sub-piece, compare with the commit
+    before its first WIP commit. Include untracked files. A plain `git diff` leaves out the WIP commits.
+
+  Reviews:
+
+  - Reviewers are `delegate` subagents with fresh context, because `reviewer` can't run commands. Give them the path of
+    `plan.md` and what to compare with, and tell them not to change anything in the project.
+  - Check each finding yourself before you believe it.
+  - Show me the findings on code before you fix anything.
+
+  These stages take the place of these Superpowers skills, so don't use them: `writing-plans`, `executing-plans`,
+  `subagent-driven-development`, `requesting-code-review`, and `finishing-a-development-branch`.
+
+stages:
+  - name: Discuss
+    use: [brainstorming]
+    prompt: |
+      Talk the idea through with me until I'm happy with the approach. Don't build anything yet.
+
+      Follow the skill only until I've picked an approach. Leave out its design doc and everything after that, because the
+      Plan stage covers it.
+
+  - name: Plan
+    prompt: |
+      Write `plan.md`:
+
+      - what we're building and why
+      - the design, and what we decided against and why
+      - the pieces and their sub-pieces, in order
+      - the branch and commit the whole workflow starts from
+
+      Order the pieces so that no later one has to redo an earlier one. A small change can be one piece with one sub-piece.
+      Leave the details of each sub-piece for its rundown.
+
+      Then add the pieces and sub-pieces to the workflow, and go on to the next stage.
+
+  - name: Plan review
+    prompt: |
+      Have one reviewer check the plan against the code: whether it would work, what's missing, what's more complicated than
+      it has to be, and whether the pieces are in the right order.
+
+      Fix what holds up. Then go over the plan with me, with all of its pieces and sub-pieces, and tell me what the review
+      changed.
+
+      Once I approve it, ask me to run `/compact`. When I write again after that, go on to the next stage.
+
+  - forEach: piece
+    stages:
+      - forEach: sub-piece
+        stages:
+          - name: Rundown
+            prompt: |
+              If `plan.md` doesn't have this piece's starting commit yet, check that nothing is uncommitted, and write down the
+              branch and commit the piece starts from. If something is uncommitted, ask me what to do with it first.
+
+              Write the detailed plan for this sub-piece in `plan.md`, based on the code as it is now:
+
+              - the exact files and names
+              - what it relies on from earlier pieces
+              - the tests that prove it works
+              - what's most likely to break
+              - what it changes about the plan
+
+              When you aren't sure something works, try it in a temp folder. Then go on to the next stage.
+
+          - name: Rundown review
+            prompt: |
+              Have one reviewer check only this rundown: whether it fits the current code and the plan, and what's missing.
+
+              Fix what holds up. Then show me the rundown, tell me what the review changed, and ask if you can build it.
+
+          - name: Build
+            prompt: |
+              Build what the rundown says, tests first. For TypeScript, follow the `typescript` skill. Try the result for
+              real where you can.
+
+              If the rundown turns out to be wrong about something important, stop and ask me.
+
+              When it works, leave it uncommitted so I can go over the diff. Tell me what you built and what's different from
+              the rundown, and recommend one of these:
+
+              - Moving on, when it was simple, or when it's the last sub-piece, because the piece's own checks come next.
+              - Adding checks first, when it was reworked a lot or turned out different from the rundown. Say which ones.
+
+          - name: Review
+            optional: true
+            prompt: |
+              Have one reviewer check the code of this sub-piece, not the whole piece. Then fix the findings I agree with.
+
+          - name: Conventions
+            optional: true
+            use: ["/check-conventions what this sub-piece changed"]
+
+          - name: Comments
+            optional: true
+            use: ["/cleanup-comments what this sub-piece changed"]
+
+      - name: Piece review
+        use: ["/parallel-review everything since the piece's starting commit, compared with plan.md"]
+        prompt: |
+          Review the whole piece, including how its sub-pieces fit together. Then fix the findings I agree with.
+
+      - name: Conventions
+        use: ["/check-conventions everything since the piece's starting commit"]
+
+      - name: Comments
+        use: ["/cleanup-comments everything since the piece's starting commit"]
+
+      - name: Docs
+        prompt: |
+          Check whether this piece makes any of the project's docs out of date, like the README, `AGENTS.md`, or a roadmap.
+          Update the ones it does. When there's nothing to update, say so and go on to the next stage.
+
+      - name: Commit
+        prompt: |
+          Run the project's full lint and tests. If something fails, fix it, show me what you changed, and make a WIP commit.
+
+          Then look at the branch and every commit since the piece's starting commit. If the branch is a different one, a
+          commit isn't one of this piece's WIP commits, or one is already pushed, show me and change nothing.
+
+          Suggest a message for the whole piece. Once I agree, do a soft reset to the starting commit and commit it all as
+          one, with the hooks on. Mark the piece as done in `plan.md`, with its commit.
+
+          Then ask me to run `/compact`. When I write again after that, go on to the next stage.
+
+  - name: Final review
+    prompt: |
+      Have one reviewer look at everything since the workflow's starting commit. Each piece has had its own review, so this
+      one is only for what those couldn't see: how the pieces work together, what the plan has that's missing, and what was
+      left behind. Then fix the findings I agree with.
+
+      With only one piece, its own review already covered all of this, so suggest skipping this stage instead.
+
+  - name: Try it
+    prompt: |
+      Try it yourself first. Then set up what I need to use it, and tell me what to do and what I should see. Fix what I
+      find.
+
+      Once I'm happy with it, recommend whether to open a PR. Work that goes straight to `main` doesn't need one. If I want
+      one, add the PR stage, and PR findings after it.
+
+  - name: PR
+    optional: true
+    use: [pr-description]
+    prompt: |
+      Show me the title and the description. Once I approve them, push the branch and open the PR.
+
+  - name: PR findings
+    optional: true
+    use: ["review-pr-findings the PR we just opened"]
+    prompt: |
+      The skill only sorts the findings. Once I've decided which ones to fix, fix them and show me. When I approve, commit
+      and push. Then look for new findings, and repeat this until there are none.
+
+  - name: Learn
+    prompt: |
+      Ask me to run `/learn`. Once that's done, finish the workflow.

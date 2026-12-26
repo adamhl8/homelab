@@ -5,7 +5,7 @@ import type { ArkErrors, Traversal } from "arktype"
 import { type } from "arktype"
 import type { Result } from "ts-explicit-errors"
 
-import { loadJson } from "#hosts/macbook/files/pi/extensions/shared/load-json.ts"
+import { loadYaml } from "#hosts/macbook/files/pi/extensions/shared/load-data.ts"
 
 export interface WorkflowConfig {
   /** What the agent has to know in every stage. */
@@ -73,5 +73,5 @@ const workflowConfigSchema = type({ "+": "reject", "prompt?": "string.nonblank",
 )
 
 export const loadWorkflowConfig = async (
-  configPath = path.join(getAgentDir(), "workflow.json"),
-): Promise<Result<WorkflowConfig>> => loadJson(configPath, workflowConfigSchema, "workflow config")
+  configPath = path.join(getAgentDir(), "workflow.yaml"),
+): Promise<Result<WorkflowConfig>> => loadYaml(configPath, workflowConfigSchema, "workflow config")

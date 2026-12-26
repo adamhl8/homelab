@@ -82,6 +82,11 @@
 - **`/learn` shows its suggestions in its own checklist, not `ask_user_question`.** That dialog draws every description in
   gray, and needs two to four options per question. The checklist opens from a `tool_result` handler, which waits for the
   picks and hands them to Pi as the subagent's result.
+- **`/workflow` guides the agent through the stages in `workflow.yaml`, and never enforces them.** When to ask, commit, or
+  skip a stage is up to the prompts there. Add checks to the code only if the agent often moves on without asking.
+- **Try a changed workflow prompt on real work.** Running a whole workflow with a real model only to test it takes a lot of
+  time and tokens. The automated tests use a scripted model.
+- **Keep `workflow.ts` out of `defaultExtensions`.** Only the main session moves through the stages.
 - **Pi Voice's model isn't in the repo.** On a new Mac, `/voice-settings` offers to download it again.
 - **Keep `rpiv-ask-user-question` out of `defaultExtensions`.** Subagents have no way to show you a question.
 - **`defaultTools` keeps codemode on even without MCP servers.** Pi turns it on by itself only while a server is enabled in

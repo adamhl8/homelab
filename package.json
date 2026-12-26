@@ -23,7 +23,8 @@
   "dependencies": {
     "arktype": "^3.0.11",
     "es-toolkit": "^1.54.0",
-    "ts-explicit-errors": "^5.0.1"
+    "ts-explicit-errors": "^5.0.1",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@adamhl8/bask": "^0.9.0",

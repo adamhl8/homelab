@@ -25,7 +25,7 @@ const unwrap = <T>(result: Result<T>): T => {
   return result
 }
 
-const CONFIG = unwrap(await loadWorkflowConfig(path.join(import.meta.dir, "fixtures/workflow.json")))
+const CONFIG = unwrap(await loadWorkflowConfig(path.join(import.meta.dir, "fixtures/workflow.yaml")))
 
 type Change = (progress: Progress) => Result<Progress>
 

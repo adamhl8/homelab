@@ -19,7 +19,7 @@ const EXTENSION_PATHS = [
   path.join(import.meta.dir, "../workflow.ts"),
   path.join(import.meta.dir, "fixtures/other-extension.ts"),
 ]
-const CONFIG_PATH = path.join(import.meta.dir, "../workflow/__tests__/fixtures/workflow.json")
+const CONFIG_PATH = path.join(import.meta.dir, "../workflow/__tests__/fixtures/workflow.yaml")
 
 /** The stages of a workflow that was just started with the fixture's config. */
 export const NEW_STAGES = [
@@ -34,7 +34,7 @@ export const createProject = async () => {
   const dir = await realpath(await makeTempDir())
   const agentDir = path.join(dir, "agent")
   const cwd = path.join(dir, "project")
-  const configPath = path.join(agentDir, "workflow.json")
+  const configPath = path.join(agentDir, "workflow.yaml")
   await bun.write(configPath, bun.file(CONFIG_PATH))
   await bun.write(path.join(agentDir, "prompts/cleanup-comments.md"), "Clean up the comments.")
   await bun.write(

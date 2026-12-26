@@ -38,7 +38,7 @@ const warnAboutMissingInstructions = (session: WorkflowSession, config: Workflow
   )
   if (missingInstructions.length === 0) return
   ctx.ui.notify(
-    `Pi doesn't have these skills and prompts from workflow.json: ${missingInstructions.join(", ")}`,
+    `Pi doesn't have these skills and prompts from workflow.yaml: ${missingInstructions.join(", ")}`,
     "warning",
   )
 }
