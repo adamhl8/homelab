@@ -2,82 +2,33 @@ import { mkdtemp, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
 
-import type { ExtensionAPI, ExtensionContext, SessionEntry } from "@earendil-works/pi-coding-agent"
+import type {
+  ExtensionAPI,
+  ExtensionContext,
+  SessionEntry,
+  ToolResultEvent,
+  ToolResultEventResult,
+} from "@earendil-works/pi-coding-agent"
 import { parseSkillBlock } from "@earendil-works/pi-coding-agent"
+import { type } from "arktype"
+import { isErr, messageChain } from "ts-explicit-errors"
+
+import { createChecklist } from "#hosts/macbook/files/pi/extensions/learn/checklist.ts"
+import type { LearnPaths } from "#hosts/macbook/files/pi/extensions/learn/instructions.ts"
+import {
+  buildBrief,
+  buildFailureNote,
+  buildInstructions,
+  buildPicksResult,
+  isPicksResult,
+  NO_SUGGESTIONS_RESULT,
+} from "#hosts/macbook/files/pi/extensions/learn/instructions.ts"
+import type { Suggestion } from "#hosts/macbook/files/pi/extensions/learn/suggestions.ts"
+import { loadSuggestions } from "#hosts/macbook/files/pi/extensions/learn/suggestions.ts"
 
 /** How much the context grows before `/learn` runs by itself. */
 const LEARN_TOKEN_LIMIT = 200_000
 const LEARN_MESSAGE_TYPE = "learn"
-
-interface BriefPaths {
-  conversationPath: string
-  sessionFile: string | undefined
-  projectDir: string
-}
-
-/** Builds the instructions for the subagent that looks back over the conversation. */
-const buildBrief = (paths: BriefPaths) => {
-  const { conversationPath, sessionFile, projectDir } = paths
-  const sessionNote = sessionFile
-    ? `The full session, with tool output, is in \`${sessionFile}\`. It's huge, so search it and never read it whole.`
-    : "The full session wasn't saved."
-
-  return `# Look back over a session
-
-A developer worked with a coding agent. Find the preferences behind the decisions they made, so they don't have to explain them again. You only suggest. Don't create or edit any files, and don't start subagents.
-
-## Read these first, all the way through
-
-1. \`${conversationPath}\`: the conversation to look back over. Tool output is left out. To see what a change looked like, check the project's git history and diff. ${sessionNote}
-2. \`~/.pi/agent/AGENTS.md\`: the developer's global instructions.
-3. Every \`SKILL.md\` under \`~/.pi/agent/skills\`: the developer's own skills.
-4. The \`AGENTS.md\` of the project in \`${projectDir}\`, if it has one.
-
-## What to look for
-
-Go through every message from the developer. Look for where they asked for something to be done differently, pushed back, corrected a name or a structure, or picked one option over another. When the same code was reworked several times, list every round first, with what it fixed and why, and treat each one as its own candidate.
-
-For each one, ask which general rule would have led to the right result the first time. Suggest it only when all of these are true:
-
-- The developer asked for it, agreed with it, or kept the change it came from. In someone else's project, the team's conventions don't count.
-- It would change what an agent does in a later session. Leave out what a good agent does anyway, and one-off fixes like a single rename or the wording of a comment.
-- The files above don't already say it. When a rule was there but wasn't followed, suggest a change only if its wording is the reason.
-
-## Where each one goes
-
-- **One of the developer's own skills:** how to do one kind of work in any project, like writing TypeScript.
-- **The global \`AGENTS.md\`:** how the developer likes to work, whatever the language or project.
-- **The project's \`AGENTS.md\`:** a decision, rule, or gotcha that only matters in this project and isn't written down yet.
-
-Never suggest a change to any other skill, because updates overwrite those. For a skill or the global file, take out every detail of the project, so the rule makes sense to someone who never saw it.
-
-These files load into later sessions, so every line has a cost. Reword, merge, or remove an existing rule when that works, and add a new one only when nothing there is close. Match the wording and format of the rules around it.
-
-## What to report
-
-List every suggestion that passes, with the most useful first. Don't merge separate lessons into one, and don't pad the list. For each, give:
-
-- **What happened:** one or two plain sentences, with the developer's own words when they help.
-- **Where:** the file's full path and the section.
-- **Change:** the exact new text. For a change to an existing rule, give the exact old text too.
-
-If nothing is worth saving, reply with only "Nothing worth saving."
-`
-}
-
-/** Builds the instructions for Pi itself, which stay out of sight. */
-const buildInstructions = (briefPath: string, ctx: ExtensionContext) => {
-  const model = ctx.model ? `, \`model: "${ctx.model.provider}/${ctx.model.id}"\`` : ""
-
-  return `Run \`/learn\`: look back over this session for preferences worth saving. I pick what gets saved, so don't write anything before I answer.
-
-1. Start one \`delegate\` subagent with \`async: false\`, \`context: "fresh"\`${model}, and exactly this task: "Read ${briefPath} and do what it says." Wait for its report. If it fails for good, tell me and stop there.
-2. If nothing is worth saving, say so in one short line and stop there.
-3. Otherwise, ask me which ones to keep with \`ask_user_question\`, using multi-select. I can't see the report, so each option has to stand alone. A question holds two to four options, so split them over as many questions as it takes. When there's only one suggestion, add a "Skip it" option.
-   - **Label:** its number and a few words.
-   - **Description:** what happened in one sentence, which file and section it goes in, and the complete new text, word for word. For a rule that gets reworded, name it by its first few words and say what changes. For one that gets merged or removed, include its full old text.
-4. Write only the ones I pick, with any changes I ask for. Then list what you changed, one line each. Don't commit.`
-}
 
 const isLearnMessage = (entry: SessionEntry) =>
   entry.type === "custom_message" && entry.customType === LEARN_MESSAGE_TYPE
@@ -126,7 +77,7 @@ export const countNewTokens = (entries: SessionEntry[]): number => {
 
 const toText = (content: string | readonly { type: string; text?: string }[]) => {
   if (typeof content === "string") return content
-  return content.flatMap(({ type, text }) => (type === "text" && text ? [text] : [])).join("\n")
+  return content.flatMap((block) => (block.type === "text" && block.text ? [block.text] : [])).join("\n")
 }
 
 /** Swaps the skill text that Pi puts in a message for the command that loaded it. */
@@ -142,9 +93,11 @@ const formatEntry = (entry: SessionEntry): string[] => {
   const { message } = entry
   if (message.role === "user") return toTagged("developer", collapseSkill(toText(message.content)))
   if (message.role === "assistant") return toTagged("agent", toText(message.content))
-  if (message.role === "toolResult" && message.toolName === "ask_user_question")
-    return toTagged("developer-answers", toText(message.content))
-  return []
+  if (message.role !== "toolResult") return []
+
+  const text = toText(message.content)
+  const isAnswer = message.toolName === "ask_user_question" || (message.toolName === "subagent" && isPicksResult(text))
+  return isAnswer ? toTagged("developer-answers", text) : []
 }
 
 /**
@@ -157,7 +110,8 @@ export const buildConversation = (entries: SessionEntry[]): string => {
   return newEntries.flatMap(formatEntry).join("\n\n")
 }
 
-const startLearn = async (pi: ExtensionAPI, ctx: ExtensionContext) => {
+/** Returns the paths of the `/learn` it started, or `undefined` when there's nothing to look back over. */
+const startLearn = async (pi: ExtensionAPI, ctx: ExtensionContext): Promise<LearnPaths | undefined> => {
   const conversation = buildConversation(ctx.sessionManager.getBranch())
   if (!conversation) {
     ctx.ui.notify("Nothing new since the last /learn", "info")
@@ -165,31 +119,65 @@ const startLearn = async (pi: ExtensionAPI, ctx: ExtensionContext) => {
   }
 
   const dir = await mkdtemp(path.join(tmpdir(), "pi-learn-"))
-  const conversationPath = path.join(dir, "conversation.md")
-  const briefPath = path.join(dir, "brief.md")
-  const sessionFile = ctx.sessionManager.getSessionFile()
+  const paths: LearnPaths = {
+    briefPath: path.join(dir, "brief.md"),
+    conversationPath: path.join(dir, "conversation.md"),
+    suggestionsPath: path.join(dir, "suggestions.json"),
+    sessionFile: ctx.sessionManager.getSessionFile(),
+    projectDir: ctx.cwd,
+  }
   // oxlint-disable-next-line bunisms/prefer-bun-write - Pi runs extensions under Node
-  await writeFile(conversationPath, conversation)
+  await writeFile(paths.conversationPath, conversation)
   // oxlint-disable-next-line bunisms/prefer-bun-write - Pi runs extensions under Node
-  await writeFile(briefPath, buildBrief({ conversationPath, sessionFile, projectDir: ctx.cwd }))
+  await writeFile(paths.briefPath, buildBrief(paths))
 
   ctx.ui.notify("Looking back over the session for anything worth saving", "info")
   // This message also marks where the next `/learn` starts.
   pi.sendMessage(
-    { customType: LEARN_MESSAGE_TYPE, content: buildInstructions(briefPath, ctx), display: false },
+    { customType: LEARN_MESSAGE_TYPE, content: buildInstructions(paths.briefPath, ctx.model), display: false },
     { triggerTurn: true, deliverAs: "followUp" },
   )
+  return paths
 }
+
+const unfinishedDetailsSchema = type({
+  results: type({ detached: "true" }).or({ interrupted: "true" }).array().atLeastLength(1),
+})
+
+/** Checks for a subagent that was detached or paused, which `pi-subagents` doesn't report as an error. */
+const isUnfinished = (event: ToolResultEvent) => unfinishedDetailsSchema.allows(event.details)
+
+const isLearnResult = (event: ToolResultEvent, briefPath: string) => {
+  const { task } = event.input
+  return event.toolName === "subagent" && !event.isError && typeof task === "string" && task.includes(briefPath)
+}
+
+const pickSuggestions = async (ctx: ExtensionContext, suggestions: Suggestion[]) =>
+  ctx.ui.custom<Suggestion[]>(
+    // oxlint-disable-next-line max-params - Pi calls it with these four
+    (tui, theme, keybindings, done) => createChecklist({ tui, theme, keybindings }, suggestions, done),
+    { blocked: { kind: "question", message: "Pick what /learn saves" } },
+  )
+
+const toResult = (text: string): ToolResultEventResult => ({ content: [{ type: "text", text }] })
 
 const learnExtension = (pi: ExtensionAPI) => {
   let isRequested = false
+  /** The `/learn` whose suggestions haven't come in yet. */
+  let pendingLearn: { paths: LearnPaths; canRetry: boolean } | undefined
+
+  const runLearn = async (ctx: ExtensionContext) => {
+    const paths = await startLearn(pi, ctx)
+    // Keep the pending one when there's nothing new, because its subagent can still be run again.
+    if (paths) pendingLearn = { paths, canRetry: true }
+  }
 
   pi.registerCommand("learn", {
     description: "Suggest preferences from this session to save to a skill or AGENTS.md",
     handler: async (_args, ctx) => {
       if (ctx.mode !== "tui") return
       if (ctx.isIdle()) {
-        await startLearn(pi, ctx)
+        await runLearn(ctx)
         return
       }
       isRequested = true
@@ -205,7 +193,27 @@ const learnExtension = (pi: ExtensionAPI) => {
     if (!isRequested && countNewTokens(entries) < LEARN_TOKEN_LIMIT) return
 
     isRequested = false
-    await startLearn(pi, ctx)
+    await runLearn(ctx)
+  })
+
+  // Shows the checklist before Pi sees the subagent's result, and gives Pi the picks in its place.
+  pi.on("tool_result", async (event, ctx) => {
+    if (!pendingLearn || !isLearnResult(event, pendingLearn.paths.briefPath) || isUnfinished(event)) return
+    const { paths, canRetry } = pendingLearn
+    const { suggestionsPath } = paths
+
+    const suggestions = await loadSuggestions(suggestionsPath)
+    if (isErr(suggestions)) {
+      pendingLearn = { paths, canRetry: false }
+      // Keep what the subagent said, because it can explain why the file is missing.
+      const failureNote = buildFailureNote(messageChain(suggestions), canRetry)
+      return { content: [...event.content, { type: "text", text: failureNote }] }
+    }
+
+    pendingLearn = undefined
+    if (suggestions.length === 0) return toResult(NO_SUGGESTIONS_RESULT)
+    const picks = await pickSuggestions(ctx, suggestions)
+    return toResult(buildPicksResult(suggestions, picks, suggestionsPath))
   })
 }
 

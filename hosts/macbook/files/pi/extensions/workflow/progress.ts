@@ -5,9 +5,9 @@ import { scope } from "arktype"
 import type { Result } from "ts-explicit-errors"
 import { attempt, err, isErr } from "ts-explicit-errors"
 
+import { loadJson } from "#hosts/macbook/files/pi/extensions/shared/load-json.ts"
 import type { Entry, WorkflowConfig } from "#hosts/macbook/files/pi/extensions/workflow/config.ts"
 import { isLoop } from "#hosts/macbook/files/pi/extensions/workflow/config.ts"
-import { loadJson } from "#hosts/macbook/files/pi/extensions/workflow/load-json.ts"
 
 /** What has happened in a workflow. A stage it doesn't list isn't done. */
 export type Progress = typeof schemas.progress.infer

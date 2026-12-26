@@ -2,7 +2,7 @@ import type { ArkErrors, Traversal } from "arktype"
 import { type } from "arktype"
 import type { Result } from "ts-explicit-errors"
 
-import { loadJson } from "#hosts/macbook/files/pi/extensions/workflow/load-json.ts"
+import { loadJson } from "#hosts/macbook/files/pi/extensions/shared/load-json.ts"
 
 export interface WorkflowConfig {
   stages: Entry[]
