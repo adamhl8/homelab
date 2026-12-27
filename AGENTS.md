@@ -49,6 +49,9 @@
 - **Link each of our own Pi extensions as a file, not the `extensions/` folder,** because packages keep files in
   `~/.pi/agent/extensions` too. The `@earendil-works/*` dev dependencies are only for type checking, because Pi supplies
   those modules itself.
+- **`separator.ts` is also listed under `extensions` in `settings.json`, so that it loads before everything else.** Pi shows
+  widgets in the order they were set, and the line has to be above all of them. Pi loads the extensions listed there first,
+  and doesn't load them again from the folder.
 - **Add a Pi package with `pi install`, which lists it under `packages` in the linked `settings.json`.** Pi installs a
   missing package at startup, and tsinfra runs `pi update --extensions` on every apply to update them.
 - **Subagents come from the `pi-subagents` package, and its settings are in two files.** `subagents` in `settings.json`
