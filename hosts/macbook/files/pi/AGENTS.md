@@ -62,6 +62,9 @@ Personal guidance for Pi across all projects.
   wait for my go-ahead.
 - **When a reply would end with two or more decisions for me, ask them with `ask_user_question`
   instead.** This includes questions that come up at the end of a long task.
+- **Put anything I need to read in the final reply of a turn, never in the same message as a tool call,** including
+  `ask_user_question`. Claude's API cuts longer text before a tool call down to a short summary, so I never see the rest.
+  When the questions need an explanation, end the reply with them as text instead of opening the dialog.
 - **Subagents run on the same model as the session that spawns them, unless I explicitly say
   otherwise.** Pass the session's model explicitly on every dispatch, because an agent type's own
   default model can override inheritance. This overrides any skill's model-selection guidance,
