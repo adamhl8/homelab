@@ -10,25 +10,6 @@ Go through skills on their own, separately from the packages. Add the picks thro
   program, checks for updates every day, and adds files to each project. To try only its checker, run
   `npx impeccable detect <url>`. Compare `piSkills` with the npm package, `@herbertgao/pi-impeccable`.
 
-### Review skills
-
-Compare what's out there for reviewing code. `/parallel-review` from `pi-subagents` is what's on now. It found all six
-planted bugs in a small test project.
-
-- **In `pi-subagents` already, but turned off:** `/review-loop`, `/parallel-cleanup`, and `/council`, which is for decisions
-  rather than code changes. Turn one on in
-  `settings.json`, the way `/parallel-review` is.
-- [`@nicknisi/pi-llm-council`](https://www.npmjs.com/package/@nicknisi/pi-llm-council): several models review the same
-  change separately and score it, with `/council review`. It adds two tools and a skill. Its default models include
-  OpenAI's and Google's, which would be billed to the API keys in `config.fish`, so set `review.models` first.
-- [`mattpocock/skills`](https://github.com/mattpocock/skills) has a `code-review` skill.
-- [`earendil-works/pi-review`](https://github.com/earendil-works/pi-review): `/review` from the makers of Pi, with one
-  reviewer in the current session.
-- [`bug-hunter`](https://github.com/codexstar69/bug-hunter): one agent finds bugs, one argues against them, one decides.
-- [`pi-review-loop`](https://github.com/nicobailon/pi-review-loop): Pi reviews its own work in the current session, again and
-  again, until it finds nothing more. Its last release was in April.
-- Claude Code's `/code-review` is the one to compare them against.
-
 ## Come back to: sessions from another device
 
 Find a way to open or resume the Pi sessions running on the MacBook from another device.

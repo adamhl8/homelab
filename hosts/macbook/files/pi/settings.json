@@ -4,7 +4,7 @@
     "npm:@gotgenes/pi-anthropic-auth",
     {
       "source": "npm:pi-subagents",
-      "prompts": ["prompts/parallel-review.md"],
+      "prompts": [],
       "skills": []
     },
     "npm:pi-tasklist",

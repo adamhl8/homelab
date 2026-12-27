@@ -53,7 +53,7 @@ stages:
             use: ["/cleanup-comments what this sub-piece changed"]
 
       - name: Piece review
-        use: ["/parallel-review everything since the piece's starting commit, compared with plan.md"]
+        use: ["code-review everything since the piece's starting commit, compared with plan.md"]
         prompt: |
           Review the whole piece, including how its sub-pieces fit together. Then fix the findings I agree with.
 
