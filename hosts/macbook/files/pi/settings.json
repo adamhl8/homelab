@@ -2,7 +2,6 @@
   "lastChangelogVersion": "1.12.0",
   "packages": [
     "npm:@gotgenes/pi-anthropic-auth",
-    "git:github.com/obra/superpowers",
     {
       "source": "npm:pi-subagents",
       "prompts": ["prompts/parallel-review.md"],

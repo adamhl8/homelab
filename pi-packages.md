@@ -4,7 +4,7 @@ Go through skills on their own, separately from the packages. Add the picks thro
 
 - [`mattpocock/skills`](https://github.com/mattpocock/skills) has about 40 engineering skills, to pick from one by one.
   `retro` is close to our own `/learn`, and `improve-codebase-architecture` looks for structure problems. Check which
-  other skills each one needs, and whether it overlaps with superpowers.
+  other skills each one needs.
 - [`impeccable`](https://github.com/pbakaus/impeccable) critiques, audits, and polishes web pages, and works best on ones that
   already exist. It started out from `frontend-design`, so decide whether it replaces that skill. It downloads its own
   program, checks for updates every day, and adds files to each project. To try only its checker, run

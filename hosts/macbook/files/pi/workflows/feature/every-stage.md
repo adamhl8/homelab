@@ -29,6 +29,3 @@ Reviews:
   `plan.md` and what to compare with, and tell them not to change anything in the project.
 - Check each finding yourself before you believe it.
 - Show me the findings on code before you fix anything.
-
-These stages take the place of these Superpowers skills, so don't use them: `writing-plans`, `executing-plans`,
-`subagent-driven-development`, `requesting-code-review`, and `finishing-a-development-branch`.

@@ -58,8 +58,8 @@
   sets up the agents, and `subagents.json`, linked as the extension's `config.json`, sets up the extension itself.
 - **`disableBuiltins` turns off every built-in subagent except the ones with an entry under `agentOverrides`.** An entry
   needs at least one field, so an agent kept as it is has `"disabled": false`.
-- **`delegate` is the general-purpose subagent, and what superpowers' `general-purpose` dispatches use.** Built-in
-  subagents skip the global `AGENTS.md` and the skills list by default, so the settings turn those on.
+- **`delegate` is the general-purpose subagent.** Built-in subagents skip the global `AGENTS.md` and the skills list by
+  default, so the settings turn those on.
 - **Subagents load only the extensions in `subagents.defaultExtensions`, so decide for each new Pi package whether to add
   it there.** The entries are paths to the files under `pi.extensions` in the package's `package.json`. An
   agent with a fixed tool list also needs the package's tools in that list.

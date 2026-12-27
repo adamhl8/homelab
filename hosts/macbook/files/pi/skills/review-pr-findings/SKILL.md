@@ -10,7 +10,6 @@ Triage every finding on the PR I name, and decide whether each one is valid and 
 This is read-only.
 Don't edit code, reply on GitHub, or resolve threads unless asked.
 
-**REQUIRED BACKGROUND:** superpowers:receiving-code-review.
 A reviewer's confidence is not evidence, and neither is two reviewers agreeing.
 
 ## 1. Gather

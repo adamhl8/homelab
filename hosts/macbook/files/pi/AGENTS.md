@@ -29,10 +29,6 @@ Personal guidance for Pi across all projects.
   follow its rules for WIP commits and for combining them.
 - **Commits are a subject line only.** No body, no Co-Authored-By line, no session trailers.
   This overrides any harness attribution reminder.
-- **Superpowers specs and plans are uncommitted working files.** Keep them in
-  `docs/superpowers/specs/` and `docs/superpowers/plans/` where the skills expect them, but never
-  `git add` or commit them, even when a skill says to. The global gitignore excludes that path.
-  During a `/workflow`, the plan goes in the run's folder instead.
 - **Keep lasting project knowledge in the project's `AGENTS.md`, not auto memory,** which is off.
   When a decision, convention, or gotcha comes up that a later session needs and the docs and
   code don't make obvious, add it to `AGENTS.md`, creating it if it's missing. File it under the
@@ -67,8 +63,7 @@ Personal guidance for Pi across all projects.
   When the questions need an explanation, end the reply with them as text instead of opening the dialog.
 - **Subagents run on the same model as the session that spawns them, unless I explicitly say
   otherwise.** Pass the session's model explicitly on every dispatch, because an agent type's own
-  default model can override inheritance. This overrides any skill's model-selection guidance,
-  such as the superpowers tiers that pick cheaper models per task.
+  default model can override inheritance. This overrides any skill's model-selection guidance.
 - **When a subagent dies on an API error (429/500/529), rerun or resume it as originally
   spawned** (same prompt, same model) and wait for it to finish before presenting conclusions.
   Never narrow its brief, swap its model, or quietly do its work yourself. Report the attempt
