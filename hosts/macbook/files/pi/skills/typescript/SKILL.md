@@ -96,7 +96,7 @@ Do not use try/catch unless you have to. This is what `attempt()` is for. The ex
 - When the body of an `if` statement is a single statement, don't use braces. Keep it on the same line as the `if` when it fits. When the formatter wraps it onto the next line, it still gets no braces. Use braces only when the statement itself spans multiple lines.
 - More generally, any statement that can be cleanly written on a single line should be written on a single line (arrow functions, `else`, etc).
 - Give a value that carries meaning a named constant in `SCREAMING_SNAKE_CASE` at the module level: `MESSAGE_TEXT_LIMIT`, `TEMPLATES_DIR`. Obvious literals can stay inline, such as `retry: 2` or `slice(0, -1)`.
-- Name a constant only for the program's own wording, like an error message or a prompt. Text matched in another tool's output, like sudo's `incorrect password attempt`, goes inline where it's matched, with a comment that says what it matches and any locale or wording caveat. The constants then read as "what we say".
+- Name a constant for the program's own wording, like an error message or a prompt. Text matched in another tool's output, like sudo's `incorrect password attempt`, goes inline where it's matched, with a comment that says what it matches and any locale or wording caveat. Give matched text a constant only when it's used in more than one place, or when it's unreadable without a name, like an escape code.
 - Define regexes as module-level constants and use the `v` flag: `const WHITESPACE = /\s/v`
 - Use kebab-case file names.
 - Name a boolean so it reads as the answer to a yes-or-no question. Usually that's an `is` or `has` prefix (`isProd`, `hasRequiredRole`), but naming what the answer is about can be clearer: `checkPassed`.
