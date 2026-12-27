@@ -73,6 +73,9 @@ Personal guidance for Pi across all projects.
   spawned** (same prompt, same model) and wait for it to finish before presenting conclusions.
   Never narrow its brief, swap its model, or quietly do its work yourself. Report the attempt
   count and the error honestly.
+- **Give a review subagent a limit of a few minutes on experiments, and run it in the background.**
+  Tell it to report a rare failure it can't explain instead of rerunning tests to find the cause.
+  When a long one blocks the session, I can't tell it from a stuck one.
 - **Trust Drizzle codegen for migrations.** On any schema change run `db:generate` first, inspect
   the generated SQL, and ship it if it's right. Hand-edit only when the output is genuinely wrong,
   and pair any hand-edit with extensive testing (local migrate, integration test, end-to-end
