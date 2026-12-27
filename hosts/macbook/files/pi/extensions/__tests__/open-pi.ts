@@ -54,10 +54,14 @@ export const openPi = async (options: PiOptions) => {
     // Switch between two widths, so that the terminal never gets too narrow for the text.
     columns = columns === COLUMNS ? COLUMNS - 1 : COLUMNS
     pi.terminal?.resize(columns, ROWS)
+    // Start at the last time Pi cleared the screen, because the end of an earlier drawing can come before it.
+    const getLastDrawing = () => output.split(CLEAR_SCREEN).at(-1) ?? ""
     // Wait for the top of the screen too, because an earlier change to the footer can still arrive.
-    await waitFor(READY_TEXT)
-    await waitFor(FOOTER_TEXT)
-    return output
+    await waitUntil(() => {
+      const text = stripANSI(getLastDrawing())
+      return text.includes(READY_TEXT) && text.includes(FOOTER_TEXT)
+    })
+    return getLastDrawing()
   }
 
   const write = (text: string) => {
@@ -77,9 +81,7 @@ export const openPi = async (options: PiOptions) => {
     },
     readRows: async () => {
       const screen = await redraw()
-      // Start at the last time Pi cleared the screen, because the end of an earlier drawing can come before it.
-      const lastDrawing = screen.split(CLEAR_SCREEN).at(-1) ?? ""
-      return { columns, rows: lastDrawing.split(ROW_START) }
+      return { columns, rows: screen.split(ROW_START) }
     },
     write,
     send: (message: string) => {
