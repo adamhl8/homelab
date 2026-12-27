@@ -22,11 +22,9 @@ Personal guidance for Pi across all projects.
 - **Put a git worktree in the `.worktrees` folder beside the project,** at
   `../.worktrees/<project>/<branch>` from the main checkout. Zed creates its own there too.
 - **Never commit, push, or open a PR unless asked.** I review and commit changes myself. When a
-  skill's step says to commit, skip it and leave the changes uncommitted, except in skills that
-  rely on per-task commits (for per-task review or recovery). Before starting one of those, ask
-  whether it may commit on the current branch for that run. Temporary WIP commits that set work
-  aside are fine, as long as they're undone in the same step and reported. During a `/workflow`,
-  follow its rules for WIP commits and for combining them.
+  skill's step says to commit, skip it and leave the changes uncommitted. Temporary WIP commits
+  that set work aside are fine, as long as they're undone in the same step and reported. During a
+  `/workflow`, follow its rules for WIP commits and for combining them.
 - **Commits are a subject line only.** No body, no Co-Authored-By line, no session trailers.
   This overrides any harness attribution reminder.
 - **Keep lasting project knowledge in the project's `AGENTS.md`, not auto memory,** which is off.
