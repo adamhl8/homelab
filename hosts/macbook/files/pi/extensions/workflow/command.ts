@@ -3,23 +3,19 @@ import type { Result } from "ts-explicit-errors"
 import { err, filterMap, isErr } from "ts-explicit-errors"
 
 import { formatError } from "#hosts/macbook/files/pi/extensions/shared/format-error.ts"
-import type { WorkflowSession } from "#hosts/macbook/files/pi/extensions/workflow/attached-workflow.ts"
-import {
-  attachWorkflow,
-  detachWorkflow,
-  loadAttachedWorkflow,
-} from "#hosts/macbook/files/pi/extensions/workflow/attached-workflow.ts"
+import type { WorkflowSession } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
+import { attachRun, detachRun, loadAttachedRun } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
 import type { WorkflowConfig } from "#hosts/macbook/files/pi/extensions/workflow/config.ts"
 import { listStages, loadWorkflowConfig } from "#hosts/macbook/files/pi/extensions/workflow/config.ts"
 import { findInstructions } from "#hosts/macbook/files/pi/extensions/workflow/instructions.ts"
-import type { UnfinishedWorkflow } from "#hosts/macbook/files/pi/extensions/workflow/saved-workflows.ts"
+import type { UnfinishedRun } from "#hosts/macbook/files/pi/extensions/workflow/saved-runs.ts"
 import {
-  createWorkflow,
+  createRun,
   isUnfinished,
-  listWorkflowNames,
-  loadWorkflow,
-  toWorkflowName,
-} from "#hosts/macbook/files/pi/extensions/workflow/saved-workflows.ts"
+  listRunNames,
+  loadRun,
+  toRunName,
+} from "#hosts/macbook/files/pi/extensions/workflow/saved-runs.ts"
 import { startProgress } from "#hosts/macbook/files/pi/extensions/workflow/stage-list-changes.ts"
 
 const USAGE = "Use /workflow start <name>, /workflow resume [name], or /workflow stop."
@@ -51,47 +47,47 @@ const start: Subcommand = async (session, input): Promise<Result> => {
   }
   const config = await loadWorkflowConfig()
   if (isErr(config)) return config
-  const name = toWorkflowName(input)
+  const name = toRunName(input)
   if (isErr(name)) return name
 
-  const workflowNames = await listWorkflowNames(ctx.cwd)
-  if (workflowNames.includes(name))
+  const runNames = await listRunNames(ctx.cwd)
+  if (runNames.includes(name))
     return err(`'${name}' already exists, use another name or /workflow resume ${name}`, undefined)
-  const createResult = await createWorkflow(ctx.cwd, name, startProgress(config))
+  const createResult = await createRun(ctx.cwd, name, startProgress(config))
   if (isErr(createResult)) return createResult
 
-  attachWorkflow(pi, name)
+  attachRun(pi, name)
   warnAboutMissingInstructions(session, config)
   ctx.ui.notify(`Started ${name}.`, "info")
 }
 
-const findNamedWorkflow = async (ctx: ExtensionContext, input: string): Promise<Result<UnfinishedWorkflow>> => {
-  const name = toWorkflowName(input)
+const findNamedRun = async (ctx: ExtensionContext, input: string): Promise<Result<UnfinishedRun>> => {
+  const name = toRunName(input)
   if (isErr(name)) return name
-  const workflowNames = await listWorkflowNames(ctx.cwd)
-  if (!workflowNames.includes(name)) return err(`there's no workflow named '${name}' here`, undefined)
+  const runNames = await listRunNames(ctx.cwd)
+  if (!runNames.includes(name)) return err(`there's no run named '${name}' here`, undefined)
 
-  const workflow = await loadWorkflow(ctx.cwd, name)
-  if (isErr(workflow)) return workflow
-  if (!isUnfinished(workflow)) return err(`'${name}' is already finished`, undefined)
-  return workflow
+  const run = await loadRun(ctx.cwd, name)
+  if (isErr(run)) return run
+  if (!isUnfinished(run)) return err(`'${name}' is already finished`, undefined)
+  return run
 }
 
-const chooseWorkflow = async (ctx: ExtensionContext): Promise<UnfinishedWorkflow | undefined> => {
-  const workflowNames = await listWorkflowNames(ctx.cwd)
-  const { values: workflows, errors = [] } = await filterMap(workflowNames, async (name) => {
-    const workflow = await loadWorkflow(ctx.cwd, name)
-    if (isErr(workflow)) return workflow
-    return isUnfinished(workflow) ? workflow : undefined
+const chooseRun = async (ctx: ExtensionContext): Promise<UnfinishedRun | undefined> => {
+  const runNames = await listRunNames(ctx.cwd)
+  const { values: runs, errors = [] } = await filterMap(runNames, async (name) => {
+    const run = await loadRun(ctx.cwd, name)
+    if (isErr(run)) return run
+    return isUnfinished(run) ? run : undefined
   })
   for (const error of errors) ctx.ui.notify(formatError(error), "warning")
-  if (workflows.length === 0 && errors.length === 0)
-    ctx.ui.notify("There's no unfinished workflow here. Use /workflow start <name> to start one.", "info")
-  if (workflows.length <= 1) return workflows[0]
+  if (runs.length === 0 && errors.length === 0)
+    ctx.ui.notify("There's no unfinished run here. Use /workflow start <name> to start one.", "info")
+  if (runs.length <= 1) return runs[0]
 
-  const choices = workflows.map(({ name, currentStage }) => `${name} (${currentStage.label})`)
-  const choice = await ctx.ui.select("Which workflow?", choices)
-  return workflows.find((_workflow, index) => choices[index] === choice)
+  const choices = runs.map(({ name, currentStage }) => `${name} (${currentStage.label})`)
+  const choice = await ctx.ui.select("Which run?", choices)
+  return runs.find((_run, index) => choices[index] === choice)
 }
 
 const resume: Subcommand = async (session, input): Promise<Result> => {
@@ -99,26 +95,26 @@ const resume: Subcommand = async (session, input): Promise<Result> => {
   const config = await loadWorkflowConfig()
   if (isErr(config)) return config
 
-  const workflow = input ? await findNamedWorkflow(ctx, input) : await chooseWorkflow(ctx)
-  if (isErr(workflow)) return workflow
-  if (!workflow) return
+  const run = input ? await findNamedRun(ctx, input) : await chooseRun(ctx)
+  if (isErr(run)) return run
+  if (!run) return
 
-  attachWorkflow(pi, workflow.name)
+  attachRun(pi, run.name)
   warnAboutMissingInstructions(session, config)
-  ctx.ui.notify(`Resumed ${workflow.name} at ${workflow.currentStage.label}.`, "info")
+  ctx.ui.notify(`Resumed ${run.name} at ${run.currentStage.label}.`, "info")
 }
 
 const stop: Subcommand = async (session): Promise<Result> => {
   const { pi, ctx } = session
-  const workflow = await loadAttachedWorkflow(ctx)
-  if (!workflow) {
-    ctx.ui.notify("This session isn't on a workflow.", "info")
+  const run = await loadAttachedRun(ctx)
+  if (!run) {
+    ctx.ui.notify("This session isn't on a workflow run.", "info")
     return
   }
 
   // Stop one that can't be loaded too, so it can't get in the way.
-  detachWorkflow(pi)
-  ctx.ui.notify(isErr(workflow) ? "Stopped the workflow." : `Stopped ${workflow.name}.`, "info")
+  detachRun(pi)
+  ctx.ui.notify(isErr(run) ? "Stopped the run." : `Stopped ${run.name}.`, "info")
 }
 
 const SUBCOMMANDS = new Map<string, Subcommand>([

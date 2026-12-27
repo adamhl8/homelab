@@ -1,10 +1,7 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent"
 
 import { addMissingTexts, saveMissingTexts } from "#hosts/macbook/files/pi/extensions/workflow/added-texts.ts"
-import {
-  loadAttachedWorkflow,
-  syncWorkflowTool,
-} from "#hosts/macbook/files/pi/extensions/workflow/attached-workflow.ts"
+import { loadAttachedRun, syncWorkflowTool } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
 import { registerWorkflowCommand } from "#hosts/macbook/files/pi/extensions/workflow/command.ts"
 import { createDisplay } from "#hosts/macbook/files/pi/extensions/workflow/display.ts"
 import { registerWorkflowTool } from "#hosts/macbook/files/pi/extensions/workflow/tool.ts"
@@ -13,9 +10,9 @@ const workflowExtension = (pi: ExtensionAPI) => {
   const display = createDisplay()
 
   const updateToolAndDisplay = async (ctx: ExtensionContext) => {
-    const workflow = await loadAttachedWorkflow(ctx)
-    syncWorkflowTool(pi, workflow)
-    display.update(workflow)
+    const run = await loadAttachedRun(ctx)
+    syncWorkflowTool(pi, run)
+    display.update(run)
   }
 
   registerWorkflowTool(pi)

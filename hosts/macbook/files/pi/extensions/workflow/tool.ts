@@ -3,19 +3,19 @@ import type { Result } from "ts-explicit-errors"
 import { err, isErr, messageChain } from "ts-explicit-errors"
 
 import { formatError } from "#hosts/macbook/files/pi/extensions/shared/format-error.ts"
-import type { WorkflowSession } from "#hosts/macbook/files/pi/extensions/workflow/attached-workflow.ts"
+import type { WorkflowSession } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
 import {
-  detachWorkflow,
-  loadAttachedWorkflow,
+  detachRun,
+  loadAttachedRun,
   WORKFLOW_TOOL_NAME,
-} from "#hosts/macbook/files/pi/extensions/workflow/attached-workflow.ts"
+} from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
 import { loadWorkflowConfig } from "#hosts/macbook/files/pi/extensions/workflow/config.ts"
 import type { Progress } from "#hosts/macbook/files/pi/extensions/workflow/progress.ts"
-import { saveProgress } from "#hosts/macbook/files/pi/extensions/workflow/saved-workflows.ts"
+import { saveProgress } from "#hosts/macbook/files/pi/extensions/workflow/saved-runs.ts"
 import {
   addItems,
   addStage,
-  finishWorkflow,
+  finishRun,
   goToStage,
   removeItem,
   removeStage,
@@ -46,7 +46,7 @@ type WorkflowChange = Exclude<WorkflowCall, { action: "list" }>
 const changeProgress = async (progress: Progress, change: WorkflowChange): Promise<Result<Progress>> => {
   if (change.action === "go") return goToStage(progress, change)
   if (change.action === "rename") return renameItem(progress, change)
-  if (change.action === "finish") return finishWorkflow(progress, change)
+  if (change.action === "finish") return finishRun(progress, change)
   if (change.action === "remove")
     return "item" in change ? removeItem(progress, change.item) : removeStage(progress, change.stage)
 
@@ -64,14 +64,14 @@ const describeChange = (change: Exclude<WorkflowChange, { action: "go" | "finish
 
 const handleCall = async (session: WorkflowSession, call: WorkflowCall): Promise<Result<string>> => {
   const { pi, ctx } = session
-  const workflow = await loadAttachedWorkflow(ctx)
-  if (isErr(workflow)) return workflow
-  if (!workflow) return err("the workflow is already finished", undefined)
-  const { name, dir, currentStage } = workflow
-  const stageList = formatStageList(workflow.progress)
+  const run = await loadAttachedRun(ctx)
+  if (isErr(run)) return run
+  if (!run) return err("the run is already finished", undefined)
+  const { name, dir, currentStage } = run
+  const stageList = formatStageList(run.progress)
   if (call.action === "list") return stageList
 
-  const progress = await changeProgress(workflow.progress, call)
+  const progress = await changeProgress(run.progress, call)
   if (isErr(progress)) return err(`${messageChain(progress)}\n\n${stageList}`, undefined)
   const saveResult = await saveProgress(dir, progress)
   if (isErr(saveResult)) return saveResult
@@ -79,8 +79,8 @@ const handleCall = async (session: WorkflowSession, call: WorkflowCall): Promise
   if (call.action === "go")
     return call.stage === currentStage.label ? `Already at ${call.stage}.` : `Now at ${call.stage}.`
   if (call.action === "finish") {
-    // Take the session off the workflow, because its folder can be deleted now.
-    detachWorkflow(pi)
+    // Take the session off the run, because its folder can be deleted now.
+    detachRun(pi)
     return `Finished ${name}.`
   }
   // Give the whole list again, because a change can move the numbers.

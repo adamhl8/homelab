@@ -72,7 +72,7 @@ export const goToStage = (progress: Progress, target: { stage: string; skipped?:
   return changedProgress
 }
 
-export const finishWorkflow = (progress: Progress, options: { skipped?: boolean }): Progress => {
+export const finishRun = (progress: Progress, options: { skipped?: boolean }): Progress => {
   const changedProgress = structuredClone(progress)
   leaveCurrentStage(changedProgress, !options.skipped)
   return changedProgress

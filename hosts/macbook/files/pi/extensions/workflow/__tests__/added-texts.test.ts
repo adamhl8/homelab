@@ -170,11 +170,11 @@ describe("adding the texts", () => {
     })
 
     expect(requests.at(-1)?.at(-2)).toStartWith(
-      "The user has to fix this before the workflow can go on: failed to load the workflow 'one' -> failed to validate the progress at ",
+      "The user has to fix this before the workflow can go on: failed to load the run 'one' -> failed to validate the progress at ",
     )
   })
 
-  it("should add nothing to a session that was never on a workflow", async () => {
+  it("should add nothing to a session that was never on a run", async () => {
     const { getRequests } = await createTextProject()
 
     expect(await getRequests(["Hi", "/add-note", "/workflow stop", "/workflow resume", "Bye"])).toStrictEqual([
@@ -185,7 +185,7 @@ describe("adding the texts", () => {
 })
 
 describe("stopping", () => {
-  it("should say so once, and add both texts again when the workflow is resumed", async () => {
+  it("should say so once, and add both texts again when the run is resumed", async () => {
     const { getShortRequests } = await createTextProject()
     const requests = await getShortRequests([
       "/workflow start one",
@@ -200,7 +200,7 @@ describe("stopping", () => {
   })
 
   it.each([
-    ["the agent finishes the workflow", call("workflow", { action: "finish" }), ["Finished one."]],
+    ["the agent finishes the run", call("workflow", { action: "finish" }), ["Finished one."]],
     ["the user stops it during a reply", typeMessage("/workflow stop"), ["Typed it."]],
   ])("should say so before the next request when %s", async (_case, toolCall, results) => {
     const { getShortRequests } = await createTextProject()
@@ -209,7 +209,7 @@ describe("stopping", () => {
     expect(requests.at(-1)).toStrictEqual(["[prompt]", "[Plan]", "Hi", ...results, "[stop]"])
   })
 
-  it("should say so when another session finishes the workflow", async () => {
+  it("should say so when another session finishes the run", async () => {
     const { getShortRequests, writeProgress } = await createTextProject()
     const requests = await getShortRequests(["/workflow start one", "Hi", "Bye"], {
       replies: [
@@ -223,7 +223,7 @@ describe("stopping", () => {
     expect(requests.at(-1)).toStrictEqual(["[prompt]", "[Plan]", "Hi", "Done.", "[stop]", "Bye"])
   })
 
-  it("should add both texts again when the user switches to another workflow", async () => {
+  it("should add both texts again when the user switches to another run", async () => {
     const { getRequests, writeConfig } = await createProject()
     await writeConfig(STAGES, "Ask me first.")
     const requests = await getRequests(["/workflow start one", "/workflow start two", "Hi"])

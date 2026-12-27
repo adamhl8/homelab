@@ -16,22 +16,22 @@ const todo = (name: string) => ({ name, done: false, current: false })
 const done = (name: string) => ({ name, done: true, current: false })
 const current = (name: string) => ({ name, done: false, current: true })
 
-const toWorkflow = (stages: ListEntry[]) => {
+const toRun = (stages: ListEntry[]) => {
   const progress = { stages }
   const currentStage = findCurrentStage(progress)
-  if (!currentStage) throw new Error("the workflow is finished")
+  if (!currentStage) throw new Error("the run is finished")
   return { name: "one", dir: "/project/.workflow/one", progress, currentStage }
 }
 
 const show = (stages: ListEntry[], width = WIDE) => {
-  const lines = formatDisplay(toWorkflow(stages), PLAIN, width)
+  const lines = formatDisplay(toRun(stages), PLAIN, width)
   return `\n${lines.map((line) => stripVTControlCharacters(line).trimEnd()).join("\n")}\n`
 }
 
 const buildPiece = (title: string, stages: ListEntry[]) => ({ title, stages })
 
 describe("formatDisplay", () => {
-  it("should show nothing without a workflow", () => {
+  it("should show nothing without a run", () => {
     expect(formatDisplay(undefined, PLAIN, WIDE)).toStrictEqual([])
   })
 
@@ -145,19 +145,19 @@ describe("formatDisplay", () => {
   })
 
   it("should give each mark its color", () => {
-    const workflow = toWorkflow([done("A"), todo("B"), current("C"), todo("D"), { forEach: "piece", items: [] }])
+    const run = toRun([done("A"), todo("B"), current("C"), todo("D"), { forEach: "piece", items: [] }])
 
-    expect(formatDisplay(workflow, TAGGED, WIDE)).toStrictEqual([
+    expect(formatDisplay(run, TAGGED, WIDE)).toStrictEqual([
       "<accent>▌</> *one*  <success>✓</> <muted>A</>  <warning>–</> <warning>B</>  <accent>●</> <accent>*C*</>  <dim>○</> <dim>D</>  <dim>○</> <dim>piece</>",
     ])
   })
 
   it("should color an item's label and what's around a loop's items", () => {
-    const workflow = toWorkflow([{ forEach: "piece", items: [buildPiece("Read", [current("Build")])] }])
+    const run = toRun([{ forEach: "piece", items: [buildPiece("Read", [current("Build")])] }])
 
-    const [workflowLine, itemLine] = formatDisplay(workflow, TAGGED, WIDE)
+    const [runLine, itemLine] = formatDisplay(run, TAGGED, WIDE)
 
-    expect(workflowLine).toEndWith("  <muted>▸ piece (</><accent>●</> <accent>*1*</><muted>)</>")
+    expect(runLine).toEndWith("  <muted>▸ piece (</><accent>●</> <accent>*1*</><muted>)</>")
     expect(itemLine).toStartWith("<accent>▌</> <accent>1</>  Read  ")
   })
 
@@ -200,11 +200,11 @@ describe("formatDisplay", () => {
       buildPiece("Read the output", [current("Build"), todo("Commit")]),
       buildPiece("Show the output", [todo("Build")]),
     ]
-    const workflow = toWorkflow([done("Plan"), { forEach: "piece", items: pieces }, todo("Final review")])
+    const run = toRun([done("Plan"), { forEach: "piece", items: pieces }, todo("Final review")])
     const widths = Array.from({ length: 80 }, (_width, index) => index + 10)
     const error = err("failed to load it", undefined)
     const tooNarrow = widths.filter((width) => {
-      const lines = [...formatDisplay(workflow, PLAIN, width), ...formatDisplay(error, PLAIN, width)]
+      const lines = [...formatDisplay(run, PLAIN, width), ...formatDisplay(error, PLAIN, width)]
       return lines.some((line) => visibleWidth(line) > width)
     })
 

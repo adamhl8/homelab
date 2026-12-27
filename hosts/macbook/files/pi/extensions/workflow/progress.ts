@@ -1,6 +1,6 @@
 import { scope } from "arktype"
 
-/** A workflow's own list of stages. The workflow is finished when none of them is the current one. */
+/** A run's own list of stages. The run is finished when none of them is the current one. */
 export type Progress = typeof schemas.progress.infer
 
 export type ListEntry = ListedStage | ListedLoop

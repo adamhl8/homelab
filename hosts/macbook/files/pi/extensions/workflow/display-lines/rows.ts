@@ -1,11 +1,11 @@
 import type { Item, ListedStage, ListEntry } from "#hosts/macbook/files/pi/extensions/workflow/progress.ts"
-import type { UnfinishedWorkflow } from "#hosts/macbook/files/pi/extensions/workflow/saved-workflows.ts"
+import type { UnfinishedRun } from "#hosts/macbook/files/pi/extensions/workflow/saved-runs.ts"
 import type { Place } from "#hosts/macbook/files/pi/extensions/workflow/stage-list.ts"
 import { listPlaces, listStagePlaces } from "#hosts/macbook/files/pi/extensions/workflow/stage-list.ts"
 
-/** One list of stages: the whole workflow, or an item the current stage is in. */
+/** One list of stages: the whole run, or an item the current stage is in. */
 export interface DisplayRow {
-  /** The item's label, or an empty string for the whole workflow. */
+  /** The item's label, or an empty string for the whole run. */
   itemLabel: string
   title: string
   entries: DisplayEntry[]
@@ -73,8 +73,8 @@ const toDisplayEntries = (places: Place[], earlierEntries: Set<ListEntry>): Disp
 
 const WHITESPACE = /\s+/gv
 
-export const toDisplayRows = (workflow: UnfinishedWorkflow): DisplayRow[] => {
-  const { name, progress, currentStage } = workflow
+export const toDisplayRows = (run: UnfinishedRun): DisplayRow[] => {
+  const { name, progress, currentStage } = run
   const places = listPlaces(progress)
   const earlierEntries = listEarlierEntries(places, currentStage.stage)
   const toDisplayRow = (itemLabel: string, title: string): DisplayRow => {

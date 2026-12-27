@@ -1,11 +1,11 @@
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent"
 
-import type { AttachedWorkflow } from "#hosts/macbook/files/pi/extensions/workflow/attached-workflow.ts"
+import type { AttachedRun } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
 import { formatDisplay } from "#hosts/macbook/files/pi/extensions/workflow/display-lines.ts"
 
-/** Shows the workflow's stages above the input. */
+/** Shows the run's stages above the input. */
 export const createDisplay = () => {
-  let workflow: AttachedWorkflow
+  let run: AttachedRun
   let requestRender: (() => void) | undefined
 
   return {
@@ -16,15 +16,15 @@ export const createDisplay = () => {
           tui.requestRender()
         }
         return {
-          render: (width) => formatDisplay(workflow, theme, width),
+          render: (width) => formatDisplay(run, theme, width),
           invalidate: () => {
             // `render` caches nothing, so there's nothing to clear.
           },
         }
       })
     },
-    update: (newWorkflow: AttachedWorkflow) => {
-      workflow = newWorkflow
+    update: (newRun: AttachedRun) => {
+      run = newRun
       requestRender?.()
     },
   }

@@ -4,7 +4,7 @@ import { isErr } from "ts-explicit-errors"
 
 import { formatError } from "#hosts/macbook/files/pi/extensions/shared/format-error.ts"
 import { wrapItems } from "#hosts/macbook/files/pi/extensions/shared/wrap-items.ts"
-import type { AttachedWorkflow } from "#hosts/macbook/files/pi/extensions/workflow/attached-workflow.ts"
+import type { AttachedRun } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
 import type { DisplayEntry, DisplayRow, Mark } from "#hosts/macbook/files/pi/extensions/workflow/display-lines/rows.ts"
 import { toDisplayRows } from "#hosts/macbook/files/pi/extensions/workflow/display-lines/rows.ts"
 
@@ -57,11 +57,11 @@ const formatDisplayRows = (rows: DisplayRow[], theme: DisplayTheme, width: numbe
 const BAR = "▌"
 const BAR_GAP = " "
 
-export const formatDisplay = (workflow: AttachedWorkflow, theme: DisplayTheme, width: number): string[] => {
-  if (!workflow) return []
+export const formatDisplay = (run: AttachedRun, theme: DisplayTheme, width: number): string[] => {
+  if (!run) return []
   const contentWidth = width - BAR.length - BAR_GAP.length
-  const lines = isErr(workflow)
-    ? wrapTextWithAnsi(theme.fg("error", formatError(workflow)), contentWidth)
-    : formatDisplayRows(toDisplayRows(workflow), theme, contentWidth)
+  const lines = isErr(run)
+    ? wrapTextWithAnsi(theme.fg("error", formatError(run)), contentWidth)
+    : formatDisplayRows(toDisplayRows(run), theme, contentWidth)
   return lines.map((line) => `${theme.fg("accent", BAR)}${BAR_GAP}${line}`)
 }

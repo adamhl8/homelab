@@ -42,7 +42,7 @@ Final review
     )
   })
 
-  it("should show each stage of a workflow without loops on its own line", () => {
+  it("should show each stage of a run without loops on its own line", () => {
     const stages = [buildStage("Plan"), buildStage("Build")]
 
     expect(formatStageList({ stages })).toBe("Plan\nBuild")
@@ -96,7 +96,7 @@ describe("findCurrentStage", () => {
     })
   })
 
-  it("should find nothing in a finished workflow", () => {
+  it("should find nothing in a finished run", () => {
     expect(findCurrentStage({ stages: [buildStage("Plan")] })).toBeUndefined()
   })
 })

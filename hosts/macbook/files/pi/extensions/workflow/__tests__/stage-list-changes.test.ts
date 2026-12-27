@@ -11,7 +11,7 @@ import type { NewItems, NewStage } from "#hosts/macbook/files/pi/extensions/work
 import {
   addItems,
   addStage,
-  finishWorkflow,
+  finishRun,
   goToStage,
   removeItem,
   removeStage,
@@ -153,19 +153,19 @@ Final review
   })
 })
 
-describe("finishWorkflow", () => {
+describe("finishRun", () => {
   it.each([
     ["done", false, "Final review (done)"],
     ["unmarked when it's skipped", true, "Final review"],
   ])("should leave no current stage, and the last one %s", (_case, skipped, expected) => {
-    const progress = finishWorkflow(applyChanges(NEW, go("Final review")), { skipped })
+    const progress = finishRun(applyChanges(NEW, go("Final review")), { skipped })
 
     expect(formatStageList(progress)).toBe(`Plan (done)\n(no piece yet)\n${expected}`)
   })
 })
 
 describe("addItems", () => {
-  it("should split the item the workflow is on, and stay on the same stage", () => {
+  it("should split the item the run is on, and stay on the same stage", () => {
     expect(
       showAfter(
         BUILDING_1B,
@@ -260,7 +260,7 @@ Final review
     expect(getRefusal(BUILDING_1B, change)).toBe(reason)
   })
 
-  it("should refuse items when the workflow has no loop", () => {
+  it("should refuse items when the run has no loop", () => {
     expect(getRefusal({ stages: [] }, add({ items }))).toBe("the workflow can't have items in it")
   })
 })
@@ -366,7 +366,7 @@ Final review
 describe("every change", () => {
   it.each<[string, Change]>([
     ["goToStage", go("1c Build")],
-    ["finishWorkflow", (progress) => finishWorkflow(progress, {})],
+    ["finishRun", (progress) => finishRun(progress, {})],
     ["addItems", add({ items: [{ title: "A" }], before: "1b" })],
     ["renameItem", rename("1b", "A")],
     ["addStage", addOne({ stage: "Comments", after: "1b Build" })],

@@ -10,39 +10,39 @@ import { progressSchema } from "#hosts/macbook/files/pi/extensions/workflow/prog
 import type { StagePlace } from "#hosts/macbook/files/pi/extensions/workflow/stage-list.ts"
 import { findCurrentStage } from "#hosts/macbook/files/pi/extensions/workflow/stage-list.ts"
 
-interface Workflow {
+interface Run {
   name: string
   dir: string
   progress: Progress
   currentStage: StagePlace | undefined
 }
 
-export interface UnfinishedWorkflow extends Workflow {
+export interface UnfinishedRun extends Run {
   currentStage: StagePlace
 }
 
-export const isUnfinished = (workflow: Workflow): workflow is UnfinishedWorkflow => workflow.currentStage !== undefined
+export const isUnfinished = (run: Run): run is UnfinishedRun => run.currentStage !== undefined
 
-const WORKFLOW_NAME = /^[0-9a-z]+(?:-[0-9a-z]+)*$/v
+const RUN_NAME = /^[0-9a-z]+(?:-[0-9a-z]+)*$/v
 const WHITESPACE = /\s+/v
 
 /** Turns what was typed into a name that's safe to use as a folder. */
-export const toWorkflowName = (input: string): Result<string> => {
+export const toRunName = (input: string): Result<string> => {
   const name = input.trim().toLowerCase().split(WHITESPACE).join("-")
-  if (WORKFLOW_NAME.test(name)) return name
-  return err("a workflow's name can only have letters, numbers, and single dashes between them", undefined)
+  if (RUN_NAME.test(name)) return name
+  return err("a run's name can only have letters, numbers, and single dashes between them", undefined)
 }
 
 const PROGRESS_FILE_NAME = "progress.json"
 
-const getWorkflowsDir = (projectDir: string) => path.join(projectDir, ".workflow")
+const getRunsDir = (projectDir: string) => path.join(projectDir, ".workflow")
 
-const getProgressPath = (workflowDir: string) => path.join(workflowDir, PROGRESS_FILE_NAME)
+const getProgressPath = (runDir: string) => path.join(runDir, PROGRESS_FILE_NAME)
 
 const formatProgress = (progress: Progress) => `${JSON.stringify(progress, undefined, 2)}\n`
 
-export const saveProgress = async (workflowDir: string, progress: Progress): Promise<Result> => {
-  const progressPath = getProgressPath(workflowDir)
+export const saveProgress = async (runDir: string, progress: Progress): Promise<Result> => {
+  const progressPath = getProgressPath(runDir)
   const newProgressPath = `${progressPath}.new`
 
   const saveResult = await attempt(async () => {
@@ -54,27 +54,27 @@ export const saveProgress = async (workflowDir: string, progress: Progress): Pro
   if (isErr(saveResult)) return err(`failed to save the progress at '${progressPath}'`, saveResult)
 }
 
-export const createWorkflow = async (projectDir: string, name: string, progress: Progress): Promise<Result> => {
-  const workflowsDir = getWorkflowsDir(projectDir)
-  const workflowDir = path.join(workflowsDir, name)
+export const createRun = async (projectDir: string, name: string, progress: Progress): Promise<Result> => {
+  const runsDir = getRunsDir(projectDir)
+  const runDir = path.join(runsDir, name)
   const createResult = await attempt(async () => {
-    await mkdir(workflowDir, { recursive: true })
+    await mkdir(runDir, { recursive: true })
     // oxlint-disable-next-line bunisms/prefer-bun-write - Pi runs extensions under Node
-    await writeFile(path.join(workflowsDir, ".gitignore"), "*\n")
-    // The `wx` flag refuses to replace a workflow that already exists.
+    await writeFile(path.join(runsDir, ".gitignore"), "*\n")
+    // The `wx` flag refuses to replace a run that already exists.
     // oxlint-disable-next-line bunisms/prefer-bun-write - Pi runs extensions under Node
-    await writeFile(getProgressPath(workflowDir), formatProgress(progress), { flag: "wx" })
+    await writeFile(getProgressPath(runDir), formatProgress(progress), { flag: "wx" })
   })
-  if (isErr(createResult)) return err(`failed to create the workflow at '${workflowDir}'`, createResult)
+  if (isErr(createResult)) return err(`failed to create the run at '${runDir}'`, createResult)
 }
 
-export const listWorkflowNames = async (projectDir: string): Promise<string[]> => {
-  const progressPaths = await Array.fromAsync(glob(`*/${PROGRESS_FILE_NAME}`, { cwd: getWorkflowsDir(projectDir) }))
+export const listRunNames = async (projectDir: string): Promise<string[]> => {
+  const progressPaths = await Array.fromAsync(glob(`*/${PROGRESS_FILE_NAME}`, { cwd: getRunsDir(projectDir) }))
   return progressPaths.map((progressPath) => path.dirname(progressPath)).toSorted()
 }
 
-export const loadWorkflow = async (projectDir: string, name: string): Promise<Result<Workflow>> => {
-  const dir = path.join(getWorkflowsDir(projectDir), name)
+export const loadRun = async (projectDir: string, name: string): Promise<Result<Run>> => {
+  const dir = path.join(getRunsDir(projectDir), name)
   const progress = await loadJson(getProgressPath(dir), progressSchema, "progress")
   if (isErr(progress)) return progress
   return { name, dir, progress, currentStage: findCurrentStage(progress) }

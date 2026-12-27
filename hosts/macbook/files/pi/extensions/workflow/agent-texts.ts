@@ -4,10 +4,10 @@ import { messageChain } from "ts-explicit-errors"
 import { findConfigStage, listAvailableNames } from "#hosts/macbook/files/pi/extensions/workflow/config-stages.ts"
 import type { WorkflowConfig } from "#hosts/macbook/files/pi/extensions/workflow/config.ts"
 import { findInstructions } from "#hosts/macbook/files/pi/extensions/workflow/instructions.ts"
-import type { UnfinishedWorkflow } from "#hosts/macbook/files/pi/extensions/workflow/saved-workflows.ts"
+import type { UnfinishedRun } from "#hosts/macbook/files/pi/extensions/workflow/saved-runs.ts"
 import { listPlaces } from "#hosts/macbook/files/pi/extensions/workflow/stage-list.ts"
 
-/** A message that tells the agent about the workflow. Pi shows the `customType` as its label. */
+/** A message that tells the agent about the run. Pi shows the `customType` as its label. */
 export interface AgentText {
   customType: "workflow-prompt" | "workflow-stage" | "workflow-stop"
   content: string
@@ -29,8 +29,8 @@ export const buildErrorText = (error: Error): AgentText => ({
   content: `The user has to fix this before the workflow can go on: ${messageChain(error)}`,
 })
 
-const formatNext = (workflow: UnfinishedWorkflow): string => {
-  const { progress, currentStage } = workflow
+const formatNext = (run: UnfinishedRun): string => {
+  const { progress, currentStage } = run
   const places = listPlaces(progress)
   const currentIndex = places.findIndex((place) => place.kind === "stage" && place.stage === currentStage.stage)
   for (const place of places.slice(currentIndex + 1)) {
@@ -53,15 +53,11 @@ const formatInstructions = (use: string, commands: SlashCommandInfo[]): string =
 
 const MISSING_STAGE = { prompt: "The workflow's config doesn't have this stage anymore.", use: [] }
 
-export const buildStageText = (
-  workflow: UnfinishedWorkflow,
-  config: WorkflowConfig,
-  commands: SlashCommandInfo[],
-): AgentText => {
-  const { name, dir, currentStage } = workflow
+export const buildStageText = (run: UnfinishedRun, config: WorkflowConfig, commands: SlashCommandInfo[]): AgentText => {
+  const { name, dir, currentStage } = run
   const { label, stage, itemTitles } = currentStage
   const titles = itemTitles.length === 0 ? "" : ` (${itemTitles.join(" > ")})`
-  const position = [`Workflow "${name}", now at ${label}${titles}.`, formatNext(workflow), `Its folder is ${dir}`]
+  const position = [`Workflow "${name}", now at ${label}${titles}.`, formatNext(run), `Its folder is ${dir}`]
 
   const isOneOff = stage.prompt !== undefined
   const { prompt, use } = isOneOff

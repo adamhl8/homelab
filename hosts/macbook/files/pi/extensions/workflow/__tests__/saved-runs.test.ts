@@ -9,12 +9,7 @@ import bun, { $ } from "bun"
 import { isErr, messageChain } from "ts-explicit-errors"
 
 import type { Progress } from "#hosts/macbook/files/pi/extensions/workflow/progress.ts"
-import {
-  createWorkflow,
-  loadWorkflow,
-  saveProgress,
-  toWorkflowName,
-} from "#hosts/macbook/files/pi/extensions/workflow/saved-workflows.ts"
+import { createRun, loadRun, saveProgress, toRunName } from "#hosts/macbook/files/pi/extensions/workflow/saved-runs.ts"
 
 const PLAN = { name: "Plan", done: true, current: false }
 const BUILD = { name: "Build", done: false, current: true, prompt: "Build it." }
@@ -24,19 +19,19 @@ const PROGRESS: Progress = {
 
 const createPaths = async () => {
   const projectDir = await makeTempDir()
-  const workflowDir = path.join(projectDir, ".workflow/one")
-  return { projectDir, workflowDir, progressPath: path.join(workflowDir, "progress.json") }
+  const runDir = path.join(projectDir, ".workflow/one")
+  return { projectDir, runDir, progressPath: path.join(runDir, "progress.json") }
 }
 
 const loadProgress = async (projectDir: string) => {
-  const workflow = await loadWorkflow(projectDir, "one")
-  return isErr(workflow) ? workflow : workflow.progress
+  const run = await loadRun(projectDir, "one")
+  return isErr(run) ? run : run.progress
 }
 
-describe("createWorkflow", () => {
-  it("should keep the workflow folder out of git", async () => {
-    const projectDir = await mkdtemp(path.join(tmpdir(), "saved-workflows-"))
-    await createWorkflow(projectDir, "command-output", { stages: [] })
+describe("createRun", () => {
+  it("should keep the run's folder out of git", async () => {
+    const projectDir = await mkdtemp(path.join(tmpdir(), "saved-runs-"))
+    await createRun(projectDir, "command-output", { stages: [] })
     await bun.write(path.join(projectDir, ".workflow/command-output/plan.md"), "The plan.")
     await bun.write(path.join(projectDir, "index.ts"), "")
     // Drop git's own variables, because in a worktree the commit hook gets a `GIT_DIR` that points at the real repo.
@@ -54,47 +49,47 @@ describe("createWorkflow", () => {
   it("should save progress that loads again", async () => {
     const { projectDir } = await createPaths()
 
-    expect(await createWorkflow(projectDir, "one", PROGRESS)).toBeUndefined()
+    expect(await createRun(projectDir, "one", PROGRESS)).toBeUndefined()
     expect(await loadProgress(projectDir)).toStrictEqual(PROGRESS)
   })
 
-  it("should refuse a workflow that already exists and leave it alone", async () => {
-    const { projectDir, workflowDir } = await createPaths()
-    await createWorkflow(projectDir, "one", PROGRESS)
+  it("should refuse a run that already exists and leave it alone", async () => {
+    const { projectDir, runDir } = await createPaths()
+    await createRun(projectDir, "one", PROGRESS)
 
-    const result = await createWorkflow(projectDir, "one", { stages: [] })
-    if (!isErr(result)) throw new Error("the workflow was created again")
+    const result = await createRun(projectDir, "one", { stages: [] })
+    if (!isErr(result)) throw new Error("the run was created again")
 
-    expect(messageChain(result)).toStartWith(`failed to create the workflow at '${workflowDir}' -> EEXIST`)
+    expect(messageChain(result)).toStartWith(`failed to create the run at '${runDir}' -> EEXIST`)
     expect(await loadProgress(projectDir)).toStrictEqual(PROGRESS)
   })
 })
 
-describe("toWorkflowName", () => {
+describe("toRunName", () => {
   it.each([
     ["command-output", "command-output"],
     ["  Command   Output ", "command-output"],
     ["ENG-761", "eng-761"],
   ])("should turn '%s' into '%s'", (input, name) => {
-    expect(toWorkflowName(input)).toBe(name)
+    expect(toRunName(input)).toBe(name)
   })
 
   it.each(["", "..", "../output", "a/b", "a.b", "-a", "a-", "a--b", "caf\u00E9"])("should refuse '%s'", (input) => {
-    expect(isErr(toWorkflowName(input))).toBe(true)
+    expect(isErr(toRunName(input))).toBe(true)
   })
 })
 
 describe("saveProgress", () => {
   it("should replace the progress", async () => {
-    const { projectDir, workflowDir } = await createPaths()
-    await createWorkflow(projectDir, "one", PROGRESS)
+    const { projectDir, runDir } = await createPaths()
+    await createRun(projectDir, "one", PROGRESS)
 
-    expect(await saveProgress(workflowDir, { stages: [PLAN] })).toBeUndefined()
+    expect(await saveProgress(runDir, { stages: [PLAN] })).toBeUndefined()
     expect(await loadProgress(projectDir)).toStrictEqual({ stages: [PLAN] })
   })
 })
 
-describe("loadWorkflow", () => {
+describe("loadRun", () => {
   it("should refuse an unknown field in an item and name it", async () => {
     const { projectDir, progressPath } = await createPaths()
     const item = { title: "Output", stages: [], titel: "" }

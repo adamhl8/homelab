@@ -46,16 +46,16 @@ const buildTextAt = (progress: Progress, stage: string, resources: Resources = {
   const { config = CONFIG, commands = COMMANDS } = resources
   const changedProgress = unwrap(goToStage(progress, { stage }))
   const currentStage = findCurrentStage(changedProgress)
-  if (!currentStage) throw new Error("the workflow is finished")
-  const workflow = { name: "one", dir: "/project/.workflow/one", progress: changedProgress, currentStage }
-  const { content } = buildStageText(workflow, config, commands)
+  if (!currentStage) throw new Error("the run is finished")
+  const run = { name: "one", dir: "/project/.workflow/one", progress: changedProgress, currentStage }
+  const { content } = buildStageText(run, config, commands)
   return `\n${content}\n`
 }
 
 const getNextLine = (progress: Progress, stage: string) => buildTextAt(progress, stage).split("\n").at(2)
 
 describe("buildStageText", () => {
-  it("should say where the workflow is, what to do, and what to follow", () => {
+  it("should say where the run is, what to do, and what to follow", () => {
     expect(buildTextAt(NEW, "Plan")).toBe(`
 Workflow "one", now at Plan.
 Next: the first piece, which hasn't been added yet.

@@ -10,7 +10,7 @@ const callWorkflow = (call: object) => ({ name: "workflow", arguments: call })
 const go = (stage: string, options: object = {}) => callWorkflow({ action: "go", stage, ...options })
 
 describe("using the tool", () => {
-  it("should go through a whole workflow, with a piece added late, and leave it at the end", async () => {
+  it("should go through a whole run, with a piece added late, and leave it at the end", async () => {
     const { run, getProgressFile } = await createProject()
     const addPiece = callWorkflow({
       action: "add-items",
@@ -81,7 +81,7 @@ Final review`,
       "agent: Now at Final review.",
       "agent: Finished one.",
       "info: no workflow tool",
-      "info: This session isn't on a workflow.",
+      "info: This session isn't on a workflow run.",
     ])
 
     const done = { done: true, current: false }
@@ -252,16 +252,18 @@ Final review`,
     })
   })
 
-  it("should not look for a finished workflow anymore", async () => {
+  it("should not look for a finished run anymore", async () => {
     const { cwd, run, createSession } = await createProject()
     const { sessionFile } = createSession()
     await run(["/workflow start one", "Go"], { sessionFile, replies: [[callWorkflow({ action: "finish" })]] })
     await rm(path.join(cwd, ".workflow"), { recursive: true })
 
-    expect(await run(["/workflow stop"], { sessionFile })).toStrictEqual(["info: This session isn't on a workflow."])
+    expect(await run(["/workflow stop"], { sessionFile })).toStrictEqual([
+      "info: This session isn't on a workflow run.",
+    ])
   })
 
-  it("should leave a workflow that another session finished", async () => {
+  it("should leave a run that another session finished", async () => {
     const { run, writeProgress } = await createProject()
 
     expect(
@@ -273,12 +275,12 @@ Final review`,
           },
         ],
       }),
-    ).toStrictEqual([STARTED, "refused: The workflow is already finished", "info: no workflow tool"])
+    ).toStrictEqual([STARTED, "refused: The run is already finished", "info: no workflow tool"])
   })
 })
 
 describe("having the tool", () => {
-  it("should only have it while the session is on a workflow", async () => {
+  it("should only have it while the session is on a run", async () => {
     const { run } = await createProject()
     const messages = [
       "/tools",
@@ -319,7 +321,7 @@ describe("having the tool", () => {
     expect(await run(["/tools"], { sessionFile })).toStrictEqual(["info: has the workflow tool"])
   })
 
-  it("should have it again when the user goes back to before the workflow was stopped", async () => {
+  it("should have it again when the user goes back to before the run was stopped", async () => {
     const { run } = await createProject()
 
     expect(
@@ -327,7 +329,7 @@ describe("having the tool", () => {
     ).toStrictEqual([STARTED, "info: Stopped one.", "info: has the workflow tool"])
   })
 
-  it("should lose it when the user goes back to before the workflow started", async () => {
+  it("should lose it when the user goes back to before the run started", async () => {
     const { run } = await createProject()
 
     expect(await run(["Hi", "/workflow start one", "/go-back", "/tools"])).toStrictEqual([

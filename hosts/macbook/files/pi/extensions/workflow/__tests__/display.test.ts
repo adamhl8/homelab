@@ -7,8 +7,8 @@ const FINAL_REVIEW_LINE = "one  ✓ Plan  – piece  ● Final review"
 
 const call = (options: object) => ({ name: "workflow", arguments: options })
 
-describe("showWorkflow", () => {
-  it("should show the workflow until the user stops it", async () => {
+describe("createDisplay", () => {
+  it("should show the run until the user stops it", async () => {
     const { open } = await createProject()
     await using pi = await open()
 
@@ -18,7 +18,7 @@ describe("showWorkflow", () => {
     await pi.waitUntilGone(PLAN_LINE)
   })
 
-  it("should follow the agent to another stage, and go away when it finishes the workflow", async () => {
+  it("should follow the agent to another stage, and go away when it finishes the run", async () => {
     const { open } = await createProject()
     await using pi = await open({
       replies: [[call({ action: "go", stage: "Final review" })], [], [call({ action: "finish" })]],
@@ -32,7 +32,7 @@ describe("showWorkflow", () => {
     await pi.waitUntilGone(FINAL_REVIEW_LINE)
   })
 
-  it("should show the workflow again after a restart", async () => {
+  it("should show the run again after a restart", async () => {
     const { open, createSession } = await createProject()
     const { sessionFile } = createSession()
     {
@@ -74,7 +74,7 @@ describe("showWorkflow", () => {
     resolve([])
   })
 
-  it("should say why the workflow can't be loaded", async () => {
+  it("should say why the run can't be loaded", async () => {
     const { open, writeProgress } = await createProject()
     await using pi = await open()
 
@@ -82,7 +82,7 @@ describe("showWorkflow", () => {
     await pi.waitFor(PLAN_LINE)
     await writeProgress("one", [...NEW_STAGES, { name: "Broken" }])
     pi.send("Hi")
-    await pi.waitFor("Failed to load the workflow 'one' -> failed to validate the progress")
+    await pi.waitFor("Failed to load the run 'one' -> failed to validate the progress")
     await pi.waitFor("stages[3].done")
   })
 })

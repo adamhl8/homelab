@@ -177,7 +177,7 @@ aren't in iCloud. Back these up, or decide they can go:
 - [ ] **Files git ignores:**
   - `.env` in `discord-app-bot`, `guild-sim`, and `inspectarr`
   - The local databases: `dev.db` in `discord-app-bot` and `guild-sim`, and `data/` in `guild-sim`
-  - The specs and plans in each repo's `docs/superpowers`, and the workflows in its `.workflow`
+  - The specs and plans in each repo's `docs/superpowers`, and the workflow runs in its `.workflow`
 - [ ] **Folders:** `~/Documents`, `~/Desktop`, `~/Downloads`, `~/Movies`, and `~/tools`.
 - [ ] **Calibre:** `~/Calibre Library`, and `~/Library/Preferences/calibre`, which holds the DeDRM plugin and its
       Adobe keys.

@@ -32,7 +32,7 @@ Personal guidance for Pi across all projects.
 - **Superpowers specs and plans are uncommitted working files.** Keep them in
   `docs/superpowers/specs/` and `docs/superpowers/plans/` where the skills expect them, but never
   `git add` or commit them, even when a skill says to. The global gitignore excludes that path.
-  During a `/workflow`, the plan goes in the workflow's folder instead.
+  During a `/workflow`, the plan goes in the run's folder instead.
 - **Keep lasting project knowledge in the project's `AGENTS.md`, not auto memory,** which is off.
   When a decision, convention, or gotcha comes up that a later session needs and the docs and
   code don't make obvious, add it to `AGENTS.md`, creating it if it's missing. File it under the

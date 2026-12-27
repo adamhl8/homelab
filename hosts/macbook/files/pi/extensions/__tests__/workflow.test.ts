@@ -35,7 +35,7 @@ const BUILDING_STAGES = [
 ]
 
 describe("/workflow start", () => {
-  it("should create the workflow", async () => {
+  it("should create the run", async () => {
     const { run, getProgressFile } = await createProject()
 
     expect(await run(["/workflow start Command output"])).toStrictEqual(["info: Started command-output."])
@@ -46,7 +46,7 @@ describe("/workflow start", () => {
     const { run } = await createProject()
 
     expect(await run(["/workflow start ../output"])).toStrictEqual([
-      "error: A workflow's name can only have letters, numbers, and single dashes between them",
+      "error: A run's name can only have letters, numbers, and single dashes between them",
     ])
   })
 
@@ -68,7 +68,7 @@ describe("/workflow start", () => {
 })
 
 describe("/workflow resume", () => {
-  it("should pick up the only unfinished workflow", async () => {
+  it("should pick up the only unfinished run", async () => {
     const { run, writeProgress } = await createProject()
     await writeProgress("finished", FINISHED_STAGES)
     await writeProgress("one", BUILDING_STAGES)
@@ -85,7 +85,7 @@ describe("/workflow resume", () => {
     await writeProgress("one", NEW_STAGES)
 
     expect(await run(["/workflow resume", "/workflow stop"], { choice: "two (2a Build)" })).toStrictEqual([
-      "Which workflow? one (Plan) | two (2a Build)",
+      "Which run? one (Plan) | two (2a Build)",
       "info: Resumed two at 2a Build.",
       "info: Stopped two.",
     ])
@@ -97,12 +97,12 @@ describe("/workflow resume", () => {
     await writeProgress("two", NEW_STAGES)
 
     expect(await run(["/workflow resume", "/workflow stop"])).toStrictEqual([
-      "Which workflow? one (Plan) | two (Plan)",
-      "info: This session isn't on a workflow.",
+      "Which run? one (Plan) | two (Plan)",
+      "info: This session isn't on a workflow run.",
     ])
   })
 
-  it("should warn about a broken workflow and still offer the others", async () => {
+  it("should warn about a broken run and still offer the others", async () => {
     const { run, cwd, writeProgress } = await createProject()
     await writeProgress("broken", BROKEN_STAGES)
     await writeProgress("one", NEW_STAGES)
@@ -114,7 +114,7 @@ describe("/workflow resume", () => {
     ])
   })
 
-  it("should only say what's wrong when no workflow can be loaded", async () => {
+  it("should only say what's wrong when no run can be loaded", async () => {
     const { run, writeProgress } = await createProject()
     await writeProgress("broken", BROKEN_STAGES)
     const [warning, ...rest] = await run(["/workflow resume"])
@@ -123,7 +123,7 @@ describe("/workflow resume", () => {
     expect(rest).toStrictEqual([])
   })
 
-  it("should pick up the workflow that's named", async () => {
+  it("should pick up the run that's named", async () => {
     const { run, writeProgress } = await createProject()
     await writeProgress("one", NEW_STAGES)
     await writeProgress("command-output", NEW_STAGES)
@@ -143,10 +143,10 @@ describe("/workflow resume", () => {
     const commands = ["/workflow resume two", "/workflow resume finished", "/workflow resume broken", "/workflow stop"]
 
     expect(await run(commands)).toStrictEqual([
-      "error: There's no workflow named 'two' here",
+      "error: There's no run named 'two' here",
       "error: 'finished' is already finished",
       `error: Failed to validate the progress at '${brokenPath}' -> ${BROKEN_REASON}`,
-      "info: This session isn't on a workflow.",
+      "info: This session isn't on a workflow run.",
     ])
   })
 
@@ -162,29 +162,31 @@ describe("/workflow resume", () => {
     const { run } = await createProject()
 
     expect(await run(["/workflow resume"])).toStrictEqual([
-      "info: There's no unfinished workflow here. Use /workflow start <name> to start one.",
+      "info: There's no unfinished run here. Use /workflow start <name> to start one.",
     ])
   })
 })
 
 describe("/workflow", () => {
-  it("should remember the workflow after Pi restarts, until it's stopped", async () => {
+  it("should remember the run after Pi restarts, until it's stopped", async () => {
     const { run, createSession } = await createProject()
     const { sessionFile } = createSession()
 
     expect(await run(["/workflow start one"], { sessionFile })).toHaveLength(1)
     expect(await run(["/workflow stop"], { sessionFile })).toStrictEqual(["info: Stopped one."])
-    expect(await run(["/workflow stop"], { sessionFile })).toStrictEqual(["info: This session isn't on a workflow."])
+    expect(await run(["/workflow stop"], { sessionFile })).toStrictEqual([
+      "info: This session isn't on a workflow run.",
+    ])
   })
 
-  it("should stop a workflow that can't be loaded", async () => {
+  it("should stop a run that can't be loaded", async () => {
     const { run, writeProgress, createSession } = await createProject()
     const { sessionFile } = createSession()
     await run(["/workflow start one"], { sessionFile })
     await writeProgress("one", BROKEN_STAGES)
 
     expect(await run(["/workflow stop", "/tools"], { sessionFile })).toStrictEqual([
-      "info: Stopped the workflow.",
+      "info: Stopped the run.",
       "info: no workflow tool",
     ])
   })
@@ -196,7 +198,7 @@ describe("/workflow", () => {
 
     expect(startError).toStartWith(`error: Failed to read the workflow config at '${configPath}'`)
     expect(resumeError).toBe(startError ?? "")
-    expect(rest).toStrictEqual(["info: This session isn't on a workflow."])
+    expect(rest).toStrictEqual(["info: This session isn't on a workflow run."])
   })
 
   it("should show how to use it for anything else", async () => {

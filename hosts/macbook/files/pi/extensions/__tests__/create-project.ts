@@ -21,7 +21,7 @@ const EXTENSION_PATHS = [
 ]
 const CONFIG_PATH = path.join(import.meta.dir, "../workflow/__tests__/fixtures/workflow.yaml")
 
-/** The stages of a workflow that was just started with the fixture's config. */
+/** The stages of a run that was just started with the fixture's config. */
 export const NEW_STAGES = [
   { name: "Plan", done: false, current: true },
   { forEach: "piece", items: [] },
