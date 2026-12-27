@@ -1,7 +1,9 @@
 import { scope } from "arktype"
 
 /** A run's own list of stages. The run is finished when none of them is the current one. */
-export type Progress = typeof schemas.progress.infer
+export interface Progress {
+  stages: ListEntry[]
+}
 
 export type ListEntry = ListedStage | ListedLoop
 
@@ -13,7 +15,7 @@ export type ListedLoop = typeof schemas.loop.infer
 export type Item = typeof schemas.item.infer
 
 const schemas = scope({
-  progress: { "+": "reject", stages: "entry[]" },
+  stages: "entry[]",
   entry: "stage | loop",
   stage: {
     "+": "reject",
@@ -23,9 +25,9 @@ const schemas = scope({
     "prompt?": "string.nonblank",
   },
   loop: { "+": "reject", forEach: "string.nonblank", items: "item[]" },
-  item: { "+": "reject", title: "string.nonblank", stages: "entry[]" },
+  item: { "+": "reject", title: "string.nonblank", stages: "stages" },
 }).export()
 
-export const progressSchema = schemas.progress
+export const stagesSchema = schemas.stages
 
 export const isListedLoop = (entry: ListEntry): entry is ListedLoop => "forEach" in entry

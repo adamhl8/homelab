@@ -9,8 +9,8 @@ import {
   loadAttachedRun,
   WORKFLOW_TOOL_NAME,
 } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
-import { loadWorkflowConfig } from "#hosts/macbook/files/pi/extensions/workflow/config.ts"
 import type { Progress } from "#hosts/macbook/files/pi/extensions/workflow/progress.ts"
+import type { UnfinishedRun } from "#hosts/macbook/files/pi/extensions/workflow/saved-runs.ts"
 import { saveProgress } from "#hosts/macbook/files/pi/extensions/workflow/saved-runs.ts"
 import {
   addItems,
@@ -24,11 +24,12 @@ import {
 import { formatStageList } from "#hosts/macbook/files/pi/extensions/workflow/stage-list.ts"
 import type { WorkflowCall } from "#hosts/macbook/files/pi/extensions/workflow/tool/call.ts"
 import { callSchema, parametersSchema } from "#hosts/macbook/files/pi/extensions/workflow/tool/call.ts"
+import { loadWorkflow } from "#hosts/macbook/files/pi/extensions/workflow/workflows.ts"
 
 const DESCRIPTION = `
-Move through the stages of the workflow this session is on, and change them.
+Move through the stages of the workflow run this session is on, and change them.
 
-A workflow is a list of stages to go through with the user, one at a time. You get the instructions for a stage when it starts. Some stages repeat for each item, like each piece of a feature. Items are numbered 1, then 1a inside it, then 1a1. A stage in an item has its number in front, like "1a Build".
+A workflow is a list of stages to go through with the user, one at a time. A run is one time it's started. You get the instructions for a stage when it starts. Some stages repeat for each item, like each piece of a feature. Items are numbered 1, then 1a inside it, then 1a1. A stage in an item has its number in front, like "1a Build".
 
 - go: make \`stage\` the current one. It can be any stage, before or after this one. Going forward marks the one you leave as done, unless you set \`skipped\`.
 - add-items: add \`items\` and their stages. They go at the end, or at the end of the item in \`in\`, or next to the item in \`before\` or \`after\`.
@@ -36,21 +37,22 @@ A workflow is a list of stages to go through with the user, one at a time. You g
 - add-stage: add \`stage\` next to the stage in \`before\` or \`after\`. Give its name without a number. Set \`prompt\` only for a stage that isn't in the workflow's config, because it replaces the config's instructions.
 - remove: remove a \`stage\`, or an \`item\` with all its stages.
 - list: show every stage and item.
-- finish: end the whole workflow, with any stages that are left. It can't be picked up again after that. It marks the current stage as done too, unless you set \`skipped\`.
+- finish: end the whole run, with any stages that are left. It can't be picked up again after that. It marks the current stage as done too, unless you set \`skipped\`.
 
 Numbers are positions, so they can change when you add or remove something, even between two calls in one reply. To remove several items, start with the last one. Use the numbers from the latest result, or get them with list. After changing stages or items, update any document that describes them.
 `.trim()
 
 type WorkflowChange = Exclude<WorkflowCall, { action: "list" }>
 
-const changeProgress = async (progress: Progress, change: WorkflowChange): Promise<Result<Progress>> => {
+const changeProgress = async (run: UnfinishedRun, change: WorkflowChange): Promise<Result<Progress>> => {
+  const { workflow, progress } = run
   if (change.action === "go") return goToStage(progress, change)
   if (change.action === "rename") return renameItem(progress, change)
   if (change.action === "finish") return finishRun(progress, change)
   if (change.action === "remove")
     return "item" in change ? removeItem(progress, change.item) : removeStage(progress, change.stage)
 
-  const config = await loadWorkflowConfig()
+  const config = await loadWorkflow(workflow)
   if (isErr(config)) return config
   return change.action === "add-items" ? addItems(progress, change, config) : addStage(progress, change, config)
 }
@@ -67,13 +69,13 @@ const handleCall = async (session: WorkflowSession, call: WorkflowCall): Promise
   const run = await loadAttachedRun(ctx)
   if (isErr(run)) return run
   if (!run) return err("the run is already finished", undefined)
-  const { name, dir, currentStage } = run
+  const { name, workflow, dir, currentStage } = run
   const stageList = formatStageList(run.progress)
   if (call.action === "list") return stageList
 
-  const progress = await changeProgress(run.progress, call)
+  const progress = await changeProgress(run, call)
   if (isErr(progress)) return err(`${messageChain(progress)}\n\n${stageList}`, undefined)
-  const saveResult = await saveProgress(dir, progress)
+  const saveResult = await saveProgress(dir, { workflow, progress })
   if (isErr(saveResult)) return saveResult
 
   if (call.action === "go")

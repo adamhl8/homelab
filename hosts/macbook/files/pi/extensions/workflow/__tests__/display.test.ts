@@ -12,7 +12,7 @@ describe("createDisplay", () => {
     const { open } = await createProject()
     await using pi = await open()
 
-    pi.send("/workflow start one")
+    pi.send("/workflow start feature one")
     await pi.waitFor(PLAN_LINE)
     pi.send("/workflow stop")
     await pi.waitUntilGone(PLAN_LINE)
@@ -24,7 +24,7 @@ describe("createDisplay", () => {
       replies: [[call({ action: "go", stage: "Final review" })], [], [call({ action: "finish" })]],
     })
 
-    pi.send("/workflow start one")
+    pi.send("/workflow start feature one")
     await pi.waitFor(PLAN_LINE)
     pi.send("Go on")
     await pi.waitFor(FINAL_REVIEW_LINE)
@@ -37,7 +37,7 @@ describe("createDisplay", () => {
     const { sessionFile } = createSession()
     {
       await using pi = await open({ sessionFile })
-      pi.send("/workflow start one")
+      pi.send("/workflow start feature one")
       await pi.waitFor(PLAN_LINE)
     }
 
@@ -50,7 +50,7 @@ describe("createDisplay", () => {
     const { sessionFile } = createSession()
     await using pi = await open({ sessionFile })
 
-    pi.send("/workflow start one")
+    pi.send("/workflow start feature one")
     await pi.waitFor(PLAN_LINE)
     pi.send("/workflow stop")
     await pi.waitUntilGone(PLAN_LINE)
@@ -63,7 +63,7 @@ describe("createDisplay", () => {
     const { promise, resolve } = Promise.withResolvers<[]>()
     await using pi = await open({ replies: [async () => promise] })
 
-    pi.send("/workflow start one")
+    pi.send("/workflow start feature one")
     await pi.waitFor(PLAN_LINE)
     await writeProgress("one", [
       { name: "Plan", done: true, current: false },
@@ -78,7 +78,7 @@ describe("createDisplay", () => {
     const { open, writeProgress } = await createProject()
     await using pi = await open()
 
-    pi.send("/workflow start one")
+    pi.send("/workflow start feature one")
     await pi.waitFor(PLAN_LINE)
     await writeProgress("one", [...NEW_STAGES, { name: "Broken" }])
     pi.send("Hi")

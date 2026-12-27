@@ -20,7 +20,7 @@ const toRun = (stages: ListEntry[]) => {
   const progress = { stages }
   const currentStage = findCurrentStage(progress)
   if (!currentStage) throw new Error("the run is finished")
-  return { name: "one", dir: "/project/.workflow/one", progress, currentStage }
+  return { name: "one", workflow: "feature", dir: "/project/.workflow/one", progress, currentStage }
 }
 
 const show = (stages: ListEntry[], width = WIDE) => {

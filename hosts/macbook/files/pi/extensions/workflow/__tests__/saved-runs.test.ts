@@ -9,10 +9,16 @@ import bun, { $ } from "bun"
 import { isErr, messageChain } from "ts-explicit-errors"
 
 import type { Progress } from "#hosts/macbook/files/pi/extensions/workflow/progress.ts"
-import { createRun, loadRun, saveProgress, toRunName } from "#hosts/macbook/files/pi/extensions/workflow/saved-runs.ts"
+import {
+  checkRunName,
+  createRun,
+  loadRun,
+  saveProgress,
+} from "#hosts/macbook/files/pi/extensions/workflow/saved-runs.ts"
 
 const PLAN = { name: "Plan", done: true, current: false }
 const BUILD = { name: "Build", done: false, current: true, prompt: "Build it." }
+const NEW_RUN = { name: "one", workflow: "feature" }
 const PROGRESS: Progress = {
   stages: [PLAN, { forEach: "piece", items: [{ title: "Output", stages: [BUILD, { forEach: "task", items: [] }] }] }],
 }
@@ -31,7 +37,7 @@ const loadProgress = async (projectDir: string) => {
 describe("createRun", () => {
   it("should keep the run's folder out of git", async () => {
     const projectDir = await mkdtemp(path.join(tmpdir(), "saved-runs-"))
-    await createRun(projectDir, "command-output", { stages: [] })
+    await createRun(projectDir, { name: "command-output", workflow: "feature", progress: { stages: [] } })
     await bun.write(path.join(projectDir, ".workflow/command-output/plan.md"), "The plan.")
     await bun.write(path.join(projectDir, "index.ts"), "")
     // Drop git's own variables, because in a worktree the commit hook gets a `GIT_DIR` that points at the real repo.
@@ -46,18 +52,18 @@ describe("createRun", () => {
     expect(status).toBe("?? index.ts\n")
   })
 
-  it("should save progress that loads again", async () => {
-    const { projectDir } = await createPaths()
+  it("should save a run that loads again", async () => {
+    const { projectDir, runDir } = await createPaths()
 
-    expect(await createRun(projectDir, "one", PROGRESS)).toBeUndefined()
-    expect(await loadProgress(projectDir)).toStrictEqual(PROGRESS)
+    expect(await createRun(projectDir, { ...NEW_RUN, progress: PROGRESS })).toBeUndefined()
+    expect(await loadRun(projectDir, "one")).toMatchObject({ ...NEW_RUN, dir: runDir, progress: PROGRESS })
   })
 
   it("should refuse a run that already exists and leave it alone", async () => {
     const { projectDir, runDir } = await createPaths()
-    await createRun(projectDir, "one", PROGRESS)
+    await createRun(projectDir, { ...NEW_RUN, progress: PROGRESS })
 
-    const result = await createRun(projectDir, "one", { stages: [] })
+    const result = await createRun(projectDir, { ...NEW_RUN, progress: { stages: [] } })
     if (!isErr(result)) throw new Error("the run was created again")
 
     expect(messageChain(result)).toStartWith(`failed to create the run at '${runDir}' -> EEXIST`)
@@ -65,40 +71,51 @@ describe("createRun", () => {
   })
 })
 
-describe("toRunName", () => {
-  it.each([
-    ["command-output", "command-output"],
-    ["  Command   Output ", "command-output"],
-    ["ENG-761", "eng-761"],
-  ])("should turn '%s' into '%s'", (input, name) => {
-    expect(toRunName(input)).toBe(name)
+describe("checkRunName", () => {
+  it.each(["command-output", "command_output", "ENG-761", "2", "-a", "a--b"])("should accept '%s'", (name) => {
+    expect(checkRunName(name)).toBeUndefined()
   })
 
-  it.each(["", "..", "../output", "a/b", "a.b", "-a", "a-", "a--b", "caf\u00E9"])("should refuse '%s'", (input) => {
-    expect(isErr(toRunName(input))).toBe(true)
+  it.each(["", "..", "../output", "a/b", "a.b", "a b", "caf\u00E9"])("should refuse '%s'", (name) => {
+    expect(isErr(checkRunName(name))).toBe(true)
   })
 })
 
 describe("saveProgress", () => {
-  it("should replace the progress", async () => {
+  it("should replace what's saved", async () => {
     const { projectDir, runDir } = await createPaths()
-    await createRun(projectDir, "one", PROGRESS)
+    await createRun(projectDir, { ...NEW_RUN, progress: PROGRESS })
 
-    expect(await saveProgress(runDir, { stages: [PLAN] })).toBeUndefined()
-    expect(await loadProgress(projectDir)).toStrictEqual({ stages: [PLAN] })
+    const newProgress = { workflow: "research", progress: { stages: [PLAN] } }
+
+    expect(await saveProgress(runDir, newProgress)).toBeUndefined()
+    expect(await loadRun(projectDir, "one")).toMatchObject(newProgress)
   })
 })
 
 describe("loadRun", () => {
-  it("should refuse an unknown field in an item and name it", async () => {
+  const item = { title: "Output", stages: [], titel: "" }
+
+  it.each([
+    [
+      "an unknown field in an item",
+      { workflow: "feature", stages: [PLAN, { forEach: "piece", items: [item] }] },
+      "stages[1].items[0].titel must be removed",
+    ],
+    [
+      "an unknown field next to the workflow",
+      { workflow: "feature", stages: [PLAN], worflow: "" },
+      "worflow must be removed",
+    ],
+    ["a missing workflow", { stages: [PLAN] }, "workflow must be a string (was missing)"],
+  ])("should refuse %s and name it", async (_case, file, reason) => {
     const { projectDir, progressPath } = await createPaths()
-    const item = { title: "Output", stages: [], titel: "" }
-    await bun.write(progressPath, JSON.stringify({ stages: [PLAN, { forEach: "piece", items: [item] }] }))
+    await bun.write(progressPath, JSON.stringify(file))
 
     const progress = await loadProgress(projectDir)
     if (!isErr(progress)) throw new Error("the progress was accepted")
 
     expect(messageChain(progress)).toStartWith(`failed to validate the progress at '${progressPath}' -> `)
-    expect(messageChain(progress)).toContain("stages[1].items[0].titel must be removed")
+    expect(messageChain(progress)).toContain(reason)
   })
 })

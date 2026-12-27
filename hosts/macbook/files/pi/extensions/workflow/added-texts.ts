@@ -10,18 +10,18 @@ import {
 } from "#hosts/macbook/files/pi/extensions/workflow/agent-texts.ts"
 import type { WorkflowSession } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
 import { loadAttachedRun } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
-import { loadWorkflowConfig } from "#hosts/macbook/files/pi/extensions/workflow/config.ts"
+import { loadWorkflow } from "#hosts/macbook/files/pi/extensions/workflow/workflows.ts"
 
 const buildNeededTexts = async (session: WorkflowSession): Promise<AgentText[]> => {
   const { pi, ctx } = session
   const run = await loadAttachedRun(ctx)
   if (!run) return [STOP_TEXT]
   if (isErr(run)) return [buildErrorText(run)]
-  const config = await loadWorkflowConfig()
+  const config = await loadWorkflow(run.workflow)
   if (isErr(config)) return [buildErrorText(config)]
 
   const stageText = buildStageText(run, config, pi.getCommands())
-  return config.prompt === undefined ? [stageText] : [buildPromptText(run.name, config.prompt), stageText]
+  return config.prompt === undefined ? [stageText] : [buildPromptText(run.workflow, config.prompt), stageText]
 }
 
 /** Looks at the whole branch, because a summary can still have the instructions from before a compaction. */

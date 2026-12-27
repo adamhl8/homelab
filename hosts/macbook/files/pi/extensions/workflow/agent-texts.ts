@@ -15,7 +15,7 @@ export interface AgentText {
 
 export const STOP_TEXT: AgentText = {
   customType: "workflow-stop",
-  content: "The workflow has stopped. Its instructions above no longer apply.",
+  content: "The workflow run has stopped. Its instructions above no longer apply.",
 }
 
 export const buildPromptText = (workflowName: string, prompt: string): AgentText => ({
@@ -26,7 +26,7 @@ export const buildPromptText = (workflowName: string, prompt: string): AgentText
 /** Takes the place of the stage's text, so the agent can tell the user what's wrong. */
 export const buildErrorText = (error: Error): AgentText => ({
   customType: "workflow-stage",
-  content: `The user has to fix this before the workflow can go on: ${messageChain(error)}`,
+  content: `The user has to fix this before the run can go on: ${messageChain(error)}`,
 })
 
 const formatNext = (run: UnfinishedRun): string => {
@@ -54,10 +54,14 @@ const formatInstructions = (use: string, commands: SlashCommandInfo[]): string =
 const MISSING_STAGE = { prompt: "The workflow's config doesn't have this stage anymore.", use: [] }
 
 export const buildStageText = (run: UnfinishedRun, config: WorkflowConfig, commands: SlashCommandInfo[]): AgentText => {
-  const { name, dir, currentStage } = run
+  const { name, workflow, dir, currentStage } = run
   const { label, stage, itemTitles } = currentStage
   const titles = itemTitles.length === 0 ? "" : ` (${itemTitles.join(" > ")})`
-  const position = [`Workflow "${name}", now at ${label}${titles}.`, formatNext(run), `Its folder is ${dir}`]
+  const position = [
+    `Workflow "${workflow}", now at ${label}${titles}.`,
+    formatNext(run),
+    `This run is named "${name}". Its folder is ${dir}`,
+  ]
 
   const isOneOff = stage.prompt !== undefined
   const { prompt, use } = isOneOff

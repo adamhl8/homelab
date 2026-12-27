@@ -1,6 +1,5 @@
 import path from "node:path"
 
-import { getAgentDir } from "@earendil-works/pi-coding-agent"
 import type { ArkErrors, Traversal } from "arktype"
 import { type } from "arktype"
 import type { Result } from "ts-explicit-errors"
@@ -95,9 +94,7 @@ const loadPromptFiles = async (config: WorkflowConfig, configDir: string): Promi
   return errors[0]
 }
 
-export const loadWorkflowConfig = async (
-  configPath = path.join(getAgentDir(), "workflow/workflow.yaml"),
-): Promise<Result<WorkflowConfig>> => {
+export const loadWorkflowConfig = async (configPath: string): Promise<Result<WorkflowConfig>> => {
   const config = await loadYaml(configPath, workflowConfigSchema, "workflow config")
   if (isErr(config)) return config
   const promptsResult = await loadPromptFiles(config, path.dirname(configPath))

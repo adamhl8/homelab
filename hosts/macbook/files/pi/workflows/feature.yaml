@@ -1,4 +1,4 @@
-# The workflow that `/workflow start <name>` follows. The top-level `prompt` applies to every stage.
+# The workflow that `/workflow start feature` follows. The top-level `prompt` applies to every stage.
 #
 # A stage has a `name`, and a `prompt`, a `use` list, or both. In `use`, `/name` is a prompt and `name` is a skill, and any
 # text after it is its arguments. An `optional` stage is left out until I ask for it. A `forEach` repeats its stages for each
@@ -8,10 +8,9 @@
 # from this folder. Pi reads the folder through its link, so `../` is `~/.pi/agent`, not the folder above this one in the
 # repo.
 #
-# A changed `prompt`, prompt file, or `use` applies right away. A workflow that already started doesn't get new stages by
-# itself.
+# A changed `prompt`, prompt file, or `use` applies right away. A run that already started doesn't get new stages by itself.
 
-prompt: every-stage.md
+prompt: feature/every-stage.md
 
 stages:
   - name: Discuss
@@ -23,17 +22,17 @@ stages:
       Plan stage covers it.
 
   - name: Plan
-    prompt: write-plan.md
+    prompt: feature/write-plan.md
 
   - name: Plan review
-    prompt: plan-review.md
+    prompt: feature/plan-review.md
 
   - forEach: piece
     stages:
       - forEach: sub-piece
         stages:
           - name: Rundown
-            prompt: rundown.md
+            prompt: feature/rundown.md
 
           - name: Rundown review
             prompt: |
@@ -42,7 +41,7 @@ stages:
               Fix what holds up. Then show me the rundown, tell me what the review changed, and ask if you can build it.
 
           - name: Build
-            prompt: build.md
+            prompt: feature/build.md
 
           - name: Review
             optional: true
@@ -74,13 +73,13 @@ stages:
           Update the ones it does. When there's nothing to update, say so and go on to the next stage.
 
       - name: Commit
-        prompt: commit.md
+        prompt: feature/commit.md
 
   - name: Final review
-    prompt: final-review.md
+    prompt: feature/final-review.md
 
   - name: Try it
-    prompt: try-it.md
+    prompt: feature/try-it.md
 
   - name: PR
     optional: true
@@ -98,4 +97,4 @@ stages:
   - name: Learn
     prompt: |
       Ask me to run `/learn`. If it changed something in this project, ask me about committing that. Then finish the
-      workflow.
+      run.

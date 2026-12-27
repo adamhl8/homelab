@@ -11,7 +11,7 @@ describe("openPi", () => {
     const { open, writeProgress } = await createProject()
     await using pi = await open()
 
-    pi.send("/workflow start one")
+    pi.send("/workflow start feature one")
     await pi.waitFor("● Plan")
     await writeProgress("one", [
       { name: "Plan", done: true, current: false },

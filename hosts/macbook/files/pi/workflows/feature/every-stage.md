@@ -1,5 +1,5 @@
-The plan is `plan.md` in the workflow's folder. It has the design, the pieces and sub-pieces, and every rundown. Keep it
-up to date when something changes.
+The plan is `plan.md` in the run's folder. It has the design, the pieces and sub-pieces, and every rundown. Keep it up to
+date when something changes.
 
 - A piece is one commit. It passes lint and tests, and makes sense by itself.
 - A sub-piece is one review, with a diff that's easy to read. It doesn't have to pass lint until the end of its piece.
@@ -10,7 +10,8 @@ Moving through the stages:
 - Only I can skip a stage. When I skip the one you're on, set `skipped`.
 - Go back whenever I ask. After reworking something, go through the stages after it again, because they covered the old
   version.
-- When a piece or sub-piece turns out too big, suggest how to split it. Once I agree, change the plan and the workflow.
+- When a piece or sub-piece turns out too big, suggest how to split it. Once I agree, change the plan and the run's
+  stages.
 - A change to work that's already committed goes into the current stage, or into a new piece when it needs a rundown.
 
 Git:

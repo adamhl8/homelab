@@ -2,13 +2,14 @@ import { describe, expect, it } from "bun:test"
 import path from "node:path"
 
 import { makeTempDir } from "@adamhl8/configs/test"
-import bun from "bun"
+import bun, { Glob } from "bun"
 import { isErr, messageChain } from "ts-explicit-errors"
 
 import { loadWorkflowConfig } from "#hosts/macbook/files/pi/extensions/workflow/config.ts"
 
 const FIXTURE_PATH = path.join(import.meta.dir, "fixtures/workflow.yaml")
-const REAL_CONFIG_PATH = path.join(import.meta.dir, "../../../workflow/workflow.yaml")
+const REAL_WORKFLOWS_DIR = path.join(import.meta.dir, "../../../workflows")
+const REAL_CONFIG_PATHS = await Array.fromAsync(new Glob("*.yaml").scan({ cwd: REAL_WORKFLOWS_DIR, absolute: true }))
 
 const PLAN = { name: "Plan", prompt: "Write the plan." }
 const BUILD = { name: "Build", prompt: "Build it." }
@@ -54,8 +55,11 @@ describe("loadWorkflowConfig", () => {
     })
   })
 
-  it("should load the config that's linked into Pi", async () => {
-    expect(await loadWorkflowConfig(REAL_CONFIG_PATH)).not.toBeInstanceOf(Error)
+  it("should load every workflow in the repo", async () => {
+    const configs = await Promise.all(REAL_CONFIG_PATHS.map(async (configPath) => loadWorkflowConfig(configPath)))
+
+    expect(configs).not.toBeEmpty()
+    expect(configs.filter((config) => isErr(config))).toStrictEqual([])
   })
 
   it("should keep the line breaks in a prompt", async () => {

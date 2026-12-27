@@ -15,6 +15,11 @@ const CONTEXT_WINDOW = 128_000
 
 type ProjectRunOptions = Pick<RunPiOptions, "choice" | "sessionFile" | "replies">
 
+interface ConfigOptions {
+  workflow?: string
+  prompt?: string
+}
+
 const EXTENSION_PATHS = [
   path.join(import.meta.dir, "../workflow.ts"),
   path.join(import.meta.dir, "fixtures/other-extension.ts"),
@@ -34,7 +39,8 @@ export const createProject = async () => {
   const dir = await realpath(await makeTempDir())
   const agentDir = path.join(dir, "agent")
   const cwd = path.join(dir, "project")
-  const configPath = path.join(agentDir, "workflow/workflow.yaml")
+  const getConfigPath = (workflow: string) => path.join(agentDir, "workflows", `${workflow}.yaml`)
+  const configPath = getConfigPath("feature")
   await bun.write(configPath, bun.file(CONFIG_PATH))
   await bun.write(path.join(agentDir, "prompts/cleanup-comments.md"), "Clean up the comments.")
   await bun.write(
@@ -50,7 +56,10 @@ export const createProject = async () => {
     cwd,
     configPath,
     getProgressFile,
-    writeConfig: async (stages: object[], prompt?: string) => bun.write(configPath, JSON.stringify({ prompt, stages })),
+    writeConfig: async (stages: object[], options: ConfigOptions = {}) => {
+      const { workflow = "feature", prompt } = options
+      await bun.write(getConfigPath(workflow), JSON.stringify({ prompt, stages }))
+    },
     /** Makes Pi compact as much as it can once the conversation has more tokens than this. */
     compactAt: async (tokens: number) => {
       const compaction = { reserveTokens: CONTEXT_WINDOW - tokens, keepRecentTokens: 1 }
@@ -66,7 +75,8 @@ export const createProject = async () => {
       session.appendMessage({ role: "user", content: "Hi", timestamp: 0 })
       return { sessionFile: session.getSessionFile() ?? "" }
     },
-    writeProgress: async (name: string, stages: object[]) => getProgressFile(name).write(JSON.stringify({ stages })),
+    writeProgress: async (name: string, stages: object[], workflow = "feature") =>
+      getProgressFile(name).write(JSON.stringify({ workflow, stages })),
     run: async (messages: string[], options?: ProjectRunOptions) => {
       const { shown } = await runAll(messages, options)
       return shown

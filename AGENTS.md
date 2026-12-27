@@ -45,7 +45,7 @@
   reply instead of the selection.
 - **Pi comes from `bunGlobals`, so tsinfra updates it, not `pi update`.**
 - **Keep Pi's config in the repo and link it into `~/.pi/agent` with `linkFiles`,** so changes Pi writes land in the
-  repo. `skills/`, `prompts/`, and `workflow/` are linked as whole folders, so a new file in them lands in the repo too.
+  repo. `skills/`, `prompts/`, and `workflows/` are linked as whole folders, so a new file in them lands in the repo too.
 - **Link each of our own Pi extensions as a file, not the `extensions/` folder,** because packages keep files in
   `~/.pi/agent/extensions` too. The `@earendil-works/*` dev dependencies are only for type checking, because Pi supplies
   those modules itself.
@@ -85,9 +85,9 @@
 - **`/learn` shows its suggestions in its own checklist, not `ask_user_question`.** That dialog draws every description in
   gray, and needs two to four options per question. The checklist opens from a `tool_result` handler, which waits for the
   picks and hands them to Pi as the subagent's result.
-- **`/workflow` guides the agent through the stages in `workflow/workflow.yaml`, and never enforces them.** When to ask,
-  commit, or skip a stage is up to the prompts, which are there or in a file next to it. Add checks to the code only if the
-  agent often moves on without asking.
+- **`/workflow` guides the agent through the stages of a workflow in `workflows/`, like `feature.yaml`, and never enforces
+  them.** When to ask, commit, or skip a stage is up to the prompts, which are in that file or in the folder named after
+  it. Add checks to the code only if the agent often moves on without asking.
 - **Try a changed workflow prompt on real work.** Running a whole workflow with a real model only to test it takes a lot of
   time and tokens. The automated tests use a scripted model.
 - **Keep `workflow.ts` out of `defaultExtensions`.** Only the main session moves through the stages.

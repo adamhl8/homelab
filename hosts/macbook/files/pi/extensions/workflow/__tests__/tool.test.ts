@@ -18,7 +18,7 @@ describe("using the tool", () => {
     })
     const addLatePiece = callWorkflow({ action: "add-items", items: [{ title: "Errors" }] })
 
-    const shown = await run(["/workflow start one", "Go", "Next", "/tools", "/workflow stop"], {
+    const shown = await run(["/workflow start feature one", "Go", "Next", "/tools", "/workflow stop"], {
       replies: [
         [addPiece, go("1a Rundown"), go("1a Build")],
         [callWorkflow({ action: "add-stage", stage: "Comments", after: "1a Build" }), go("1a Comments")],
@@ -93,6 +93,7 @@ Final review`,
     ]
 
     expect(await getProgressFile("one").json()).toStrictEqual({
+      workflow: "feature",
       stages: [
         { name: "Plan", ...done },
         {
@@ -123,31 +124,34 @@ Final review`,
     const { run } = await createProject()
 
     expect(
-      await run(["/workflow start one", "Go"], { replies: [[callWorkflow({ action: "list" }), go("Plan")]] }),
+      await run(["/workflow start feature one", "Go"], { replies: [[callWorkflow({ action: "list" }), go("Plan")]] }),
     ).toStrictEqual([STARTED, "agent: Plan (current)\n(no piece yet)\nFinal review", "agent: Already at Plan."])
   })
 
   it("should add a stage of its own before another one", async () => {
     const { run, getProgressFile } = await createProject()
     const add = { action: "add-stage", stage: "Migrate", prompt: "Migrate the data.", before: "Final review" }
-    await run(["/workflow start one", "Go"], { replies: [[callWorkflow(add)]] })
+    await run(["/workflow start feature one", "Go"], { replies: [[callWorkflow(add)]] })
     const migrate = { name: "Migrate", done: false, current: false, prompt: "Migrate the data." }
 
-    expect(await getProgressFile("one").json()).toStrictEqual({ stages: NEW_STAGES.toSpliced(-1, 0, migrate) })
+    expect(await getProgressFile("one").json()).toStrictEqual({
+      workflow: "feature",
+      stages: NEW_STAGES.toSpliced(-1, 0, migrate),
+    })
   })
 
   it("should add an item inside another one", async () => {
     const { run } = await createProject()
     const addPiece = callWorkflow({ action: "add-items", items: [{ title: "Output" }] })
     const addSubPiece = callWorkflow({ action: "add-items", items: [{ title: "Return" }], in: "1" })
-    const shown = await run(["/workflow start one", "Go"], { replies: [[addPiece, addSubPiece]] })
+    const shown = await run(["/workflow start feature one", "Go"], { replies: [[addPiece, addSubPiece]] })
 
     expect(shown.at(-1)).toContain("\n1 Output\n  1a Return: Rundown, Build\n")
   })
 
   it("should refuse when the change can't be saved", async () => {
     const { cwd, run, getProgressFile } = await createProject()
-    const shown = await run(["/workflow start one", "Go"], {
+    const shown = await run(["/workflow start feature one", "Go"], {
       replies: [
         async () => {
           // Take the name of the file that a save writes first.
@@ -158,14 +162,14 @@ Final review`,
     })
 
     expect(shown.at(-1)).toStartWith("refused: Failed to save the progress at ")
-    expect(await getProgressFile("one").json()).toStrictEqual({ stages: NEW_STAGES })
+    expect(await getProgressFile("one").json()).toStrictEqual({ workflow: "feature", stages: NEW_STAGES })
   })
 
   it("should remove a stage", async () => {
     const { run } = await createProject()
     const remove = callWorkflow({ action: "remove", stage: "Final review" })
 
-    expect(await run(["/workflow start one", "Go"], { replies: [[remove]] })).toStrictEqual([
+    expect(await run(["/workflow start feature one", "Go"], { replies: [[remove]] })).toStrictEqual([
       STARTED,
       "agent: Removed Final review.\n\nPlan (current)\n(no piece yet)",
     ])
@@ -174,11 +178,11 @@ Final review`,
   it("should show the list when it refuses, and change nothing", async () => {
     const { run, getProgressFile } = await createProject()
 
-    expect(await run(["/workflow start one", "Go"], { replies: [[go("Build")]] })).toStrictEqual([
+    expect(await run(["/workflow start feature one", "Go"], { replies: [[go("Build")]] })).toStrictEqual([
       STARTED,
       "refused: There's no stage named 'Build'\n\nPlan (current)\n(no piece yet)\nFinal review",
     ])
-    expect(await getProgressFile("one").json()).toStrictEqual({ stages: NEW_STAGES })
+    expect(await getProgressFile("one").json()).toStrictEqual({ workflow: "feature", stages: NEW_STAGES })
   })
 
   it.each<[string, object, string]>([
@@ -192,7 +196,7 @@ Final review`,
   ])("should refuse %s", async (_case, call, reason) => {
     const { run } = await createProject()
 
-    expect(await run(["/workflow start one", "Go"], { replies: [[callWorkflow(call)]] })).toStrictEqual([
+    expect(await run(["/workflow start feature one", "Go"], { replies: [[callWorkflow(call)]] })).toStrictEqual([
       STARTED,
       `refused: ${reason}`,
     ])
@@ -206,15 +210,34 @@ Final review`,
     ["no items", { action: "add-items", items: [] }],
   ])("should refuse %s, and change nothing", async (_case, call) => {
     const { run, getProgressFile } = await createProject()
-    const [, refusal] = await run(["/workflow start one", "Go"], { replies: [[callWorkflow(call)]] })
+    const [, refusal] = await run(["/workflow start feature one", "Go"], { replies: [[callWorkflow(call)]] })
 
     expect(refusal).toStartWith("refused: ")
-    expect(await getProgressFile("one").json()).toStrictEqual({ stages: NEW_STAGES })
+    expect(await getProgressFile("one").json()).toStrictEqual({ workflow: "feature", stages: NEW_STAGES })
+  })
+
+  it("should add items with the stages of the run's own workflow", async () => {
+    const { run, writeConfig, getProgressFile } = await createProject()
+    const read = { name: "Read", prompt: "Read it." }
+    await writeConfig([read, { forEach: "question", stages: [{ name: "Answer", prompt: "Answer it." }] }], {
+      workflow: "research",
+    })
+    const addQuestion = callWorkflow({ action: "add-items", items: [{ title: "Why" }] })
+    await run(["/workflow start research one", "Go"], { replies: [[addQuestion]] })
+    const answer = { name: "Answer", done: false, current: false }
+
+    expect(await getProgressFile("one").json()).toStrictEqual({
+      workflow: "research",
+      stages: [
+        { name: "Read", done: false, current: true },
+        { forEach: "question", items: [{ title: "Why", stages: [answer] }] },
+      ],
+    })
   })
 
   it("should only need the config to add something", async () => {
     const { run, configPath, writeConfig } = await createProject()
-    const shown = await run(["/workflow start one", "Go"], {
+    const shown = await run(["/workflow start feature one", "Go"], {
       replies: [
         async () => {
           await writeConfig([])
@@ -233,7 +256,7 @@ Final review`,
   it("should keep what another session changed", async () => {
     const { run, writeProgress, getProgressFile } = await createProject()
     const build = { name: "Build", done: true, current: false }
-    await run(["/workflow start one", "Go"], {
+    await run(["/workflow start feature one", "Go"], {
       replies: [
         async () => {
           await writeProgress("one", [...NEW_STAGES, build])
@@ -243,6 +266,7 @@ Final review`,
     })
 
     expect(await getProgressFile("one").json()).toStrictEqual({
+      workflow: "feature",
       stages: [
         { name: "Plan", done: true, current: false },
         { forEach: "piece", items: [] },
@@ -255,7 +279,7 @@ Final review`,
   it("should not look for a finished run anymore", async () => {
     const { cwd, run, createSession } = await createProject()
     const { sessionFile } = createSession()
-    await run(["/workflow start one", "Go"], { sessionFile, replies: [[callWorkflow({ action: "finish" })]] })
+    await run(["/workflow start feature one", "Go"], { sessionFile, replies: [[callWorkflow({ action: "finish" })]] })
     await rm(path.join(cwd, ".workflow"), { recursive: true })
 
     expect(await run(["/workflow stop"], { sessionFile })).toStrictEqual([
@@ -267,7 +291,7 @@ Final review`,
     const { run, writeProgress } = await createProject()
 
     expect(
-      await run(["/workflow start one", "Go", "/tools"], {
+      await run(["/workflow start feature one", "Go", "/tools"], {
         replies: [
           async () => {
             await writeProgress("one", [{ name: "Plan", done: true, current: false }])
@@ -284,7 +308,7 @@ describe("having the tool", () => {
     const { run } = await createProject()
     const messages = [
       "/tools",
-      "/workflow start one",
+      "/workflow start feature one",
       "/tools",
       "/workflow stop",
       "/tools",
@@ -307,7 +331,7 @@ describe("having the tool", () => {
     const { run } = await createProject()
     const script = { name: "use_workflow_from_script", arguments: {} }
 
-    expect(await run(["/workflow start one", "Go"], { replies: [[script]] })).toStrictEqual([
+    expect(await run(["/workflow start feature one", "Go"], { replies: [[script]] })).toStrictEqual([
       STARTED,
       "refused: Tool workflow not found",
     ])
@@ -316,7 +340,7 @@ describe("having the tool", () => {
   it("should still have it after Pi restarts", async () => {
     const { run, createSession } = await createProject()
     const { sessionFile } = createSession()
-    await run(["/workflow start one"], { sessionFile })
+    await run(["/workflow start feature one"], { sessionFile })
 
     expect(await run(["/tools"], { sessionFile })).toStrictEqual(["info: has the workflow tool"])
   })
@@ -325,14 +349,14 @@ describe("having the tool", () => {
     const { run } = await createProject()
 
     expect(
-      await run(["Hi", "/workflow start one", "/workflow stop", "Bye", "/go-back-to-start", "/tools"]),
+      await run(["Hi", "/workflow start feature one", "/workflow stop", "Bye", "/go-back-to-start", "/tools"]),
     ).toStrictEqual([STARTED, "info: Stopped one.", "info: has the workflow tool"])
   })
 
   it("should lose it when the user goes back to before the run started", async () => {
     const { run } = await createProject()
 
-    expect(await run(["Hi", "/workflow start one", "/go-back", "/tools"])).toStrictEqual([
+    expect(await run(["Hi", "/workflow start feature one", "/go-back", "/tools"])).toStrictEqual([
       STARTED,
       "info: no workflow tool",
     ])

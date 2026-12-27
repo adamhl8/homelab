@@ -47,7 +47,13 @@ const buildTextAt = (progress: Progress, stage: string, resources: Resources = {
   const changedProgress = unwrap(goToStage(progress, { stage }))
   const currentStage = findCurrentStage(changedProgress)
   if (!currentStage) throw new Error("the run is finished")
-  const run = { name: "one", dir: "/project/.workflow/one", progress: changedProgress, currentStage }
+  const run = {
+    name: "one",
+    workflow: "feature",
+    dir: "/project/.workflow/one",
+    progress: changedProgress,
+    currentStage,
+  }
   const { content } = buildStageText(run, config, commands)
   return `\n${content}\n`
 }
@@ -57,9 +63,9 @@ const getNextLine = (progress: Progress, stage: string) => buildTextAt(progress,
 describe("buildStageText", () => {
   it("should say where the run is, what to do, and what to follow", () => {
     expect(buildTextAt(NEW, "Plan")).toBe(`
-Workflow "one", now at Plan.
+Workflow "feature", now at Plan.
 Next: the first piece, which hasn't been added yet.
-Its folder is /project/.workflow/one
+This run is named "one". Its folder is /project/.workflow/one
 
 Write the plan.
 
@@ -73,9 +79,9 @@ Stages you can add here: PR
     const progress = unwrap(addStage(WITH_ITEMS, { stage: "Comments", after: "1b Build" }, CONFIG))
 
     expect(buildTextAt(progress, "1b Build")).toBe(`
-Workflow "one", now at 1b Build (Output > Print).
+Workflow "feature", now at 1b Build (Output > Print).
 Next: 1b Comments.
-Its folder is /project/.workflow/one
+This run is named "one". Its folder is /project/.workflow/one
 
 Build it.
 `)
@@ -85,9 +91,9 @@ Build it.
     const progress = unwrap(addStage(WITH_ITEMS, { stage: "Comments", after: "1b Build" }, CONFIG))
 
     expect(buildTextAt(progress, "1b Comments")).toBe(`
-Workflow "one", now at 1b Comments (Output > Print).
+Workflow "feature", now at 1b Comments (Output > Print).
 Next: 1 Commit.
-Its folder is /project/.workflow/one
+This run is named "one". Its folder is /project/.workflow/one
 
 Read and follow: /prompts/cleanup-comments.md
 Its arguments: everything since the last commit
