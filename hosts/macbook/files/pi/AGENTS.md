@@ -126,7 +126,8 @@ Personal guidance for Pi across all projects.
   including the ones planned in the work at hand. Pick the shape that makes those calls
   simplest, not the one that could serve the most callers.
 - **Report structural problems outside the task, and anything else you notice that could
-  be improved.** Give enough detail that I can decide whether to act on it. Don't fix them.
+  be improved.** Give enough detail that I can decide whether to act on it, including how big
+  the fix is and whether you'd do it. Don't fix them.
 
 ## Rulings lists
 
