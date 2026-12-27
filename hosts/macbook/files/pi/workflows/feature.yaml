@@ -14,12 +14,7 @@ prompt: feature/every-stage.md
 
 stages:
   - name: Discuss
-    use: [brainstorming]
-    prompt: |
-      Talk the idea through with me until I'm happy with the approach. Don't build anything yet.
-
-      Follow the skill only until I've picked an approach. Leave out its design doc and everything after that, because the
-      Plan stage covers it.
+    use: [discuss]
 
   - name: Plan
     prompt: feature/write-plan.md
@@ -41,6 +36,7 @@ stages:
               Fix what holds up. Then show me the rundown, tell me what the review changed, and ask if you can build it.
 
           - name: Build
+            use: [tdd]
             prompt: feature/build.md
 
           - name: Review
