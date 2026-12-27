@@ -8,7 +8,7 @@ import { isErr, messageChain } from "ts-explicit-errors"
 import { loadWorkflowConfig } from "#hosts/macbook/files/pi/extensions/workflow/config.ts"
 
 const FIXTURE_PATH = path.join(import.meta.dir, "fixtures/workflow.yaml")
-const REAL_CONFIG_PATH = path.join(import.meta.dir, "../../../workflow.yaml")
+const REAL_CONFIG_PATH = path.join(import.meta.dir, "../../../workflow/workflow.yaml")
 
 const PLAN = { name: "Plan", prompt: "Write the plan." }
 const BUILD = { name: "Build", prompt: "Build it." }
@@ -18,6 +18,9 @@ const writeConfig = async (text: string) => {
   await bun.write(configPath, text)
   return configPath
 }
+
+const writePrompt = async (configPath: string, promptPath: string, text: string) =>
+  bun.write(path.join(path.dirname(configPath), promptPath), text)
 
 const getRefusal = async (configPath: string) => {
   const config = await loadWorkflowConfig(configPath)
@@ -72,6 +75,69 @@ stages:
       prompt: "Ask me first.\n\n- Only I can skip a stage.\n",
       stages: [{ name: "Plan", prompt: "Write the plan.\nThen go on.\n", use: [], optional: false }],
     })
+  })
+
+  it("should read a prompt from its file wherever a prompt can be", async () => {
+    const configPath = await writeConfig(`
+prompt: every-stage.md
+stages:
+  - name: Plan
+    prompt: Write the plan.
+  - forEach: piece
+    stages:
+      - forEach: sub-piece
+        stages:
+          - name: Build
+            prompt: build.md
+`)
+    await writePrompt(configPath, "every-stage.md", "Ask me first.\n\n- Only I can skip a stage.\n")
+    await writePrompt(configPath, "build.md", "Build it.\n")
+
+    expect(await loadWorkflowConfig(configPath)).toStrictEqual({
+      prompt: "Ask me first.\n\n- Only I can skip a stage.\n",
+      stages: [
+        { name: "Plan", prompt: "Write the plan.", use: [], optional: false },
+        {
+          forEach: "piece",
+          stages: [
+            {
+              forEach: "sub-piece",
+              stages: [{ name: "Build", prompt: "Build it.\n", use: [], optional: false }],
+            },
+          ],
+        },
+      ],
+    })
+  })
+
+  it.each([
+    ["in a folder with a space in its name", "my prompts/plan.md"],
+    ["outside of the config's folder", "../plan.md"],
+    ["with a line break after it", "plan.md\n"],
+  ])("should accept a path %s", async (_case, promptPath) => {
+    const configPath = path.join(await makeTempDir(), "config/workflow.yaml")
+    await bun.write(configPath, JSON.stringify({ stages: [{ ...PLAN, prompt: promptPath }] }))
+    await writePrompt(configPath, promptPath.trim(), "Write the plan.")
+
+    expect(await loadWorkflowConfig(configPath)).toMatchObject({ stages: [PLAN] })
+  })
+
+  it("should accept an absolute path", async () => {
+    const promptPath = path.join(await makeTempDir(), "plan.md")
+    await bun.write(promptPath, "Write the plan.")
+    const configPath = await writeConfig(JSON.stringify({ stages: [{ ...PLAN, prompt: promptPath }] }))
+
+    expect(await loadWorkflowConfig(configPath)).toMatchObject({ stages: [PLAN] })
+  })
+
+  it.each([
+    ["has more than one line", "Read this first:\nplan.md"],
+    ["has a period after the file name", "Write plan.md."],
+  ])("should keep a prompt that %s as text", async (_case, prompt) => {
+    const stages = [{ ...PLAN, prompt }]
+    const configPath = await writeConfig(JSON.stringify({ stages }))
+
+    expect(await loadWorkflowConfig(configPath)).toMatchObject({ stages })
   })
 
   it("should accept a config without a prompt, and the same stage name in different lists", async () => {
@@ -145,6 +211,21 @@ stages:
 
     expect(refusal).toContain("stages[0].promt must be removed")
     expect(refusal).toContain("stages[1].name must be non-blank")
+  })
+
+  it("should say where a prompt's file should be when it's missing", async () => {
+    const configPath = await writeConfig(JSON.stringify({ stages: [{ ...PLAN, prompt: "biuld.md" }] }))
+    const promptPath = path.join(path.dirname(configPath), "biuld.md")
+
+    expect(await getRefusal(configPath)).toStartWith(`failed to read the prompt at '${promptPath}' -> `)
+  })
+
+  it("should refuse a blank prompt file", async () => {
+    const configPath = await writeConfig(JSON.stringify({ stages: [{ ...PLAN, prompt: "plan.md" }] }))
+    await writePrompt(configPath, "plan.md", " \n")
+    const promptPath = path.join(path.dirname(configPath), "plan.md")
+
+    expect(await getRefusal(configPath)).toBe(`failed to validate the prompt at '${promptPath}' -> must be non-blank`)
   })
 
   it("should refuse an empty file", async () => {

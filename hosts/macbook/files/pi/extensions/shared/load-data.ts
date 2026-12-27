@@ -27,3 +27,5 @@ const createLoader =
 export const loadJson = createLoader(JSON.parse)
 
 export const loadYaml = createLoader(parseYaml)
+
+export const loadText = createLoader((text) => text)

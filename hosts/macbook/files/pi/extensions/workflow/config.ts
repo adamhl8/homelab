@@ -4,8 +4,9 @@ import { getAgentDir } from "@earendil-works/pi-coding-agent"
 import type { ArkErrors, Traversal } from "arktype"
 import { type } from "arktype"
 import type { Result } from "ts-explicit-errors"
+import { filterMap, isErr } from "ts-explicit-errors"
 
-import { loadYaml } from "#hosts/macbook/files/pi/extensions/shared/load-data.ts"
+import { loadText, loadYaml } from "#hosts/macbook/files/pi/extensions/shared/load-data.ts"
 
 export interface WorkflowConfig {
   /** What the agent has to know in every stage. */
@@ -72,6 +73,34 @@ const workflowConfigSchema = type({ "+": "reject", "prompt?": "string.nonblank",
   },
 )
 
+const PROMPT_PATH = /^.*\.md$/v
+const promptSchema = type("string.nonblank")
+
+const loadPrompt = async (prompt: string, configDir: string): Promise<Result<string>> => {
+  // Trim the line break that a YAML block puts after its text.
+  const trimmedPrompt = prompt.trim()
+  if (!PROMPT_PATH.test(trimmedPrompt)) return prompt
+  return loadText(path.resolve(configDir, trimmedPrompt), promptSchema, "prompt")
+}
+
+/** Replaces each prompt that's a path with the text of its file. */
+const loadPromptFiles = async (config: WorkflowConfig, configDir: string): Promise<Result> => {
+  const promptOwners = [config, ...listStages(config.stages)]
+  const { errors = [] } = await filterMap(promptOwners, async (owner): Promise<Result> => {
+    if (owner.prompt === undefined) return
+    const prompt = await loadPrompt(owner.prompt, configDir)
+    if (isErr(prompt)) return prompt
+    owner.prompt = prompt
+  })
+  return errors[0]
+}
+
 export const loadWorkflowConfig = async (
-  configPath = path.join(getAgentDir(), "workflow.yaml"),
-): Promise<Result<WorkflowConfig>> => loadYaml(configPath, workflowConfigSchema, "workflow config")
+  configPath = path.join(getAgentDir(), "workflow/workflow.yaml"),
+): Promise<Result<WorkflowConfig>> => {
+  const config = await loadYaml(configPath, workflowConfigSchema, "workflow config")
+  if (isErr(config)) return config
+  const promptsResult = await loadPromptFiles(config, path.dirname(configPath))
+  if (isErr(promptsResult)) return promptsResult
+  return config
+}

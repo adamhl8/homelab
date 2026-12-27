@@ -1,4 +1,7 @@
 import { describe, expect, it } from "bun:test"
+import path from "node:path"
+
+import bun from "bun"
 
 import { createProject } from "#hosts/macbook/files/pi/extensions/__tests__/create-project.ts"
 
@@ -128,6 +131,30 @@ describe("adding the texts", () => {
       'For every stage of the workflow "one":\n\nGo on by yourself.',
       "[Plan]",
       "Is it fixed?",
+    ])
+  })
+
+  it("should add the new text of a prompt's file when only the file changes", async () => {
+    const { configPath, getShortRequests, writeConfig } = await createTextProject()
+    const promptFile = bun.file(path.join(path.dirname(configPath), "every-stage.md"))
+    await writeConfig(STAGES, "every-stage.md")
+    await promptFile.write("Ask me first.")
+    const requests = await getShortRequests(["/workflow start one", "Hi", "Bye"], {
+      replies: [
+        async () => {
+          await promptFile.write("Go on by yourself.")
+          return []
+        },
+      ],
+    })
+
+    expect(requests.at(-1)).toStrictEqual([
+      "[prompt]",
+      "[Plan]",
+      "Hi",
+      "Done.",
+      'For every stage of the workflow "one":\n\nGo on by yourself.',
+      "Bye",
     ])
   })
 

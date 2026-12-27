@@ -39,10 +39,10 @@ export const DOTFILES = {
   // Use owner-only because Pi Voice writes it 600.
   "~/.pi/agent/pi-voice.json": { source: "macbook/files/pi/pi-voice.json", mode: PRIVATE_FILE_MODE },
   "~/.pi/agent/web-search.json": "macbook/files/pi/web-search.json",
-  "~/.pi/agent/workflow.yaml": "macbook/files/pi/workflow.yaml",
   "~/.pi/agent/configs/session-name.json": "macbook/files/pi/session-name.json",
   "~/.pi/agent/skills": "macbook/files/pi/skills",
   "~/.pi/agent/prompts": "macbook/files/pi/prompts",
+  "~/.pi/agent/workflow": "macbook/files/pi/workflow",
   // Use owner-only because `ssh_config(5)` asks for it, and the file maps out hosts, users, and keys.
   "~/.ssh/config": { source: "files/ssh_config", mode: PRIVATE_FILE_MODE },
   "~/.ssh/allowed_signers": "files/allowed_signers",

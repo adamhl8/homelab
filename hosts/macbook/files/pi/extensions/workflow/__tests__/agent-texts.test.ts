@@ -105,11 +105,11 @@ Its arguments: everything since the last commit
     expect(getNextLine(WITH_ITEMS, stage)).toBe(expected)
   })
 
-  it("should use the prompt of a one-off", () => {
-    const newStage = { stage: "Migrate", prompt: "Migrate the data.", after: "Plan" }
+  it("should use the prompt of a one-off as text, even when it ends like a path", () => {
+    const newStage = { stage: "Migrate", prompt: "Follow docs/migrate.md", after: "Plan" }
     const progress = unwrap(addStage(NEW, newStage, CONFIG))
 
-    expect(buildTextAt(progress, "Migrate")).toContain("\n\nMigrate the data.\n")
+    expect(buildTextAt(progress, "Migrate")).toContain("\n\nFollow docs/migrate.md\n")
   })
 
   it("should say so when the config doesn't have the stage anymore", () => {

@@ -34,7 +34,7 @@ export const createProject = async () => {
   const dir = await realpath(await makeTempDir())
   const agentDir = path.join(dir, "agent")
   const cwd = path.join(dir, "project")
-  const configPath = path.join(agentDir, "workflow.yaml")
+  const configPath = path.join(agentDir, "workflow/workflow.yaml")
   await bun.write(configPath, bun.file(CONFIG_PATH))
   await bun.write(path.join(agentDir, "prompts/cleanup-comments.md"), "Clean up the comments.")
   await bun.write(
