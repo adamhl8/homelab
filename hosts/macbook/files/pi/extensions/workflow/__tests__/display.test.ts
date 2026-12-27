@@ -2,8 +2,8 @@ import { describe, it } from "bun:test"
 
 import { createProject, NEW_STAGES } from "#hosts/macbook/files/pi/extensions/__tests__/create-project.ts"
 
-const PLAN_LINE = "one  ● Plan  no piece yet  ○ Final review"
-const FINAL_REVIEW_LINE = "one  ✓ Plan  no piece yet  ● Final review"
+const PLAN_LINE = "one  ● Plan  ○ piece  ○ Final review"
+const FINAL_REVIEW_LINE = "one  ✓ Plan  – piece  ● Final review"
 
 const call = (options: object) => ({ name: "workflow", arguments: options })
 

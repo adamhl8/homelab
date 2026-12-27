@@ -39,7 +39,7 @@ describe("formatDisplay", () => {
     const stages = [done("Discuss"), current("Plan"), { forEach: "piece", items: [] }, todo("Final review")]
 
     expect(show(stages)).toBe(`
- one  ✓ Discuss  ● Plan  no piece yet  ○ Final review
+▌ one  ✓ Discuss  ● Plan  ○ piece  ○ Final review
 `)
   })
 
@@ -56,18 +56,40 @@ describe("formatDisplay", () => {
     ]
 
     expect(show([done("Plan"), { forEach: "piece", items: pieces }, todo("Final review")])).toBe(`
- one                ✓ Plan  ✓ 1  ● 2  ○ 3  ○ Final review
- 2 Show the output  ✓ 2a  ● 2b  ○ 2c  ○ Commit
- 2b Printing it     ✓ Rundown  ● Build
+▌ one                  ✓ Plan  ▸ piece (✓ 1  ● 2  ○ 3)  ○ Final review
+▌ 2   Show the output  ▸ sub-piece (✓ 2a  ● 2b  ○ 2c)  ○ Commit
+▌ 2b  Printing it      ✓ Rundown  ● Build
 `)
   })
 
-  it("should show a loop inside an item that has no items yet", () => {
+  it("should keep a loop's parentheses when all its items are done", () => {
+    const pieces = [buildPiece("Read the output", [done("Build")]), buildPiece("Show the output", [done("Build")])]
+
+    expect(show([{ forEach: "piece", items: pieces }, current("Final review")])).toBe(`
+▌ one  ▸ piece (✓ 1  ✓ 2)  ● Final review
+`)
+  })
+
+  it("should mark a loop that was passed without getting any items", () => {
     const pieces = [buildPiece("Show the output", [{ forEach: "sub-piece", items: [] }, current("Commit")])]
 
     expect(show([{ forEach: "piece", items: pieces }])).toBe(`
- one                ● 1
- 1 Show the output  no sub-piece yet  ● Commit
+▌ one                 ▸ piece (● 1)
+▌ 1  Show the output  – sub-piece  ● Commit
+`)
+  })
+
+  it("should keep an item marked as done when it has a loop without items", () => {
+    const pieces = [buildPiece("Read the output", [{ forEach: "sub-piece", items: [] }, done("Commit")])]
+
+    expect(show([current("Plan"), { forEach: "piece", items: pieces }])).toBe(`
+▌ one  ● Plan  ▸ piece (✓ 1)
+`)
+  })
+
+  it("should not mark a loop without items as passed after going back to a stage before it", () => {
+    expect(show([current("Plan"), { forEach: "piece", items: [] }, done("Final review"), todo("Learn")])).toBe(`
+▌ one  ● Plan  ○ piece  ✓ Final review  ○ Learn
 `)
   })
 
@@ -78,8 +100,8 @@ describe("formatDisplay", () => {
     ]
 
     expect(show([todo("Plan"), { forEach: "piece", items: pieces }, todo("Final review")])).toBe(`
- one                – Plan  – 1  ● 2  ○ Final review
- 2 Show the output  – Build  ● Commit
+▌ one                 – Plan  ▸ piece (– 1  ● 2)  ○ Final review
+▌ 2  Show the output  – Build  ● Commit
 `)
   })
 
@@ -90,8 +112,8 @@ describe("formatDisplay", () => {
     ]
 
     expect(show([{ forEach: "piece", items: pieces }])).toBe(`
- one                ● 1  ○ 2
- 1 Read the output  ● Build  ✓ Commit
+▌ one                 ▸ piece (● 1  ○ 2)
+▌ 1  Read the output  ● Build  ✓ Commit
 `)
   })
 
@@ -102,14 +124,14 @@ describe("formatDisplay", () => {
     ]
 
     expect(show([{ forEach: "piece", items: pieces }, done("Final review"), todo("Learn")])).toBe(`
- one                ● 1  ○ 2  ✓ Final review  ○ Learn
- 1 Read the output  ● Build  ○ Commit
+▌ one                 ▸ piece (● 1  ○ 2)  ✓ Final review  ○ Learn
+▌ 1  Read the output  ● Build  ○ Commit
 `)
   })
 
   it("should not mark an item without any stages as done", () => {
     expect(show([{ forEach: "piece", items: [buildPiece("Empty", [])] }, current("Final review")])).toBe(`
- one  ○ 1  ● Final review
+▌ one  ▸ piece (○ 1)  ● Final review
 `)
   })
 
@@ -117,8 +139,8 @@ describe("formatDisplay", () => {
     const pieces = [buildPiece("Show the\nerrors", [current("Build")])]
 
     expect(show([{ forEach: "piece", items: pieces }])).toBe(`
- one                ● 1
- 1 Show the errors  ● Build
+▌ one                 ▸ piece (● 1)
+▌ 1  Show the errors  ● Build
 `)
   })
 
@@ -126,29 +148,59 @@ describe("formatDisplay", () => {
     const workflow = toWorkflow([done("A"), todo("B"), current("C"), todo("D"), { forEach: "piece", items: [] }])
 
     expect(formatDisplay(workflow, TAGGED, WIDE)).toStrictEqual([
-      " one  <success>✓</> <muted>A</>  <warning>–</> <warning>B</>  <accent>●</> <accent>*C*</>  <dim>○</> <dim>D</>  <dim>no piece yet</>",
+      "<accent>▌</> *one*  <success>✓</> <muted>A</>  <warning>–</> <warning>B</>  <accent>●</> <accent>*C*</>  <dim>○</> <dim>D</>  <dim>○</> <dim>piece</>",
     ])
+  })
+
+  it("should color an item's label and what's around a loop's items", () => {
+    const workflow = toWorkflow([{ forEach: "piece", items: [buildPiece("Read", [current("Build")])] }])
+
+    const [workflowLine, itemLine] = formatDisplay(workflow, TAGGED, WIDE)
+
+    expect(workflowLine).toEndWith("  <muted>▸ piece (</><accent>●</> <accent>*1*</><muted>)</>")
+    expect(itemLine).toStartWith("<accent>▌</> <accent>1</>  Read  ")
   })
 
   it("should wrap to under the first stage, and cut off a title that takes up too much room", () => {
     const pieces = [buildPiece("Show the output of a command", [current("Build"), todo("Review"), todo("Commit")])]
 
-    expect(show([{ forEach: "piece", items: pieces }, todo("Final review"), todo("Learn")], 36)).toBe(`
- one           ● 1  ○ Final review
-               ○ Learn
- 1 Show the …  ● Build  ○ Review
-               ○ Commit
+    expect(show([{ forEach: "piece", items: pieces }, todo("Final review"), todo("Learn")], 39)).toBe(`
+▌ one           ▸ piece (● 1)
+▌               ○ Final review  ○ Learn
+▌ 1  Show the…  ● Build  ○ Review
+▌               ○ Commit
 `)
+  })
+
+  it("should keep the parentheses with the first and last item when a loop wraps", () => {
+    const titles = ["Read", "Show", "Color"]
+    const pieces = titles.map((title) => buildPiece(title, [todo("Build")]))
+
+    expect(show([current("Plan"), { forEach: "piece", items: pieces }], 22)).toBe(`
+▌ one  ● Plan
+▌      ▸ piece (○ 1
+▌      ○ 2  ○ 3)
+`)
+  })
+
+  it("should color an error", () => {
+    const lines = formatDisplay(err("failed to load it", undefined), TAGGED, WIDE)
+
+    expect(lines).toStrictEqual(["<accent>▌</> <error>Failed to load it</>"])
   })
 
   it("should wrap an error that has more than one line", () => {
     const lines = formatDisplay(err("the first long mistake\nThe second one", undefined), PLAIN, 16)
 
-    expect(lines).toStrictEqual([" The first long", " mistake", " The second one"])
+    expect(lines).toStrictEqual(["▌ The first long", "▌ mistake", "▌ The second one"])
   })
 
   it("should never be wider than the terminal", () => {
-    const workflow = toWorkflow([done("Discuss"), current("Plan"), todo("Plan review"), todo("Final review")])
+    const pieces = [
+      buildPiece("Read the output", [current("Build"), todo("Commit")]),
+      buildPiece("Show the output", [todo("Build")]),
+    ]
+    const workflow = toWorkflow([done("Plan"), { forEach: "piece", items: pieces }, todo("Final review")])
     const widths = Array.from({ length: 80 }, (_width, index) => index + 10)
     const error = err("failed to load it", undefined)
     const tooNarrow = widths.filter((width) => {
