@@ -79,7 +79,7 @@ const handleCall = async (session: WorkflowSession, call: WorkflowCall): Promise
   const { pi, ctx } = session
   const run = await loadAttachedRun(ctx)
   if (isErr(run)) return run
-  if (!run) return err("the run is already finished", undefined)
+  if (!run) return err("this session isn't on an unfinished run anymore", undefined)
   const stageList = formatStageList(run.progress)
   if (call.action === "list") return stageList
   if (call.action === "name") return nameRun(session, run, call.name)

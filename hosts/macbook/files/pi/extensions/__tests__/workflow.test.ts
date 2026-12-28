@@ -296,6 +296,14 @@ describe("/workflow resume", () => {
     expect(rest).toStrictEqual([])
   })
 
+  it("should leave out folders whose name can't be typed as one word", async () => {
+    const { run, writeProgress } = await createProject()
+    await writeProgress("my run", NEW_STAGES)
+    await writeProgress("one", NEW_STAGES)
+
+    expect(await run(["/workflow resume"])).toStrictEqual(["info: Resumed one at Plan."])
+  })
+
   it("should pick up the run that's named, whatever its case", async () => {
     const { run, writeProgress } = await createProject()
     await writeProgress("one", NEW_STAGES)

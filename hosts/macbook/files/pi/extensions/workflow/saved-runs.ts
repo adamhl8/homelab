@@ -70,7 +70,8 @@ export const saveProgress = async (runDir: string, runState: RunState): Promise<
 
 export const listRunNames = async (projectDir: string): Promise<string[]> => {
   const progressPaths = await Array.fromAsync(glob(`*/${PROGRESS_FILE_NAME}`, { cwd: getRunsDir(projectDir) }))
-  return progressPaths.map((progressPath) => path.dirname(progressPath)).toSorted()
+  const names = progressPaths.map((progressPath) => path.dirname(progressPath))
+  return names.filter((name) => isValidName(name)).toSorted()
 }
 
 export const createRun = async (projectDir: string, newRun: NewRun): Promise<Result> => {

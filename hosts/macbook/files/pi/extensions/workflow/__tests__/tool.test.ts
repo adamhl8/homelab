@@ -320,7 +320,7 @@ Final review`,
           },
         ],
       }),
-    ).toStrictEqual([STARTED, "refused: The run is already finished", "info: no workflow tool"])
+    ).toStrictEqual([STARTED, "refused: This session isn't on an unfinished run anymore", "info: no workflow tool"])
   })
 })
 
