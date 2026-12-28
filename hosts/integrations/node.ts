@@ -47,6 +47,4 @@ export const nodeVersions = async (h: Host, specs: string[], options: NodeVersio
     },
     fix: `fnm default ${defaultVersion}`,
   })
-
-  return versionsResult
 }

@@ -49,7 +49,7 @@ script against what's really there. List the exact commands for approval before 
 
 It's the first Linux host, so it needs new integrations: apt packages, an apt repo with its
 signing key (using `h.facts.osRelease` for the release codename), enabling
-systemd services, and maybe a zpool import. tsinfra's `hostname`, and our `ssh`, `files`, and
+systemd services, and maybe a zpool import. tsinfra's `hostname`, and our `sshKeys`, `linkFiles`, and
 `fish`, already work on Linux.
 
 **`incus/incus.md` has rotted and cannot be followed as written.** Its `lan0.network` matches

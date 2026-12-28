@@ -1,9 +1,4 @@
-import path from "node:path"
-
-import bun from "bun"
 import type { Host, Platform } from "tsinfra"
-
-import { HOSTS } from "#hosts/lib/paths.ts"
 
 // Read the login shell from the user database, which is Directory Services on macOS and `passwd` on Linux.
 const LOGIN_SHELL_COMMANDS: Record<Platform, string> = {
@@ -14,13 +9,11 @@ const LOGIN_SHELL_COMMANDS: Record<Platform, string> = {
 const FISHER_URL = "https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish"
 
 /**
- * Makes fish the login shell, and keeps the fisher plugins in `hosts/files/fish_plugins` installed and updated. Link
- * `~/.config/fish/fish_plugins` before this runs, because `fisher update` reads it.
+ * Makes fish the login shell, and keeps the fisher plugins in `plugins` installed and updated. The host's
+ * `~/.config/fish/fish_plugins` has to list the same plugins before this runs, because `fisher update` reads it.
  */
-export const fish = async (h: Host) => {
+export const fish = async (h: Host, plugins: string[]) => {
   const { platform } = h.facts
-  const pluginsText = await bun.file(path.join(HOSTS, "files/fish_plugins")).text()
-  const plugins = new Set(pluginsText.split("\n").filter(Boolean))
   const fishPath = await h.read("command -v fish")
   const shellenv = await h.read("brew shellenv fish")
 
@@ -42,7 +35,7 @@ export const fish = async (h: Host) => {
 
   // Use `fisher update` because it installs missing plugins and removes unlisted ones.
   await h.ensure("Sync fisher plugins", {
-    want: plugins,
+    want: new Set(plugins),
     check: "fish -c 'fisher list'",
     fix: `fish -c "curl -sL ${FISHER_URL} | source && fisher update"`,
   })

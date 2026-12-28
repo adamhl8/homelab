@@ -1,6 +1,6 @@
 ## Come back to: skills
 
-Go through skills on their own, separately from the packages. Add the picks through `piSkills` in `hosts/macbook.ts`.
+Go through skills on their own, separately from the packages. Add the picks through `piSkills` in `hosts/macbook/pi.ts`.
 
 - [`mattpocock/skills`](https://github.com/mattpocock/skills) has about 40 engineering skills, to pick from one by one.
   `retro` is close to our own `/learn`, and `improve-codebase-architecture` looks for structure problems. Check which

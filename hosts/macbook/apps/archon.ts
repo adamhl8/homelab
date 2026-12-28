@@ -6,7 +6,7 @@ import { parseAssetUrl } from "#hosts/lib/github-release.ts"
 const RELEASE_URL = "https://api.github.com/repos/RPGLogs/Uploaders-archon/releases/latest"
 
 /** Installs Archon from its latest GitHub release. There's no cask, and Archon updates itself after that. */
-export const installArchon = async (h: Host) =>
+export const setupArchon = async (h: Host) =>
   h.ensure("Archon", {
     want: true,
     check: 'test -d "/Applications/Archon App.app"',

@@ -6,7 +6,7 @@ const config = oxfmtConfig({
     // Leave the saved web pages as the sites served them, because the tests parse their markup.
     "**/__tests__/fixtures/**/*.html",
     // Leave LinearMouse's settings alone, because it writes them back in its own format on every save.
-    "hosts/macbook/files/linearmouse.json",
+    "hosts/macbook/apps/linearmouse/linearmouse.json",
   ],
 })
 

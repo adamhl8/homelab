@@ -31,15 +31,18 @@ exists:
 layers aren't written yet. Until they are, `incus/` holds the manual runbooks and configs for them.
 
 `hosts/` holds one [tsinfra](https://github.com/adamhl8/tsinfra) script per machine. tsinfra only
-loads the `.ts` files directly in `hosts/`, so everything else lives in folders: a host's larger
-inputs (what it wants, like its brew packages) in a folder named after it (`hosts/macbook/`), and
-shared helpers in `hosts/lib/`. Most integrations (the code that gets a host to a state) come with
-tsinfra, like brew, the Dock, and `defaults` (see
-[its docs](https://github.com/adamhl8/tsinfra/blob/main/docs/integrations.md)). The rest live in
-`hosts/integrations/`, and work on macOS and Linux, branching on the host's platform where they
-differ. The ones with no Linux equivalent, like login items, live in `hosts/integrations/macos/`.
-The files hosts link to live in `hosts/files/` when they're shared, and in `hosts/<host>/files/`
-when only one host uses them.
+loads the `.ts` files directly in `hosts/`, so everything else lives in folders:
+
+- **`hosts/macbook/`** holds what's specific to that host. `hosts/macbook.ts` is a list of calls, one for
+  each thing it sets up, like `setupPi(h)`. Each has its own module, with its files in a folder beside
+  it: `fish.ts` links the config files in `fish/`. Apps with a window are in `apps/`. The brew and Bun
+  packages stay in one list each (`brew.ts` and `bun.ts`), because many modules need them.
+- **`hosts/integrations/`** holds the reusable code that gets any host to a state, which the setup modules
+  call with what this host should have. Some work on macOS and Linux, branching on the host's platform
+  where they differ. The ones for Macs only, like login items, are in `hosts/integrations/macos/`.
+  Most integrations come with tsinfra, though, like brew, the Dock, and `defaults` (see
+  [its docs](https://github.com/adamhl8/tsinfra/blob/main/docs/integrations.md)).
+- **`hosts/lib/`** holds helpers, like the one that decrypts secrets.
 
 ```sh
 tsinfra plan macbook    # dry-run, with diffs
@@ -130,25 +133,24 @@ It manages:
 - **getbook's registration**, written from `getbook_registration` in `secrets/credentials.yaml`. Every book it
   downloads is tied to this file, so tsinfra writes it only when it's missing. On a new Mac, apply before running
   `getbook`, because otherwise it creates a new registration, and tsinfra leaves that one in place.
-- **Dotfiles**: the shared base from `hosts/files/` (used by every host, e.g. the coming WSL one)
-  plus macbook-only extras from `hosts/macbook/files/`, linked into `$HOME`.
+- **Dotfiles**, linked into `$HOME` by the module of the program they configure.
 - **macOS settings**: the hostname, `defaults`, file handlers, the Dock, power, the wallpaper, and
   fonts.
-- **fish** as the login shell, with the fisher plugins in `hosts/files/fish_plugins`.
+- **fish** as the login shell, with the fisher plugins in `hosts/macbook/fish/fish_plugins`.
 
 The dotfiles are symlinks into the repo, so an edit on either side is the same edit: when an app
 changes its config, the change shows up in `git diff`. The wallpaper is set straight to the repo's
 image, because Finder reports a symlink's target. Files generated on the host stay real files, like
 the SSH keys and `conf.d/homebrew.fish`.
-A link has no mode of its own, so the files integration sets each source's mode in the repo: 644 by
-default, 755 for directories and the bin scripts, and 600 where `hosts/macbook/dotfiles.ts` says so.
+A link has no mode of its own, so `linkFiles` sets each source's mode in the repo: 644 by default, 755
+for directories and the bin scripts, and 600 where a module says so.
 A new file gets fixed on the next apply, whatever mode you created it with.
 Some apps save by writing a new file over the old one, which turns a link back into a regular file.
 A link step then fails instead of replacing the file, so the app's edits aren't lost. Copy the file
 into the repo, delete it, and apply to put the link back.
-Zed's settings are a shared source (`hosts/files/zed/settings.json`) with a per-host destination, since it
-differs per host: the macbook links it at `~/.config/zed/settings.json`, and the WSL host will map
-the same source to `/mnt/c/Users/<winuser>/AppData/Roaming/Zed/settings.json` (Zed runs
+Zed's settings (`hosts/macbook/apps/zed/settings.json`) will be shared with the WSL host, at a different
+path: the macbook links them at `~/.config/zed/settings.json`, and the WSL host will map the same
+source to `/mnt/c/Users/<winuser>/AppData/Roaming/Zed/settings.json` (Zed runs
 Windows-side there and remotes into WSL). That mapping has to be a file copy, because a link there
 would point into WSL's filesystem, which Windows-side Zed can't follow. It should also leave out
 `mode`: chmod on a default drvfs mount is a no-op, so a managed mode would report drift every run.
@@ -282,7 +284,7 @@ Mac. Run it by hand before trusting a big layer -1 change.
   `HOMEBREW_BUNDLE_MAS_SKIP`, so brew skips them while the host script runs unchanged. The brew
   integration counts skipped entries as installed, like `brew bundle check` does.
 - **The printer is already added**, so the test doesn't need it on or reachable from the VM. The script
-  adds the queues from `hosts/macbook/printers.ts` without a driver, so the host script finds them there
+  adds the queues from `hosts/macbook/macos/printers.ts` without a driver, so the host script finds them there
   and doesn't wait for the printer.
 - **Closing the VM window deletes the VM**, and so does Ctrl-C in the script. The VM holds real
   secrets once bootstrap has run, so it never outlives the window. If setup fails, the window

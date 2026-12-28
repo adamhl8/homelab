@@ -3,9 +3,6 @@ import path from "node:path"
 import { type } from "arktype"
 import type { Host, Platform } from "tsinfra"
 
-// Read the public releases API with `curl`, because `gh` needs a login even for a public repo.
-// A token raises GitHub's rate limit from 60 to 5,000 requests an hour.
-const LATEST_RELEASE_URL = "https://api.github.com/repos/adamhl8/font-iosevka/releases/latest"
 const FONTS_DIRS: Record<Platform, string> = { darwin: "~/Library/Fonts", linux: "~/.local/share/fonts" }
 // Use `shasum` on macOS because it has no `sha256sum` out of the box.
 const HASH_COMMANDS: Record<Platform, string> = { darwin: "shasum -a 256", linux: "sha256sum" }
@@ -16,18 +13,21 @@ const releaseSchema = type("string.json.parse").to({
   assets: type({ name: "string", digest: "string", browser_download_url: "string" }).array(),
 })
 
-interface IosevkaFontsOptions {
-  githubToken?: string
+interface GithubFontsOptions {
+  /** Raises GitHub's rate limit from 60 to 5,000 requests an hour. */
+  githubToken: string
 }
 
-/** Installs the `.ttf` files from the latest `adamhl8/font-iosevka` release, and replaces any that are out of date. */
-export const iosevkaFonts = async (h: Host, options: IosevkaFontsOptions = {}) => {
+/** Installs the `.ttf` files from the latest release of `repo`, and replaces any that are out of date. */
+export const githubFonts = async (h: Host, repo: string, options: GithubFontsOptions) => {
   const { githubToken } = options
   const { platform } = h.facts
   const fontsDir = FONTS_DIRS[platform]
-  const authHeader = githubToken ? ' -H "Authorization: Bearer $GITHUB_TOKEN"' : ""
-  const secretEnv = githubToken ? { GITHUB_TOKEN: githubToken } : {}
-  const releaseJson = await h.read(`curl -fsSL${authHeader} ${LATEST_RELEASE_URL}`, { secretEnv })
+  // Read the public releases API with `curl`, because `gh` needs a login even for a public repo.
+  const releaseJson = await h.read(
+    `curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" https://api.github.com/repos/${repo}/releases/latest`,
+    { secretEnv: { GITHUB_TOKEN: githubToken } },
+  )
   const validRelease = releaseSchema.assert(releaseJson)
   const fonts = validRelease.assets.filter(({ name }) => name.endsWith(".ttf"))
 
@@ -40,7 +40,7 @@ export const iosevkaFonts = async (h: Host, options: IosevkaFontsOptions = {}) =
   const wanted = Object.fromEntries(names.map((name) => [name, "latest"]))
   const files = names.map((name) => `${fontsDir}/${name}`)
 
-  return h.ensure("Iosevka fonts", {
+  return h.ensure(`Fonts from ${repo}`, {
     want: wanted,
     // Use `inspect` because the hash command exits non-zero when a file is missing, and still hashes the rest.
     // Leave out a missing file, so it shows as missing.

@@ -11,7 +11,7 @@ const INFO_PLIST = "/Applications/TinkerTool.app/Contents/Info.plist"
  * Keeps TinkerTool on the version its product page lists. There's no cask, and the download page hands out one-time
  * keys, so the fix fills in its form.
  */
-export const installTinkerTool = async (h: Host) => {
+export const setupTinkerTool = async (h: Host) => {
   const productPage = await h.read(`curl -fsSL ${PRODUCT_URL}`)
   const currentVersion = parseCurrentVersion(productPage)
 

@@ -26,10 +26,31 @@
   what tsinfra doesn't ship: git config and SSH keys, which tsinfra keeps as recipes, plus files, fish, fonts, and Node.
   Fix or extend a built-in one in `~/dev/tsinfra`, not here.
 
+## Layout (`hosts/`)
+
+- **An integration knows how to do something, and a setup function knows what I want.** An integration in
+  `hosts/integrations/` works on any host, or any Mac when it's in `macos/`, even if only one host uses it now. It takes
+  everything specific to me as an argument, so it never imports from `hosts/macbook/`, reads a secret, or names my repos.
+  General helpers that aren't integrations go in `hosts/lib/`.
+- **Give each app or tool one module with one `setup*` function,** which `hosts/macbook.ts` calls on one line, so removing
+  that line stops managing it. It calls integrations, and has its own steps where an integration isn't needed. All of the
+  app's links, settings, and commands go in it. `brew.ts`, `bun.ts`, and the Dock's list are the exceptions, because each
+  has to be one list.
+- **Leave code that takes nothing from me in its setup function,** like how TinkerTool gets installed, because the setup
+  function around an integration for it would be empty. Pull it out once another host needs it.
+- **Put a module's files in a folder beside it with the same name,** like `fish/config.fish` for `fish.ts`. A module with
+  no files has no folder.
+- **Write a repo path in full, from a root in `hosts/lib/paths.ts`,** as a template string, like `${MACBOOK}/apps/zed`. A
+  module names its own folder in a constant, like `ZED`, and builds the rest from that. Don't use `import.meta.dir`, except
+  in a test that loads its own fixtures, or a standalone script outside `hosts/` that needs its own folder.
+- **Put anything with a window in `apps/`,** including development tools like Ghostty and Zed.
+- **Keep other files out of `pi/skills/`, `pi/prompts/`, `pi/workflows/`, and `bin/`,** because everything in them is linked
+  into the home folder.
+
 ## Command keys in the terminal
 
 - **Ghostty and Zed send the same real Command key sequences, and each program binds them itself.** Fish binds them in
-  `config.fish`, Pi in `keybindings.json`, and Micro in `micro_bindings.json`. Add a new one to `ghostty`, Zed's
+  `config.fish`, Pi in `keybindings.json`, and Micro in `micro/bindings.json`. Add a new one to `ghostty/config`, Zed's
   `keymap.json`, and each program.
 - **Bind every sequence the terminals send in Micro.** It types part of an unbound one into the file as text.
 - **Cmd+C doesn't reach Micro in Ghostty.** `performable:` passes the key on, but Ghostty encodes Command with a letter
@@ -127,12 +148,12 @@
   so 600k compacts at 400k. It assumes a 1M context window. A model with 600k or less would compact constantly, so give
   one its own value under `compaction.modelOverrides`.
 - **Keep `pi-compress` out of `defaultExtensions`.** Subagents use Pi's own compaction, at the same trigger.
-- **Add a third-party skill to the `piSkills` list in `hosts/macbook.ts`, not with `npx skills add` by hand.** The skills
-  CLI can't restore global skills from its lock file.
+- **Add a third-party skill to the `piSkills` list in `hosts/macbook/pi.ts`, not with `npx skills add` by hand.** The
+  skills CLI can't restore global skills from its lock file.
 - **`piSkills` updates by running `skills add` again, not `skills update`.** `skills update` fetches only the skill's
   folder, and that finds nothing in some repos, like arktype's.
-- **`cc-safety-net` checks a package's own shell tool only when it's listed under `command_tools`.** `hosts/macbook.ts` lists
-  `bg_run`. Check each new Pi package for a tool that runs commands, and add it there.
+- **`cc-safety-net` checks a package's own shell tool only when it's listed under `command_tools`.** `hosts/macbook/pi.ts`
+  lists `bg_run`. Check each new Pi package for a tool that runs commands, and add it there.
 - **To get past a `cc-safety-net` block once, type the command yourself with `!`,** like `!cat .env`. It checks only the
   agent's tool calls, and Pi still sees the output. To allow a file for a whole project, list it under
   `secret_protection.allow_paths` in that project's `.cc-safety-net/policy.json`, which applies from the next tool call.
@@ -147,23 +168,27 @@
   `v27.0.0-alpha`. `nodeVersions` reads Node's release index instead, and matches specs with Bun's `semver`, whose `*`
   range leaves pre-releases out.
 
-## macOS (`hosts/macbook`)
+## macOS (`hosts/macbook/macos.ts`)
 
-- **Only declare a setting in `macos-defaults.ts` that was chosen on purpose and differs from macOS's default.** Leave out
+- **Only declare a setting in `macos/defaults.ts` that was chosen on purpose and differs from macOS's default.** Leave out
   keys macOS writes by itself, and settings whose real key is unclear. Work those out with `bask defaults-diff` later.
 - **Check what an app stores with `defaults read-type` before declaring a key.** `macosDefaults` compares types exactly,
   so a stored `1` doesn't match a wanted `true`.
-- **Declare system hotkeys under `hotkeys` in `macos-defaults.ts`.** Use `com.apple.symbolichotkeys` only for one
+- **Declare system hotkeys under `hotkeys` in `macos/defaults.ts`.** Use `com.apple.symbolichotkeys` only for one
   `hotkeys` can't express, like one with an arrow key.
-- **Put `-currentHost` defaults under `currentHost` in `macos-defaults.ts`.** macOS reads each setting from only one of
+- **Put `-currentHost` defaults under `currentHost` in `macos/defaults.ts`.** macOS reads each setting from only one of
   the two places, and nothing can detect which, so it has to be declared. `bask defaults-diff` shows which one a
   settings toggle wrote.
-- **Each `null` in `macos-defaults.ts` needs an inline `unicorn/no-null` suppression,** because the lint config bans
+- **Each `null` in `macos/defaults.ts` needs an inline `unicorn/no-null` suppression,** because the lint config bans
   `null` and it's how `macosDefaults` removes a key.
-- **Decide which extensions each app gets in `hosts/macbook/file-handlers.ts`.** No rule for "everything an app opens"
+- **Decide which extensions each app gets in `hosts/macbook/macos/file-handlers.ts`.** No rule for "everything an app opens"
   fits every app, so each app's rule is its own function. IINA's document types rank GIFs and folders as its default,
   so its rule reads its imported types instead, like its own button does.
 - **Keka comes from its cask, not the App Store,** because the VM test skips App Store apps.
 - **Only Finder can handle folders.** `NSFileViewer` in `MACOS_DEFAULTS` is what sends Reveal in Finder to ForkLift, and
   folders opened from the Desktop or Dock still go to Finder. ForkLift's docs still suggest the `LSHandlers` trick, but
   it never takes effect.
+- **Put a macOS setting that's there because of an app in that app's module, not in `macos`,** like the hotkeys turned off
+  for Shottr, `NSFileViewer` for ForkLift, and each app's file handlers. Calling `macosDefaults` and `fileHandlers` once
+  per app is fine, but tsinfra has to let each call name its step first, because a host can't have two steps with the
+  same name.

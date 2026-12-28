@@ -15,7 +15,7 @@ import { attempt, err, isErr, messageChain } from "ts-explicit-errors"
 import { REPO } from "#hosts/lib/paths.ts"
 import { secret } from "#hosts/lib/sops.ts"
 import { BREW_PACKAGES } from "#hosts/macbook/brew.ts"
-import { PRINTERS } from "#hosts/macbook/printers.ts"
+import { PRINTERS } from "#hosts/macbook/macos/printers.ts"
 
 const IMAGE = "ghcr.io/cirruslabs/macos-golden-gate-vanilla:latest"
 const VM_NAME = "homelab-recovery-test"
@@ -160,7 +160,7 @@ const checkPreconditions = async (): Promise<Result> => {
 
 /** Reads the bootstrap one-liner from README.md, so the VM gets exactly what the docs say to run */
 const readOneLiner = async (): Promise<Result<string>> => {
-  const readme = await attempt(async () => bun.file(path.join(REPO, "README.md")).text())
+  const readme = await attempt(async () => bun.file(`${REPO}/README.md`).text())
   if (isErr(readme)) return err("failed to read README.md", readme)
   const line = ONE_LINER_PATTERN.exec(readme)?.groups?.["line"]
   if (line === undefined) return err("found no one-liner under '## Bootstrapping a machine from nothing'", undefined)

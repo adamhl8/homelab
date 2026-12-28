@@ -31,7 +31,7 @@ export const piSkills = async (h: Host, sources: Record<string, string>, options
   const { needs = [] } = options
   const wantedNames = new Set(Object.keys(sources))
 
-  const skillsResult = await h.ensure("Pi skills", {
+  await h.ensure("Pi skills", {
     needs,
     want: wantedNames,
     check: async ({ read }) => {
@@ -63,6 +63,4 @@ export const piSkills = async (h: Host, sources: Record<string, string>, options
       return formatSkillUpdates(before, after)
     },
   })
-
-  return skillsResult
 }

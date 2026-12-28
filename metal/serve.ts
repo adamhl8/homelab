@@ -7,25 +7,19 @@ import bun, { $ } from "bun"
 import type { Result } from "ts-explicit-errors"
 import { attempt, err, isErr, messageChain } from "ts-explicit-errors"
 
+import { secret, sshKey } from "#hosts/lib/sops.ts"
+
 const PORT = 8000
 const PRESEED_ROUTE = "/preseed.cfg"
 const INCUS_HOST_IP = "10.8.8.2"
 const TEMPLATE_VAR = /\{\{(?<varname>.+?)\}\}/gv
 
-const METAL_DIR = import.meta.dir
-const REPO_DIR = path.resolve(METAL_DIR, "..")
-const PRESEED_PATH = path.join(METAL_DIR, "preseed.cfg")
+const PRESEED_PATH = path.join(import.meta.dir, "preseed.cfg")
 
 const NETCFG_VALUES = {
   INTERFACE: "enp6s0",
   HOSTNAME: "incus",
   DOMAIN: "lan",
-}
-
-const decryptSecret = async (file: string, extractPath: string): Promise<Result<string>> => {
-  const secret = await attempt(async () => $`sops -d --extract ${extractPath} ${path.join(REPO_DIR, file)}`.text())
-  if (isErr(secret)) return err(`failed to decrypt '${extractPath}' from '${file}'`, secret)
-  return secret.trim()
 }
 
 const hashPassword = async (password: string): Promise<Result<string>> => {
@@ -36,11 +30,11 @@ const hashPassword = async (password: string): Promise<Result<string>> => {
 
 /** Everything substituted into `preseed.cfg` */
 const getTemplateValues = async (): Promise<Result<Record<string, string>>> => {
-  const sshPubkey = await decryptSecret("secrets/ssh.yaml", '["adam-macbook"]["pub"]')
-  if (isErr(sshPubkey)) return sshPubkey
+  const keypair = await attempt(async () => sshKey("adam-macbook"))
+  if (isErr(keypair)) return err("failed to decrypt the 'adam-macbook' keypair", keypair)
 
-  const password = await decryptSecret("secrets/credentials.yaml", '["homelab_password"]')
-  if (isErr(password)) return password
+  const password = await attempt(async () => secret("homelab_password"))
+  if (isErr(password)) return err("failed to decrypt 'homelab_password'", password)
 
   const passwordCrypt = await hashPassword(password)
   if (isErr(passwordCrypt)) return passwordCrypt
@@ -49,7 +43,7 @@ const getTemplateValues = async (): Promise<Result<Record<string, string>>> => {
     TIMEZONE: "America/Chicago",
     USERNAME: "adam",
     FULLNAME: "Adam",
-    SSH_PUBKEY: sshPubkey,
+    SSH_PUBKEY: keypair.pub,
     PASSWORD_CRYPT: passwordCrypt,
   }
 }

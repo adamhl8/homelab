@@ -19,7 +19,7 @@ const decrypted = new Map<string, Promise<unknown>>()
 
 const decrypt = async (file: string): Promise<unknown> => {
   if (!(await bun.file(AGE_KEY).exists())) throw new Error(`no age identity at ${AGE_KEY}, run ./bootstrap.sh`)
-  const output: unknown = await $`sops -d --output-type json ${path.join(SECRETS, file)}`
+  const output: unknown = await $`sops -d --output-type json ${SECRETS}/${file}`
     .env({ ...process.env, SOPS_AGE_KEY_FILE: AGE_KEY })
     .quiet()
     .json()

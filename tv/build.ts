@@ -9,14 +9,14 @@ import bun, { $ } from "bun"
 import type { Result } from "ts-explicit-errors"
 import { attempt, err, isErr, messageChain } from "ts-explicit-errors"
 
+import { secret } from "#hosts/lib/sops.ts"
+
 const UPSTREAM_URL = "https://github.com/simbasjungles/free-my-tv.git"
 const UPSTREAM_REV = "f1830445e6e629a2f1eab19602afef38a1a4f8b8"
 const TV_ADDRESS = "Living-Room-TV.lan:5555"
 const APP_PACKAGE = "io.freemytv"
 
 const TV_DIR = import.meta.dir
-const REPO_DIR = path.resolve(TV_DIR, "..")
-const CREDENTIALS_PATH = path.join(REPO_DIR, "secrets/credentials.yaml")
 // Keep the checkout outside the repo because it holds the decrypted TMDB key and keystore.
 const CHECKOUT_DIR = path.join(os.homedir(), ".cache", "free-my-tv")
 const BUILD_SCRIPT_PATH = path.join(CHECKOUT_DIR, "build.sh")
@@ -39,12 +39,6 @@ const BREW_DEPENDENCIES: Record<string, string> = {
 const SDK_PACKAGES: Record<string, string> = {
   "build-tools;34.0.0": "build-tools/34.0.0/apksigner",
   "platforms;android-34": "platforms/android-34/android.jar",
-}
-
-const decryptSecret = async (extractPath: string): Promise<Result<string>> => {
-  const secret = await attempt(async () => $`sops -d --extract ${extractPath} ${CREDENTIALS_PATH}`.quiet().text())
-  if (isErr(secret)) return err(`failed to decrypt '${extractPath}' from '${CREDENTIALS_PATH}'`, secret)
-  return secret.trim()
 }
 
 const checkBrewDependencies = async (): Promise<Result> => {
@@ -129,8 +123,8 @@ const writeSettings = async (): Promise<Result> => {
   const config = await attempt(async () => bun.file(path.join(TV_DIR, "config.properties")).text())
   if (isErr(config)) return err("failed to read tv/config.properties", config)
 
-  const tmdbKey = await decryptSecret('["tmdb_api_key"]')
-  if (isErr(tmdbKey)) return tmdbKey
+  const tmdbKey = await attempt(async () => secret("tmdb_api_key"))
+  if (isErr(tmdbKey)) return err("failed to decrypt 'tmdb_api_key'", tmdbKey)
 
   // `build.sh` takes the last line for a key, so the appended `tmdb_key` wins.
   const configWriteResult = await writeSecretFile(
@@ -140,8 +134,8 @@ const writeSettings = async (): Promise<Result> => {
   if (isErr(configWriteResult)) return configWriteResult
 
   // Every update must be signed with this same key, or Android refuses to install it.
-  const keystore = await decryptSecret('["free_my_tv_keystore"]')
-  if (isErr(keystore)) return keystore
+  const keystore = await attempt(async () => secret("free_my_tv_keystore"))
+  if (isErr(keystore)) return err("failed to decrypt 'free_my_tv_keystore'", keystore)
 
   return writeSecretFile(path.join(CHECKOUT_DIR, "freemytv.keystore"), Buffer.from(keystore, "base64"))
 }
