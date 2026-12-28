@@ -22,7 +22,7 @@ describe("createDisplay", () => {
   it("should follow the agent to another stage, and go away when it finishes the run", async () => {
     const { open } = await createProject()
     await using pi = await open({
-      replies: [[call({ action: "go", stage: "Final review" })], [], [call({ action: "finish" })]],
+      replies: [[call({ action: "go", stage: "Final review" })], [], [call({ action: "finish", folder: "keep" })]],
     })
 
     pi.send("/workflow start feature one")

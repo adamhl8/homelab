@@ -12,7 +12,7 @@ const otherExtension = (pi: ExtensionAPI) => {
     parameters: type("object").toJsonSchema(),
     // oxlint-disable-next-line max-params - Pi passes them in this order
     execute: async (_id, _params, _signal, _onUpdate, ctx) => {
-      await ctx.executeTool("workflow", { action: "finish" })
+      await ctx.executeTool("workflow", { action: "finish", folder: "keep" })
       return { content: [], details: undefined }
     },
   })

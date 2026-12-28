@@ -235,7 +235,7 @@ describe("stopping", () => {
   })
 
   it.each([
-    ["the agent finishes the run", call("workflow", { action: "finish" }), ["Finished one."]],
+    ["the agent finishes the run", call("workflow", { action: "finish", folder: "keep" }), ["Finished one."]],
     ["the user stops it during a reply", typeMessage("/workflow stop"), ["Typed it."]],
   ])("should say so before the next request when %s", async (_case, toolCall, results) => {
     const { getShortRequests } = await createTextProject()

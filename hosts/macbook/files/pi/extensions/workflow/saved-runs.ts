@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs"
-import { glob, mkdir, rename, writeFile } from "node:fs/promises"
+import { glob, mkdir, rename, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 
 import { type } from "arktype"
@@ -95,6 +95,11 @@ export const createRun = async (projectDir: string, newRun: NewRun): Promise<Res
     await writeFile(getProgressPath(runDir), formatRunFile(newRun), { flag: "wx" })
   })
   if (isErr(createResult)) return err(`failed to create the run at '${runDir}'`, createResult)
+}
+
+export const deleteRun = async (runDir: string): Promise<Result> => {
+  const deleteResult = await attempt(async () => rm(runDir, { recursive: true }))
+  if (isErr(deleteResult)) return err(`failed to delete '${runDir}'`, deleteResult)
 }
 
 export const loadRun = async (projectDir: string, name: string): Promise<Result<Run>> => {

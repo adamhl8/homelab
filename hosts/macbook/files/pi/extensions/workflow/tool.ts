@@ -13,7 +13,7 @@ import {
 } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
 import type { Progress } from "#hosts/macbook/files/pi/extensions/workflow/progress.ts"
 import type { UnfinishedRun } from "#hosts/macbook/files/pi/extensions/workflow/saved-runs.ts"
-import { saveProgress } from "#hosts/macbook/files/pi/extensions/workflow/saved-runs.ts"
+import { deleteRun, saveProgress } from "#hosts/macbook/files/pi/extensions/workflow/saved-runs.ts"
 import {
   addItems,
   addStage,
@@ -40,7 +40,7 @@ A workflow is a list of stages to go through with the user, one at a time. A run
 - add-stage: add \`stage\` next to the stage in \`before\` or \`after\`. Give its name without a number. Set \`prompt\` only for a stage that isn't in the workflow's config, because it replaces the config's instructions.
 - remove: remove a \`stage\`, or an \`item\` with all its stages.
 - list: show every stage and item.
-- finish: end the whole run, with any stages that are left. It can't be picked up again after that. It marks the current stage as done too, unless you set \`skipped\`.
+- finish: end the whole run, with any stages that are left. It can't be picked up again after that. It marks the current stage as done too, unless you set \`skipped\`. Set \`folder\` to "keep" or "delete", for what happens to the run's folder. Deleting is permanent. Ask the user which one they want, and wait for their answer before you call this.
 
 Numbers are positions, so they can change when you add or remove something, even between two calls in one reply. To remove several items, start with the last one. Use the numbers from the latest result, or get them with list. After changing stages or items, update any document that describes them.
 `.trim()
@@ -96,7 +96,10 @@ const handleCall = async (session: WorkflowSession, call: WorkflowCall): Promise
   if (call.action === "finish") {
     // Take the session off the run, because its folder can be deleted now.
     detachRun(pi)
-    return `Finished ${name}.`
+    if (call.folder === "keep") return `Finished ${name}.`
+    const deleteResult = await deleteRun(dir)
+    if (isErr(deleteResult)) return err(`finished '${name}', but its folder is still there`, deleteResult)
+    return `Finished ${name} and deleted its folder.`
   }
   // Give the whole list again, because a change can move the numbers.
   return `${describeChange(call)}\n\n${formatStageList(progress)}`

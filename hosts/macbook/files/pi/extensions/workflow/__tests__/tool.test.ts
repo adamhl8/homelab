@@ -1,6 +1,8 @@
 import { describe, expect, it } from "bun:test"
-import { mkdir, readdir, rm } from "node:fs/promises"
+import { chmod, mkdir, readdir, rm } from "node:fs/promises"
 import path from "node:path"
+
+import bun from "bun"
 
 import { createProject, NEW_STAGES } from "#hosts/macbook/files/pi/extensions/__tests__/create-project.ts"
 
@@ -10,9 +12,12 @@ const STARTED_UNNAMED = "info: Started feature. The run doesn't have a name yet.
 const INVALID_NAME =
   "refused: A run's name has to be one word, with only letters, numbers, dashes, and underscores, like 'csv-export'"
 
+const FOLDER_MISSING = 'folder must be "delete" or "keep" (was missing)'
+
 const callWorkflow = (call: object) => ({ name: "workflow", arguments: call })
 const go = (stage: string, options: object = {}) => callWorkflow({ action: "go", stage, ...options })
 const nameRun = (name: string) => callWorkflow({ action: "name", name })
+const finishRun = (folder: string) => callWorkflow({ action: "finish", folder })
 
 describe("using the tool", () => {
   it("should go through a whole run, with a piece added late, and leave it at the end", async () => {
@@ -30,7 +35,7 @@ describe("using the tool", () => {
         [callWorkflow({ action: "remove", item: "1b" }), go("1 Commit"), addLatePiece],
         [],
         [callWorkflow({ action: "rename", item: "2", title: "Failures" }), go("Final review", { skipped: true })],
-        [callWorkflow({ action: "finish" })],
+        [callWorkflow({ action: "finish", folder: "keep" })],
       ],
     })
 
@@ -135,7 +140,7 @@ Final review`,
 
   it("should only show the list while the run has no name", async () => {
     const { run, cwd } = await createProject()
-    const calls = [callWorkflow({ action: "list" }), go("Final review"), callWorkflow({ action: "finish" })]
+    const calls = [callWorkflow({ action: "list" }), go("Final review"), finishRun("keep")]
     const refusal = "refused: The run doesn't have a name yet, name it first"
 
     expect(await run(["/workflow start feature", "Go", "/tools"], { replies: [calls] })).toStrictEqual([
@@ -208,7 +213,8 @@ Final review`,
   it.each<[string, object, string]>([
     ["a missing field", { action: "go" }, "stage must be a string (was missing)"],
     ["a missing name", { action: "name" }, "name must be a string (was missing)"],
-    ["a field that's for another action", { action: "finish", stage: "Plan" }, "stage must be removed"],
+    ["finishing without saying what happens to the folder", { action: "finish" }, FOLDER_MISSING],
+    ["a field that's for another action", { action: "list", stage: "Plan" }, "stage must be removed"],
     [
       "more than one place for the items",
       { action: "add-items", items: [{ title: "Output" }], in: "1", after: "2" },
@@ -300,7 +306,7 @@ Final review`,
   it("should not look for a finished run anymore", async () => {
     const { cwd, run, createSession } = await createProject()
     const { sessionFile } = createSession()
-    await run(["/workflow start feature one", "Go"], { sessionFile, replies: [[callWorkflow({ action: "finish" })]] })
+    await run(["/workflow start feature one", "Go"], { sessionFile, replies: [[finishRun("keep")]] })
     await rm(path.join(cwd, ".workflow"), { recursive: true })
 
     expect(await run(["/workflow stop"], { sessionFile })).toStrictEqual([
@@ -385,6 +391,49 @@ describe("naming the run", () => {
       "info: Stopped feature. The run had no name, so there's nothing to resume.",
       "info: Resumed one at Plan.",
     ])
+  })
+})
+
+describe("deleting a finished run", () => {
+  it("should delete the run's folder and nothing else", async () => {
+    const { cwd, run, writeProgress } = await createProject()
+    await writeProgress("two", NEW_STAGES)
+    const runsDir = path.join(cwd, ".workflow")
+    const writePlanAndFinish = async () => {
+      await bun.write(path.join(runsDir, "one/plan.md"), "The plan.")
+      return [finishRun("delete")]
+    }
+
+    expect(
+      await run(["/workflow start feature one", "Go", "/tools", "/workflow stop"], { replies: [writePlanAndFinish] }),
+    ).toStrictEqual([
+      STARTED,
+      "agent: Finished one and deleted its folder.",
+      "info: no workflow tool",
+      "info: This session isn't on a workflow run.",
+    ])
+
+    const fileNames = await readdir(runsDir)
+
+    expect(fileNames.toSorted()).toStrictEqual([".gitignore", "two"])
+  })
+
+  it("should still finish the run when its folder can't be deleted", async () => {
+    const { cwd, run } = await createProject()
+    const runsDir = path.join(cwd, ".workflow")
+    const lockAndFinish = async () => {
+      await chmod(runsDir, 0o555)
+      return [finishRun("delete")]
+    }
+    const [, refusal, ...rest] = await run(["/workflow start feature one", "Go", "/workflow stop"], {
+      replies: [lockAndFinish],
+    })
+    await chmod(runsDir, 0o755)
+
+    expect(refusal).toStartWith(
+      `refused: Finished 'one', but its folder is still there -> failed to delete '${path.join(runsDir, "one")}' -> EACCES`,
+    )
+    expect(rest).toStrictEqual(["info: This session isn't on a workflow run."])
   })
 })
 

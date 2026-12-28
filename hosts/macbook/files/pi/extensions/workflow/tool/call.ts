@@ -18,6 +18,7 @@ export const parametersSchema = type({
   "in?": "string",
   "before?": "string",
   "after?": "string",
+  "folder?": "'keep' | 'delete'",
 })
 
 const NEW_STAGE_FIELDS = {
@@ -45,7 +46,7 @@ export const callSchema = type({ "+": "reject", action: "'name'", name: "string"
   .or({ "+": "reject", action: "'remove'", stage: "string" })
   .or({ "+": "reject", action: "'remove'", item: "string" })
   .or({ "+": "reject", action: "'list'" })
-  .or({ "+": "reject", action: "'finish'", "skipped?": "boolean" })
+  .or({ "+": "reject", action: "'finish'", folder: "'keep' | 'delete'", "skipped?": "boolean" })
   .narrow((call, ctx) => {
     if (call.action !== "add-items") return true
     const places = [call.in, call.before, call.after].filter((place) => place !== undefined)
