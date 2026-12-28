@@ -1,13 +1,18 @@
 import { describe, expect, it } from "bun:test"
-import { mkdir, rm } from "node:fs/promises"
+import { mkdir, readdir, rm } from "node:fs/promises"
 import path from "node:path"
 
 import { createProject, NEW_STAGES } from "#hosts/macbook/files/pi/extensions/__tests__/create-project.ts"
 
 const STARTED = "info: Started one."
+const STARTED_UNNAMED = "info: Started feature. The run doesn't have a name yet."
+
+const INVALID_NAME =
+  "refused: A run's name has to be one word, with only letters, numbers, dashes, and underscores, like 'csv-export'"
 
 const callWorkflow = (call: object) => ({ name: "workflow", arguments: call })
 const go = (stage: string, options: object = {}) => callWorkflow({ action: "go", stage, ...options })
+const nameRun = (name: string) => callWorkflow({ action: "name", name })
 
 describe("using the tool", () => {
   it("should go through a whole run, with a piece added late, and leave it at the end", async () => {
@@ -128,6 +133,21 @@ Final review`,
     ).toStrictEqual([STARTED, "agent: Plan (current)\n(no piece yet)\nFinal review", "agent: Already at Plan."])
   })
 
+  it("should only show the list while the run has no name", async () => {
+    const { run, cwd } = await createProject()
+    const calls = [callWorkflow({ action: "list" }), go("Final review"), callWorkflow({ action: "finish" })]
+    const refusal = "refused: The run doesn't have a name yet, name it first"
+
+    expect(await run(["/workflow start feature", "Go", "/tools"], { replies: [calls] })).toStrictEqual([
+      STARTED_UNNAMED,
+      "agent: Plan (current)\n(no piece yet)\nFinal review",
+      refusal,
+      refusal,
+      "info: has the workflow tool",
+    ])
+    expect(await readdir(cwd)).toStrictEqual(["index.ts"])
+  })
+
   it("should add a stage of its own before another one", async () => {
     const { run, getProgressFile } = await createProject()
     const add = { action: "add-stage", stage: "Migrate", prompt: "Migrate the data.", before: "Final review" }
@@ -187,6 +207,7 @@ Final review`,
 
   it.each<[string, object, string]>([
     ["a missing field", { action: "go" }, "stage must be a string (was missing)"],
+    ["a missing name", { action: "name" }, "name must be a string (was missing)"],
     ["a field that's for another action", { action: "finish", stage: "Plan" }, "stage must be removed"],
     [
       "more than one place for the items",
@@ -300,6 +321,70 @@ Final review`,
         ],
       }),
     ).toStrictEqual([STARTED, "refused: The run is already finished", "info: no workflow tool"])
+  })
+})
+
+describe("naming the run", () => {
+  it("should save the run with its name as typed, so the next call can change it", async () => {
+    const { run, getProgressFile } = await createProject()
+    const shown = await run(["/workflow start feature", "Go"], {
+      replies: [[nameRun("Csv_export"), go("Final review")]],
+    })
+
+    expect(shown).toStrictEqual([STARTED_UNNAMED, "agent: Named the run Csv_export.", "agent: Now at Final review."])
+    expect(await getProgressFile("Csv_export").json()).toStrictEqual({
+      workflow: "feature",
+      stages: [
+        { name: "Plan", done: true, current: false },
+        { forEach: "piece", items: [] },
+        { name: "Final review", done: false, current: true },
+      ],
+    })
+  })
+
+  it("should refuse an invalid or a taken name, and take another one after that", async () => {
+    const { cwd, run, writeProgress } = await createProject()
+    await writeProgress("one", [{ name: "Read", done: false, current: true }])
+    const names = ["csv export", "", "ONE", "two"]
+
+    expect(
+      await run(["/workflow start feature", "Go"], { replies: [names.map((name) => nameRun(name))] }),
+    ).toStrictEqual([
+      STARTED_UNNAMED,
+      INVALID_NAME,
+      INVALID_NAME,
+      "refused: 'one' already exists, use another name",
+      "agent: Named the run two.",
+    ])
+
+    const fileNames = await readdir(path.join(cwd, ".workflow"))
+
+    expect(fileNames.toSorted()).toStrictEqual([".gitignore", "one", "two"])
+  })
+
+  it("should refuse a second name", async () => {
+    const { run } = await createProject()
+
+    expect(
+      await run(["/workflow start feature", "Go", "/workflow stop"], { replies: [[nameRun("one"), nameRun("two")]] }),
+    ).toStrictEqual([
+      STARTED_UNNAMED,
+      "agent: Named the run one.",
+      "refused: The run is already named 'one', and a name is final",
+      "info: Stopped one.",
+    ])
+  })
+
+  it("should have no name again when the user goes back to before it got one, and keep the named run", async () => {
+    const { run } = await createProject()
+    const messages = ["/workflow start feature", "Go", "/go-back-to-start", "/workflow stop", "/workflow resume"]
+
+    expect(await run(messages, { replies: [[nameRun("one")]] })).toStrictEqual([
+      STARTED_UNNAMED,
+      "agent: Named the run one.",
+      "info: Stopped feature. The run had no name, so there's nothing to resume.",
+      "info: Resumed one at Plan.",
+    ])
   })
 })
 

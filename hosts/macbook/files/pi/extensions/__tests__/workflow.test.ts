@@ -7,13 +7,17 @@ import bun, { stripANSI } from "bun"
 import { createProject, NEW_STAGES } from "#hosts/macbook/files/pi/extensions/__tests__/create-project.ts"
 import type { openPi } from "#hosts/macbook/files/pi/extensions/__tests__/open-pi.ts"
 
-const USAGE = "info: Use /workflow start <workflow> <name>, /workflow resume [name], or /workflow stop."
+const USAGE = "info: Use /workflow start [workflow] [name], /workflow resume [name], or /workflow stop."
 const MISSING_INSTRUCTIONS =
   "warning: Pi doesn't have these skills and prompts from feature.yaml: brainstorming (Plan), /cleanup-comments (Comments)"
 
-const INVALID_NAME = "error: A run's name has to be one word, with only letters, numbers, dashes, and underscores"
+const INVALID_NAME =
+  "error: A run's name has to be one word, with only letters, numbers, dashes, and underscores, like 'csv-export'"
 
 const NOT_ON_A_RUN = "info: This session isn't on a workflow run."
+const STARTED_FEATURE = "info: Started feature. The run doesn't have a name yet."
+const STOPPED_FEATURE = "info: Stopped feature. The run had no name, so there's nothing to resume."
+const STARTED_RESEARCH = "info: Started research. The run doesn't have a name yet."
 
 const READ = { name: "Read", prompt: "Read about it." }
 const READING_STAGES = [{ name: "Read", done: false, current: true }]
@@ -82,10 +86,9 @@ describe("/workflow start", () => {
   it("should say where to put a workflow when there are none", async () => {
     const { run, configPath } = await createProject()
     await rm(configPath)
+    const refusal = `error: There are no workflows, add one as a .yaml file in '${path.dirname(configPath)}'`
 
-    expect(await run(["/workflow start feature one"])).toStrictEqual([
-      `error: There are no workflows, add one as a .yaml file in '${path.dirname(configPath)}'`,
-    ])
+    expect(await run(["/workflow start", "/workflow start feature one"])).toStrictEqual([refusal, refusal])
   })
 
   it("should not need the other workflows to work", async () => {
@@ -109,7 +112,7 @@ describe("/workflow start", () => {
   it("should refuse a name that's taken, whatever its case", async () => {
     const { run, writeProgress } = await createProject()
     await writeProgress("one", NEW_STAGES)
-    const taken = "error: 'one' already exists, use another name or /workflow resume one"
+    const taken = "error: 'one' already exists, use another name"
 
     expect(await run(["/workflow start feature one", "/workflow start feature ONE"])).toStrictEqual([taken, taken])
   })
@@ -118,12 +121,120 @@ describe("/workflow start", () => {
     const { run, writeConfig, removeInstructions } = await createProject()
     await writeConfig([{ name: "Read", use: ["brainstorming"] }], { workflow: "research" })
     await removeInstructions()
+    const commands = ["/workflow start feature one", "/workflow start feature", "/workflow start research two"]
 
-    expect(await run(["/workflow start feature one", "/workflow start research two"])).toStrictEqual([
+    expect(await run(commands)).toStrictEqual([
       MISSING_INSTRUCTIONS,
       "info: Started one.",
+      MISSING_INSTRUCTIONS,
+      STARTED_FEATURE,
       "warning: Pi doesn't have these skills and prompts from research.yaml: brainstorming (Read)",
       "info: Started two.",
+    ])
+  })
+})
+
+describe("/workflow start without a name", () => {
+  it("should start a run that's only in the session", async () => {
+    const { run, cwd } = await createProject()
+
+    expect(await run(["/workflow start feature", "/tools", "/workflow stop", "/workflow stop"])).toStrictEqual([
+      STARTED_FEATURE,
+      "info: has the workflow tool",
+      STOPPED_FEATURE,
+      NOT_ON_A_RUN,
+    ])
+    expect(await readdir(cwd)).toStrictEqual(["index.ts"])
+  })
+
+  it("should use the only workflow when none is named", async () => {
+    const { run } = await createProject()
+
+    expect(await run(["/workflow start"])).toStrictEqual([STARTED_FEATURE])
+  })
+
+  it("should ask which workflow when there are several", async () => {
+    const { run, writeConfig } = await createProject()
+    await writeConfig([READ], { workflow: "research" })
+
+    expect(await run(["/workflow start"], { choice: "research" })).toStrictEqual([
+      "Which workflow? feature | research",
+      STARTED_RESEARCH,
+    ])
+  })
+
+  it("should change nothing when the list is dismissed", async () => {
+    const { run, writeConfig } = await createProject()
+    await writeConfig([READ], { workflow: "research" })
+
+    expect(await run(["/workflow start", "/workflow stop"])).toStrictEqual([
+      "Which workflow? feature | research",
+      NOT_ON_A_RUN,
+    ])
+  })
+
+  it("should refuse a second one of the same workflow, but not another workflow or a name", async () => {
+    const { run, writeConfig, getProgressFile } = await createProject()
+    await writeConfig([READ], { workflow: "research" })
+    const commands = [
+      "/workflow start feature",
+      "/workflow start Feature",
+      "/workflow start research",
+      "/workflow start feature",
+      "/workflow start feature one",
+    ]
+
+    expect(await run(commands)).toStrictEqual([
+      STARTED_FEATURE,
+      "error: This session is already on a run of 'feature' without a name, use /workflow start feature <name> to name it",
+      STARTED_RESEARCH,
+      STARTED_FEATURE,
+      "info: Started one.",
+    ])
+    expect(await getProgressFile("one").json()).toStrictEqual({ workflow: "feature", stages: NEW_STAGES })
+  })
+
+  it("should work from a run of the same workflow that has a name", async () => {
+    const { run } = await createProject()
+
+    expect(await run(["/workflow start feature one", "/workflow start feature", "/workflow stop"])).toStrictEqual([
+      "info: Started one.",
+      STARTED_FEATURE,
+      STOPPED_FEATURE,
+    ])
+  })
+
+  it("should work from a run that can't be loaded", async () => {
+    const { run, writeProgress, createSession } = await createProject()
+    const { sessionFile } = createSession()
+    await run(["/workflow start feature one"], { sessionFile })
+    await writeProgress("one", BROKEN_STAGES)
+
+    expect(await run(["/workflow start feature"], { sessionFile })).toStrictEqual([STARTED_FEATURE])
+  })
+
+  it("should remember the run after Pi restarts", async () => {
+    const { run, createSession } = await createProject()
+    const { sessionFile } = createSession()
+    await run(["/workflow start feature"], { sessionFile })
+
+    expect(await run(["/tools", "/workflow stop"], { sessionFile })).toStrictEqual([
+      "info: has the workflow tool",
+      STOPPED_FEATURE,
+    ])
+  })
+
+  it("should still stop the run when its workflow is gone", async () => {
+    const { run, writeConfig, configPath, createSession } = await createProject()
+    await writeConfig([READ], { workflow: "research" })
+    const { sessionFile } = createSession()
+    await run(["/workflow start research"], { sessionFile })
+    await rm(path.join(path.dirname(configPath), "research.yaml"))
+
+    expect(await run(["/tools", "/workflow stop", "/workflow stop"], { sessionFile })).toStrictEqual([
+      "info: has the workflow tool",
+      "info: Stopped the run.",
+      NOT_ON_A_RUN,
     ])
   })
 })
@@ -226,7 +337,7 @@ describe("/workflow resume", () => {
     const { run } = await createProject()
 
     expect(await run(["/workflow resume"])).toStrictEqual([
-      "info: There's no unfinished run here. Use /workflow start <workflow> <name> to start one.",
+      "info: There's no unfinished run here. Use /workflow start to start one.",
     ])
   })
 })
@@ -280,9 +391,8 @@ describe("/workflow", () => {
 
   it("should show how to use it for anything else", async () => {
     const { run } = await createProject()
-    const commands = ["/workflow", "/workflow start", "/workflow start feature", "/workflow constructor"]
 
-    expect(await run(commands)).toStrictEqual([USAGE, USAGE, USAGE, USAGE])
+    expect(await run(["/workflow", "/workflow constructor"])).toStrictEqual([USAGE, USAGE])
   })
 })
 

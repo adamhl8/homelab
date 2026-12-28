@@ -7,7 +7,8 @@ const { newItem: newItemSchema } = scope({
 // Describe every field in one flat object, because Anthropic's API refuses a union here.
 export const parametersSchema = type({
   "+": "reject",
-  action: "'go' | 'add-items' | 'rename' | 'add-stage' | 'remove' | 'list' | 'finish'",
+  action: "'name' | 'go' | 'add-items' | 'rename' | 'add-stage' | 'remove' | 'list' | 'finish'",
+  "name?": "string",
   "stage?": "string",
   "skipped?": "boolean",
   "item?": "string",
@@ -28,7 +29,8 @@ const NEW_STAGE_FIELDS = {
 
 export type WorkflowCall = typeof callSchema.infer
 
-export const callSchema = type({ "+": "reject", action: "'go'", stage: "string", "skipped?": "boolean" })
+export const callSchema = type({ "+": "reject", action: "'name'", name: "string" })
+  .or({ "+": "reject", action: "'go'", stage: "string", "skipped?": "boolean" })
   .or({
     "+": "reject",
     action: "'add-items'",

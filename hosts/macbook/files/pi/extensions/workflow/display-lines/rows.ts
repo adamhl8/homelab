@@ -1,5 +1,6 @@
+import type { ActiveRun } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
+import { isNamed } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
 import type { Item, ListedStage, ListEntry } from "#hosts/macbook/files/pi/extensions/workflow/progress.ts"
-import type { UnfinishedRun } from "#hosts/macbook/files/pi/extensions/workflow/saved-runs.ts"
 import type { Place } from "#hosts/macbook/files/pi/extensions/workflow/stage-list.ts"
 import { listPlaces, listStagePlaces } from "#hosts/macbook/files/pi/extensions/workflow/stage-list.ts"
 
@@ -73,8 +74,8 @@ const toDisplayEntries = (places: Place[], earlierEntries: Set<ListEntry>): Disp
 
 const WHITESPACE = /\s+/gv
 
-export const toDisplayRows = (run: UnfinishedRun): DisplayRow[] => {
-  const { name, progress, currentStage } = run
+export const toDisplayRows = (run: ActiveRun): DisplayRow[] => {
+  const { workflow, progress, currentStage } = run
   const places = listPlaces(progress)
   const earlierEntries = listEarlierEntries(places, currentStage.stage)
   const toDisplayRow = (itemLabel: string, title: string): DisplayRow => {
@@ -87,5 +88,6 @@ export const toDisplayRows = (run: UnfinishedRun): DisplayRow[] => {
     .filter(({ item }) => listStagesIn(item).includes(currentStage.stage))
     // Replace line breaks in the title, because Pi draws the next line over the text after one.
     .map(({ label, item }) => toDisplayRow(label, item.title.replaceAll(WHITESPACE, " ")))
-  return [toDisplayRow("", name), ...itemRows]
+  const runTitle = isNamed(run) ? run.name : `${workflow} (no name yet)`
+  return [toDisplayRow("", runTitle), ...itemRows]
 }

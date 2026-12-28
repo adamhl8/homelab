@@ -87,7 +87,8 @@
   picks and hands them to Pi as the subagent's result.
 - **`/workflow` guides the agent through the stages of a workflow in `workflows/`, like `feature.yaml`, and never enforces
   them.** When to ask, commit, or skip a stage is up to the prompts, which are in that file or in the folder named after
-  it. Add checks to the code only if the agent often moves on without asking.
+  it. Add checks to the code only if the agent often moves on without asking. The only check so far is that a run needs
+  a name before its stages can change, because it has no folder to save them in until then.
 - **Try a changed workflow prompt on real work.** Running a whole workflow with a real model only to test it takes a lot of
   time and tokens. The automated tests use a scripted model.
 - **Keep `workflow.ts` out of `defaultExtensions`.** Only the main session moves through the stages.

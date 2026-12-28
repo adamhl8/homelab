@@ -3,9 +3,11 @@ import type { Result } from "ts-explicit-errors"
 import { err, isErr, messageChain } from "ts-explicit-errors"
 
 import { formatError } from "#hosts/macbook/files/pi/extensions/shared/format-error.ts"
-import type { WorkflowSession } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
+import type { ActiveRun, WorkflowSession } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
 import {
+  createAttachedRun,
   detachRun,
+  isNamed,
   loadAttachedRun,
   WORKFLOW_TOOL_NAME,
 } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
@@ -31,6 +33,7 @@ Move through the stages of the workflow run this session is on, and change them.
 
 A workflow is a list of stages to go through with the user, one at a time. A run is one time it's started. You get the instructions for a stage when it starts. Some stages repeat for each item, like each piece of a feature. Items are numbered 1, then 1a inside it, then 1a1. A stage in an item has its number in front, like "1a Build".
 
+- name: give the run its \`name\`, which creates its folder. Until then, only \`name\` and \`list\` work. The name can't be changed later.
 - go: make \`stage\` the current one. It can be any stage, before or after this one. Going forward marks the one you leave as done, unless you set \`skipped\`.
 - add-items: add \`items\` and their stages. They go at the end, or at the end of the item in \`in\`, or next to the item in \`before\` or \`after\`.
 - rename: change an item's \`title\`. To split an item, rename it for its first part and add the others after it.
@@ -42,7 +45,7 @@ A workflow is a list of stages to go through with the user, one at a time. A run
 Numbers are positions, so they can change when you add or remove something, even between two calls in one reply. To remove several items, start with the last one. Use the numbers from the latest result, or get them with list. After changing stages or items, update any document that describes them.
 `.trim()
 
-type WorkflowChange = Exclude<WorkflowCall, { action: "list" }>
+type WorkflowChange = Exclude<WorkflowCall, { action: "name" | "list" }>
 
 const changeProgress = async (run: UnfinishedRun, change: WorkflowChange): Promise<Result<Progress>> => {
   const { workflow, progress } = run
@@ -64,14 +67,24 @@ const describeChange = (change: Exclude<WorkflowChange, { action: "go" | "finish
   return `Removed ${"item" in change ? change.item : change.stage}.`
 }
 
+const nameRun = async (session: WorkflowSession, run: ActiveRun, name: string): Promise<Result<string>> => {
+  if (isNamed(run)) return err(`the run is already named '${run.name}', and a name is final`, undefined)
+  const { workflow, progress } = run
+  const createResult = await createAttachedRun(session, { name, workflow, progress })
+  if (isErr(createResult)) return createResult
+  return `Named the run ${name}.`
+}
+
 const handleCall = async (session: WorkflowSession, call: WorkflowCall): Promise<Result<string>> => {
   const { pi, ctx } = session
   const run = await loadAttachedRun(ctx)
   if (isErr(run)) return run
   if (!run) return err("the run is already finished", undefined)
-  const { name, workflow, dir, currentStage } = run
   const stageList = formatStageList(run.progress)
   if (call.action === "list") return stageList
+  if (call.action === "name") return nameRun(session, run, call.name)
+  if (!isNamed(run)) return err("the run doesn't have a name yet, name it first", undefined)
+  const { name, workflow, dir, currentStage } = run
 
   const progress = await changeProgress(run, call)
   if (isErr(progress)) return err(`${messageChain(progress)}\n\n${stageList}`, undefined)

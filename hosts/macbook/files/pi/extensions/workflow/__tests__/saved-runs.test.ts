@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test"
-import { mkdtemp, rm } from "node:fs/promises"
+import { mkdtemp, readdir, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import process from "node:process"
@@ -52,6 +52,16 @@ describe("createRun", () => {
     expect(status).toBe("?? index.ts\n")
   })
 
+  it("should leave a changed ignore file alone", async () => {
+    const { projectDir } = await createPaths()
+    const ignoreFile = bun.file(path.join(projectDir, ".workflow/.gitignore"))
+    await createRun(projectDir, { ...NEW_RUN, progress: PROGRESS })
+    await ignoreFile.write("progress.json\n")
+
+    expect(await createRun(projectDir, { ...NEW_RUN, name: "two", progress: PROGRESS })).toBeUndefined()
+    expect(await ignoreFile.text()).toBe("progress.json\n")
+  })
+
   it("should save a run that loads again", async () => {
     const { projectDir, runDir } = await createPaths()
 
@@ -60,14 +70,30 @@ describe("createRun", () => {
   })
 
   it("should refuse a run that already exists and leave it alone", async () => {
-    const { projectDir, runDir } = await createPaths()
+    const { projectDir } = await createPaths()
     await createRun(projectDir, { ...NEW_RUN, progress: PROGRESS })
 
     const result = await createRun(projectDir, { ...NEW_RUN, progress: { stages: [] } })
     if (!isErr(result)) throw new Error("the run was created again")
 
-    expect(messageChain(result)).toStartWith(`failed to create the run at '${runDir}' -> EEXIST`)
+    expect(messageChain(result)).toBe("'one' already exists, use another name")
     expect(await loadProgress(projectDir)).toStrictEqual(PROGRESS)
+  })
+
+  it("should create only one of two runs that take the same name at the same time", async () => {
+    const { projectDir } = await createPaths()
+    const newRun = { ...NEW_RUN, progress: PROGRESS }
+    const results = await Promise.all([createRun(projectDir, newRun), createRun(projectDir, newRun)])
+
+    expect(results.filter((result) => isErr(result))).toHaveLength(1)
+  })
+
+  it("should refuse an invalid name", async () => {
+    const { projectDir } = await createPaths()
+    const result = await createRun(projectDir, { ...NEW_RUN, name: "../one", progress: PROGRESS })
+
+    expect(isErr(result)).toBe(true)
+    expect(await readdir(projectDir)).toStrictEqual([])
   })
 })
 

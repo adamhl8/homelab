@@ -1,10 +1,11 @@
 import type { SlashCommandInfo } from "@earendil-works/pi-coding-agent"
 import { messageChain } from "ts-explicit-errors"
 
+import type { ActiveRun } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
+import { isNamed } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
 import { findConfigStage, listAvailableNames } from "#hosts/macbook/files/pi/extensions/workflow/config-stages.ts"
 import type { WorkflowConfig } from "#hosts/macbook/files/pi/extensions/workflow/config.ts"
 import { findInstructions } from "#hosts/macbook/files/pi/extensions/workflow/instructions.ts"
-import type { UnfinishedRun } from "#hosts/macbook/files/pi/extensions/workflow/saved-runs.ts"
 import { listPlaces } from "#hosts/macbook/files/pi/extensions/workflow/stage-list.ts"
 
 /** A message that tells the agent about the run. Pi shows the `customType` as its label. */
@@ -29,7 +30,7 @@ export const buildErrorText = (error: Error): AgentText => ({
   content: `The user has to fix this before the run can go on: ${messageChain(error)}`,
 })
 
-const formatNext = (run: UnfinishedRun): string => {
+const formatNext = (run: ActiveRun): string => {
   const { progress, currentStage } = run
   const places = listPlaces(progress)
   const currentIndex = places.findIndex((place) => place.kind === "stage" && place.stage === currentStage.stage)
@@ -51,17 +52,20 @@ const formatInstructions = (use: string, commands: SlashCommandInfo[]): string =
   return lines.join("\n")
 }
 
+const NAME_REMINDER = `This run doesn't have a name or a folder yet. Name it with the \`workflow\` tool's \`name\` action as soon as it's clear what it's about, and before you go to the next stage or finish the run. Use two to four words with dashes between them that say what the work is, like "csv-export". If the user gives you a name, use that one.`
+
+const formatName = (run: ActiveRun): string => {
+  if (!isNamed(run)) return NAME_REMINDER
+  return `This run is named "${run.name}". Its folder is ${run.dir}`
+}
+
 const MISSING_STAGE = { prompt: "The workflow's config doesn't have this stage anymore.", use: [] }
 
-export const buildStageText = (run: UnfinishedRun, config: WorkflowConfig, commands: SlashCommandInfo[]): AgentText => {
-  const { name, workflow, dir, currentStage } = run
+export const buildStageText = (run: ActiveRun, config: WorkflowConfig, commands: SlashCommandInfo[]): AgentText => {
+  const { workflow, currentStage } = run
   const { label, stage, itemTitles } = currentStage
   const titles = itemTitles.length === 0 ? "" : ` (${itemTitles.join(" > ")})`
-  const position = [
-    `Workflow "${workflow}", now at ${label}${titles}.`,
-    formatNext(run),
-    `This run is named "${name}". Its folder is ${dir}`,
-  ]
+  const position = [`Workflow "${workflow}", now at ${label}${titles}.`, formatNext(run), formatName(run)]
 
   const isOneOff = stage.prompt !== undefined
   const { prompt, use } = isOneOff

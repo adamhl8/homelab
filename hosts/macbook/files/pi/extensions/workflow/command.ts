@@ -5,16 +5,22 @@ import type { Result } from "ts-explicit-errors"
 import { err, isErr } from "ts-explicit-errors"
 
 import { formatError } from "#hosts/macbook/files/pi/extensions/shared/format-error.ts"
-import type { WorkflowSession } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
-import { attachRun, detachRun, loadAttachedRun } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
+import type { ActiveRun, WorkflowSession } from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
+import {
+  attachRun,
+  createAttachedRun,
+  detachRun,
+  getAttachment,
+  isNamed,
+  loadAttachedRun,
+} from "#hosts/macbook/files/pi/extensions/workflow/attached-run.ts"
 import type { WorkflowConfig } from "#hosts/macbook/files/pi/extensions/workflow/config.ts"
 import { listStages } from "#hosts/macbook/files/pi/extensions/workflow/config.ts"
 import { findInstructions } from "#hosts/macbook/files/pi/extensions/workflow/instructions.ts"
 import { findName, suggestNames } from "#hosts/macbook/files/pi/extensions/workflow/names.ts"
-import type { UnfinishedRun } from "#hosts/macbook/files/pi/extensions/workflow/saved-runs.ts"
+import type { NewRun, UnfinishedRun } from "#hosts/macbook/files/pi/extensions/workflow/saved-runs.ts"
 import {
   checkRunName,
-  createRun,
   isUnfinished,
   listRunNames,
   loadRun,
@@ -27,7 +33,7 @@ import {
   loadWorkflow,
 } from "#hosts/macbook/files/pi/extensions/workflow/workflows.ts"
 
-const USAGE = "Use /workflow start <workflow> <name>, /workflow resume [name], or /workflow stop."
+const USAGE = "Use /workflow start [workflow] [name], /workflow resume [name], or /workflow stop."
 const WHITESPACE = /\s+/v
 
 interface Subcommand {
@@ -54,45 +60,56 @@ const warnAboutMissingInstructions = (session: WorkflowSession, workflow: string
   )
 }
 
-const findWorkflow = async (typedName: string): Promise<Result<string>> => {
-  const workflowNames = await listWorkflowNames()
-  if (workflowNames.length === 0)
-    return err(`there are no workflows, add one as a .yaml file in '${getWorkflowsDir()}'`, undefined)
+const chooseWorkflow = async (ctx: ExtensionContext, workflowNames: string[]): Promise<string | undefined> => {
+  if (workflowNames.length <= 1) return workflowNames[0]
+  return ctx.ui.select("Which workflow?", workflowNames)
+}
+
+const findWorkflow = (workflowNames: string[], typedName: string): Result<string> => {
   const workflow = findName(workflowNames, typedName)
   if (workflow !== undefined) return workflow
   return err(`there's no workflow named '${typedName}', use one of these: ${workflowNames.join(", ")}`, undefined)
 }
 
-const start: SubcommandHandler = async (session, words): Promise<Result> => {
+const startNamedRun = async (session: WorkflowSession, newRun: NewRun): Promise<Result<string>> => {
+  const createResult = await createAttachedRun(session, newRun)
+  if (isErr(createResult)) return createResult
+  return `Started ${newRun.name}.`
+}
+
+const startUnnamedRun = (session: WorkflowSession, workflow: string): Result<string> => {
   const { pi, ctx } = session
-  const [typedWorkflow, ...nameWords] = words
-  if (typedWorkflow === undefined) {
-    ctx.ui.notify(USAGE, "info")
-    return
-  }
-  const workflow = await findWorkflow(typedWorkflow)
-  if (isErr(workflow)) return workflow
-  if (nameWords.length === 0) {
-    ctx.ui.notify(USAGE, "info")
-    return
+  const attachment = getAttachment(ctx)
+  // Refuse a second one, because the agent gets the same texts for both and can't tell them apart.
+  if (attachment && "workflow" in attachment && attachment.workflow === workflow) {
+    const hint = `use /workflow start ${workflow} <name> to name it`
+    return err(`this session is already on a run of '${workflow}' without a name, ${hint}`, undefined)
   }
 
+  attachRun(pi, { workflow })
+  return `Started ${workflow}. The run doesn't have a name yet.`
+}
+
+const start: SubcommandHandler = async (session, words): Promise<Result> => {
+  const { ctx } = session
+  const [typedWorkflow, ...nameWords] = words
+  const workflowNames = await listWorkflowNames()
+  if (workflowNames.length === 0)
+    return err(`there are no workflows, add one as a .yaml file in '${getWorkflowsDir()}'`, undefined)
+  const workflow =
+    typedWorkflow === undefined ? await chooseWorkflow(ctx, workflowNames) : findWorkflow(workflowNames, typedWorkflow)
+  if (isErr(workflow)) return workflow
+  if (workflow === undefined) return
   const config = await loadWorkflow(workflow)
   if (isErr(config)) return config
+
   const name = nameWords.join(" ")
-  const checkResult = checkRunName(name)
-  if (isErr(checkResult)) return checkResult
-
-  const runNames = await listRunNames(ctx.cwd)
-  const takenName = findName(runNames, name)
-  if (takenName !== undefined)
-    return err(`'${takenName}' already exists, use another name or /workflow resume ${takenName}`, undefined)
-  const createResult = await createRun(ctx.cwd, { name, workflow, progress: startProgress(config) })
-  if (isErr(createResult)) return createResult
-
-  attachRun(pi, name)
+  const progress = startProgress(config)
+  const message =
+    name === "" ? startUnnamedRun(session, workflow) : await startNamedRun(session, { name, workflow, progress })
+  if (isErr(message)) return message
   warnAboutMissingInstructions(session, workflow, config)
-  ctx.ui.notify(`Started ${name}.`, "info")
+  ctx.ui.notify(message, "info")
 }
 
 const findNamedRun = async (ctx: ExtensionContext, name: string): Promise<Result<UnfinishedRun>> => {
@@ -112,7 +129,7 @@ const chooseRun = async (ctx: ExtensionContext): Promise<UnfinishedRun | undefin
   const { values: runs, errors = [] } = await loadUnfinishedRuns(ctx.cwd)
   for (const error of errors) ctx.ui.notify(formatError(error), "warning")
   if (runs.length === 0 && errors.length === 0)
-    ctx.ui.notify("There's no unfinished run here. Use /workflow start <workflow> <name> to start one.", "info")
+    ctx.ui.notify("There's no unfinished run here. Use /workflow start to start one.", "info")
   if (runs.length <= 1) return runs[0]
 
   const choices = runs.map(({ name, workflow, currentStage }) => `${name} (${workflow}, ${currentStage.label})`)
@@ -133,9 +150,15 @@ const resume: SubcommandHandler = async (session, words): Promise<Result> => {
   const config = await loadWorkflow(run.workflow)
   if (isErr(config)) return config
 
-  attachRun(pi, run.name)
+  attachRun(pi, { name: run.name })
   warnAboutMissingInstructions(session, run.workflow, config)
   ctx.ui.notify(`Resumed ${run.name} at ${run.currentStage.label}.`, "info")
+}
+
+const formatStopped = (run: Result<ActiveRun>): string => {
+  if (isErr(run)) return "Stopped the run."
+  if (isNamed(run)) return `Stopped ${run.name}.`
+  return `Stopped ${run.workflow}. The run had no name, so there's nothing to resume.`
 }
 
 const stop: SubcommandHandler = async (session): Promise<Result> => {
@@ -148,7 +171,7 @@ const stop: SubcommandHandler = async (session): Promise<Result> => {
 
   // Stop one that can't be loaded too, so it can't get in the way.
   detachRun(pi)
-  ctx.ui.notify(isErr(run) ? "Stopped the run." : `Stopped ${run.name}.`, "info")
+  ctx.ui.notify(formatStopped(run), "info")
 }
 
 const SUBCOMMANDS = new Map<string, Subcommand>([

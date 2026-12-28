@@ -3,6 +3,7 @@ import { describe, it } from "bun:test"
 import { createProject, NEW_STAGES } from "#hosts/macbook/files/pi/extensions/__tests__/create-project.ts"
 
 const PLAN_LINE = "one  ● Plan  ○ piece  ○ Final review"
+const UNNAMED_LINE = "feature (no name yet)  ● Plan  ○ piece  ○ Final review"
 const FINAL_REVIEW_LINE = "one  ✓ Plan  – piece  ● Final review"
 
 const call = (options: object) => ({ name: "workflow", arguments: options })
@@ -42,6 +43,30 @@ describe("createDisplay", () => {
     }
 
     await using pi = await open({ sessionFile })
+    await pi.waitFor(PLAN_LINE)
+  })
+
+  it("should show a run without a name, and show it again after a restart", async () => {
+    const { open, createSession } = await createProject()
+    const { sessionFile } = createSession()
+    {
+      await using pi = await open({ sessionFile })
+      pi.send("/workflow start feature")
+      await pi.waitFor(UNNAMED_LINE)
+    }
+
+    await using pi = await open({ sessionFile })
+    await pi.waitFor(UNNAMED_LINE)
+  })
+
+  it("should show the run's name once the agent has named it", async () => {
+    const { open } = await createProject()
+    await using pi = await open({ replies: [[call({ action: "name", name: "one" })]] })
+
+    pi.send("/workflow start feature")
+    await pi.waitFor(UNNAMED_LINE)
+    pi.send("Hi")
+    await pi.waitUntilGone(UNNAMED_LINE)
     await pi.waitFor(PLAN_LINE)
   })
 

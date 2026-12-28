@@ -1,15 +1,3 @@
-# The workflow that `/workflow start feature` follows. The top-level `prompt` applies to every stage.
-#
-# A stage has a `name`, and a `prompt`, a `use` list, or both. In `use`, `/name` is a prompt and `name` is a skill, and any
-# text after it is its arguments. An `optional` stage is left out until I ask for it. A `forEach` repeats its stages for each
-# item, like a piece.
-#
-# A `prompt` is text, or the path of a Markdown file when it's a single line that ends in `.md`. A relative path starts
-# from this folder. Pi reads the folder through its link, so `../` is `~/.pi/agent`, not the folder above this one in the
-# repo.
-#
-# A changed `prompt`, prompt file, or `use` applies right away. A run that already started doesn't get new stages by itself.
-
 prompt: feature/every-stage.md
 
 stages:
@@ -30,10 +18,7 @@ stages:
             prompt: feature/rundown.md
 
           - name: Rundown review
-            prompt: |
-              Have one reviewer check only this rundown: whether it fits the current code and the plan, and what's missing.
-
-              Fix what holds up. Then show me the rundown, tell me what the review changed, and ask if you can build it.
+            prompt: "Have one reviewer check only this rundown: whether it fits the current code and the plan, and what's missing. Fix what holds up. Then show me the rundown, tell me what the review changed, and ask if you can build it."
 
           - name: Build
             use: [tdd]
@@ -41,8 +26,7 @@ stages:
 
           - name: Review
             optional: true
-            prompt: |
-              Have one reviewer check the code of this sub-piece, not the whole piece. Then fix the findings I agree with.
+            prompt: Have one reviewer check the code of this sub-piece, not the whole piece. Then fix the findings I agree with.
 
           - name: Conventions
             optional: true
@@ -54,8 +38,7 @@ stages:
 
       - name: Piece review
         use: ["code-review everything since the piece's starting commit, compared with plan.md"]
-        prompt: |
-          Review the whole piece, including how its sub-pieces fit together. Then fix the findings I agree with.
+        prompt: Review the whole piece, including how its sub-pieces fit together. Then fix the findings I agree with.
 
       - name: Conventions
         use: ["/check-conventions everything since the piece's starting commit"]
@@ -64,9 +47,7 @@ stages:
         use: ["/cleanup-comments everything since the piece's starting commit"]
 
       - name: Docs
-        prompt: |
-          Check whether this piece makes any of the project's docs out of date, like the README, `AGENTS.md`, or a roadmap.
-          Update the ones it does. When there's nothing to update, say so and go on to the next stage.
+        prompt: Check whether this piece makes any of the project's docs out of date, like the README, `AGENTS.md`, or a roadmap. Update the ones it does. When there's nothing to update, say so and go on to the next stage.
 
       - name: Commit
         prompt: feature/commit.md
@@ -80,17 +61,12 @@ stages:
   - name: PR
     optional: true
     use: [pr-description]
-    prompt: |
-      Show me the title and the description. Once I approve them, push the branch and open the PR.
+    prompt: Show me the title and the description. Once I approve them, push the branch and open the PR.
 
   - name: PR findings
     optional: true
     use: ["review-pr-findings the PR we just opened"]
-    prompt: |
-      The skill only sorts the findings. Once I've decided which ones to fix, fix them and show me. When I approve, commit
-      and push. Then look for new findings, and repeat this until there are none.
+    prompt: The skill only sorts the findings. Once I've decided which ones to fix, fix them and show me. When I approve, commit and push. Then look for new findings, and repeat this until there are none.
 
   - name: Learn
-    prompt: |
-      Ask me to run `/learn`. If it changed something in this project, ask me about committing that. Then finish the
-      run.
+    prompt: Ask me to run `/learn`. If it changed something in this project, ask me about committing that. Then finish the run.

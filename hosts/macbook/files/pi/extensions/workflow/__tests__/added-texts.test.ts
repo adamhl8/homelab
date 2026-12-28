@@ -8,6 +8,8 @@ import { createProject } from "#hosts/macbook/files/pi/extensions/__tests__/crea
 const STAGES = ["Plan", "Build", "Review"].map((name) => ({ name, prompt: `Do the ${name}.` }))
 const PROMPT_TEXT = 'For every stage of the workflow "feature":\n\nAsk me first.'
 const STOP_TEXT = "The workflow run has stopped. Its instructions above no longer apply."
+const NAME_REMINDER =
+  "This run doesn't have a name or a folder yet. Name it with the `workflow` tool's `name` action as soon as it's clear what it's about, and before you go to the next stage or finish the run. Use two to four words with dashes between them that say what the work is, like \"csv-export\". If the user gives you a name, use that one."
 const COMPACT_TOKENS = 10_000
 const LONG_MESSAGE = "long ".repeat(COMPACT_TOKENS)
 
@@ -49,6 +51,37 @@ describe("adding the texts", () => {
         "Hi",
       ],
     ])
+  })
+
+  it("should ask the agent to name the run, and add only the stage's text again once it did", async () => {
+    const { cwd, getRequests } = await createTextProject()
+    const requests = await getRequests(["/workflow start feature", "Hi"], {
+      replies: [[call("workflow", { action: "name", name: "one" })]],
+    })
+
+    expect(requests.at(-1)).toStrictEqual([
+      PROMPT_TEXT,
+      `Workflow "feature", now at Plan.\nNext: Build.\n${NAME_REMINDER}\n\nDo the Plan.`,
+      "Hi",
+      "Named the run one.",
+      `Workflow "feature", now at Plan.\nNext: Build.\nThis run is named "one". Its folder is ${cwd}/.workflow/one\n\nDo the Plan.`,
+    ])
+  })
+
+  it("should say what's wrong when the config of a run without a name breaks", async () => {
+    const { configPath, getRequests, writeConfig } = await createTextProject()
+    const requests = await getRequests(["/workflow start feature", "Hi", "Bye"], {
+      replies: [
+        async () => {
+          await writeConfig([])
+          return []
+        },
+      ],
+    })
+
+    expect(requests.at(-1)?.at(-2)).toStartWith(
+      `The user has to fix this before the run can go on: failed to validate the workflow config at '${configPath}'`,
+    )
   })
 
   it("should show them to the user too", async () => {
