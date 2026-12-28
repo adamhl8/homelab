@@ -1,7 +1,7 @@
 import type { BrewPackages } from "tsinfra/integrations/brew"
 
 export const BREW_PACKAGES = {
-  taps: ["mikescher/tap", "adamhl8/inspectarr", "openai/tools"],
+  taps: ["oven-sh/bun", "mikescher/tap", "adamhl8/inspectarr", "openai/tools"],
   brews: [
     "git",
 
@@ -23,7 +23,8 @@ export const BREW_PACKAGES = {
     "doggo",
     "iperf3",
 
-    "bun",
+    // Get Bun from its own tap because homebrew-core's version lags behind.
+    "oven-sh/bun/bun",
     "fnm",
     "uv",
 

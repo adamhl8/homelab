@@ -20,8 +20,9 @@ fi
 cd "$REPO_DIR"
 
 # Install what tsinfra needs, plus `lefthook` for the `bask prepare` that `bun install` runs.
+# Get Bun from the tap `brew.ts` lists, because Homebrew won't switch an installed formula to another tap.
 echo "Installing bun, sops, age, lefthook..."
-brew install bun sops age lefthook
+brew install oven-sh/bun/bun sops age lefthook
 bun install
 
 if [ ! -f "$AGE_KEY" ]; then

@@ -72,7 +72,7 @@ can take over:
 2. **Clone this repo over HTTPS.** It has to be HTTPS: a `git@` clone needs the SSH key, and
    the SSH key lives inside the repo being cloned. This works only because the repo is public.
    `hosts/macbook.ts` flips `origin` back to SSH once it has written the key.
-3. **`brew install bun sops age lefthook`, then `bun install`.** Only what tsinfra needs to run, plus
+3. **`brew install oven-sh/bun/bun sops age lefthook`, then `bun install`.** Only what tsinfra needs to run, plus
    `lefthook`, because `bun install` runs `bask prepare`, which installs the git hooks. Every other
    package is declared in `hosts/macbook/brew.ts`, which the macbook host applies, so that list stays
    the single source of truth.
