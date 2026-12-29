@@ -134,8 +134,8 @@ It manages:
   downloads is tied to this file, so tsinfra writes it only when it's missing. On a new Mac, apply before running
   `getbook`, because otherwise it creates a new registration, and tsinfra leaves that one in place.
 - **Dotfiles**, linked into `$HOME` by the module of the program they configure.
-- **macOS settings**: the hostname, `defaults`, file handlers, the Dock, power, the wallpaper, and
-  fonts.
+- **macOS settings**: the hostname, `defaults`, the Dock, power, the wallpaper, and fonts. Each app's own
+  `defaults`, hotkeys, and file handlers are in its module.
 - **fish** as the login shell, with the fisher plugins in `hosts/macbook/fish/fish_plugins`.
 
 The dotfiles are symlinks into the repo, so an edit on either side is the same edit: when an app

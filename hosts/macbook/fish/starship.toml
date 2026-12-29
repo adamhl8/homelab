@@ -1,6 +1,6 @@
-"$schema" = 'https://starship.rs/config-schema.json'
+"$schema" = "https://starship.rs/config-schema.json"
 
-palette = 'catppuccin_macchiato'
+palette = "catppuccin_macchiato"
 
 format = """
 $os\
@@ -30,9 +30,9 @@ $cmd_duration\
 [status]
 disabled = false
 pipestatus = true
-style = 'fg:text bg:surface1'
-success_symbol = '[]($style bold fg:green)'
-symbol = '[]($style bold fg:red)'
+style = "fg:text bg:surface1"
+success_symbol = "[]($style bold fg:green)"
+symbol = "[]($style bold fg:red)"
 format = '[ $symbol $int( \($common_meaning$signal_name\)) ]($style)'
 pipestatus_segment_format = "$int"
 pipestatus_format = '[ $symbol $int( \($common_meaning$signal_name\)) $pipestatus ]($style)'
@@ -46,7 +46,7 @@ show_milliseconds = true
 [os]
 disabled = true
 style = "bg:subtext0 fg:crust"
-format = '[ $symbol( $codename)( $edition)( $version) ]($style)'
+format = "[ $symbol( $codename)( $edition)( $version) ]($style)"
 
 [os.symbols]
 Windows = ""
@@ -72,12 +72,12 @@ RedHatEnterprise = "󱄛"
 [username]
 style_user = "bg:green fg:crust"
 style_root = "bold bg:red fg:crust"
-format = '[ $user ]($style)'
+format = "[ $user ]($style)"
 
 [hostname]
 trim_at = ""
 style = "bg:mauve fg:crust"
-format = '[ $hostname ]($style)'
+format = "[ $hostname ]($style)"
 
 [container]
 style = "bg:blue fg:crust"
@@ -89,76 +89,76 @@ truncate_to_repo = false
 style = "bg:sky fg:crust"
 read_only_style = "bg:teal fg:crust"
 read_only = ""
-format = '[ $path ]($style)([$read_only ]($read_only_style))'
+format = "[ $path ]($style)([$read_only ]($read_only_style))"
 
 [bun]
 symbol = ""
 style = "bg:peach fg:crust"
-format = '[ $symbol( $version) ]($style)'
+format = "[ $symbol( $version) ]($style)"
 
 [nodejs]
 symbol = ""
 style = "bg:peach fg:crust"
 not_capable_style = "bold bg:peach fg:c_red"
-format = '[ $symbol ](bg:peach fg:crust)([$version ]($style))'
+format = "[ $symbol ](bg:peach fg:crust)([$version ]($style))"
 
 [rust]
 symbol = ""
 style = "bg:peach fg:crust"
-format = '[ $symbol( $version) ]($style)'
+format = "[ $symbol( $version) ]($style)"
 
 [golang]
 symbol = "󰟓"
 style = "bg:peach fg:crust"
 not_capable_style = "bold bg:peach fg:c_red"
-format = '[ $symbol ](bg:peach fg:crust)([$version ]($style))'
+format = "[ $symbol ](bg:peach fg:crust)([$version ]($style))"
 
 [custom.uv_python]
-command = 'uv python find --show-version'
-detect_files = ['.python-version', 'pyproject.toml', 'uv.lock']
+command = "uv python find --show-version"
+detect_files = [".python-version", "pyproject.toml", "uv.lock"]
 symbol = ""
 style = "bg:peach fg:crust"
-format = '[ $symbol( $output) ]($style)'
+format = "[ $symbol( $output) ]($style)"
 
 [java]
 symbol = ""
 style = "bg:peach fg:crust"
-format = '[ $symbol( $version) ]($style)'
+format = "[ $symbol( $version) ]($style)"
 
 [gradle]
 symbol = ""
 style = "bg:maroon fg:crust"
-format = '[ $symbol( $version) ]($style)'
+format = "[ $symbol( $version) ]($style)"
 
 [git_branch]
 symbol = ""
 style = "bg:yellow fg:crust"
-format = '[ $symbol $branch ]($style)'
+format = "[ $symbol $branch ]($style)"
 
 [git_status]
-stashed = '[*$count](bg:yellow fg:c_green) '
-untracked = '[?$count](bg:yellow fg:c_purple) '
-conflicted = '[=$count](bg:yellow fg:c_purple) '
-deleted = '[$count](bg:yellow fg:c_red) '
-renamed = '[»$count](bg:yellow fg:c_blue) '
-modified = '[!$count](bg:yellow fg:c_blue) '
-staged = '[+$count](bg:yellow fg:c_green) '
-ahead = '[⇡$count](bg:yellow fg:c_green) '
-behind = '[⇣$count](bg:yellow fg:c_purple) '
-diverged = '[⇡${ahead_count}](bg:yellow fg:c_green)[⇣${behind_count}](bg:yellow fg:c_purple) '
-style = 'bg:yellow fg:crust'
-format = '[($all_status$ahead_behind)]($style)'
+stashed = "[*$count](bg:yellow fg:c_green) "
+untracked = "[?$count](bg:yellow fg:c_purple) "
+conflicted = "[=$count](bg:yellow fg:c_purple) "
+deleted = "[$count](bg:yellow fg:c_red) "
+renamed = "[»$count](bg:yellow fg:c_blue) "
+modified = "[!$count](bg:yellow fg:c_blue) "
+staged = "[+$count](bg:yellow fg:c_green) "
+ahead = "[⇡$count](bg:yellow fg:c_green) "
+behind = "[⇣$count](bg:yellow fg:c_purple) "
+diverged = "[⇡${ahead_count}](bg:yellow fg:c_green)[⇣${behind_count}](bg:yellow fg:c_purple) "
+style = "bg:yellow fg:crust"
+format = "[($all_status$ahead_behind)]($style)"
 
 [jobs]
 style = "bg:surface1 fg:text"
 symbol = "&"
-format = '[ $symbol$number ]($style)'
+format = "[ $symbol$number ]($style)"
 
 [time]
 disabled = false
-time_format = '%-I:%M:%S%P'
-style = 'bg:surface1 fg:text'
-format = '[ $time ]($style)'
+time_format = "%-I:%M:%S%P"
+style = "bg:surface1 fg:text"
+format = "[ $time ]($style)"
 
 [palettes.catppuccin_macchiato]
 c_red = "#BA0000"

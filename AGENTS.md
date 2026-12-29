@@ -170,25 +170,25 @@
 
 ## macOS (`hosts/macbook/macos.ts`)
 
-- **Only declare a setting in `macos/defaults.ts` that was chosen on purpose and differs from macOS's default.** Leave out
+- **Only declare a default that was chosen on purpose and differs from the one macOS or the app starts with.** Leave out
   keys macOS writes by itself, and settings whose real key is unclear. Work those out with `bask defaults-diff` later.
 - **Check what an app stores with `defaults read-type` before declaring a key.** `macosDefaults` compares types exactly,
   so a stored `1` doesn't match a wanted `true`.
-- **Declare system hotkeys under `hotkeys` in `macos/defaults.ts`.** Use `com.apple.symbolichotkeys` only for one
+- **Declare system hotkeys under `hotkeys`.** Use `com.apple.symbolichotkeys` only for one
   `hotkeys` can't express, like one with an arrow key.
-- **Put `-currentHost` defaults under `currentHost` in `macos/defaults.ts`.** macOS reads each setting from only one of
+- **Put `-currentHost` defaults under `currentHost`.** macOS reads each setting from only one of
   the two places, and nothing can detect which, so it has to be declared. `bask defaults-diff` shows which one a
   settings toggle wrote.
-- **Each `null` in `macos/defaults.ts` needs an inline `unicorn/no-null` suppression,** because the lint config bans
+- **Each `null` passed to `macosDefaults` needs an inline `unicorn/no-null` suppression,** because the lint config bans
   `null` and it's how `macosDefaults` removes a key.
-- **Decide which extensions each app gets in `hosts/macbook/macos/file-handlers.ts`.** No rule for "everything an app opens"
-  fits every app, so each app's rule is its own function. IINA's document types rank GIFs and folders as its default,
+- **Decide which extensions an app gets in its own module.** No rule for "everything an app opens" fits every app, so
+  each app's rule is its own function, like `iina/extensions.ts`. IINA's document types rank GIFs and folders as its default,
   so its rule reads its imported types instead, like its own button does.
 - **Keka comes from its cask, not the App Store,** because the VM test skips App Store apps.
-- **Only Finder can handle folders.** `NSFileViewer` in `MACOS_DEFAULTS` is what sends Reveal in Finder to ForkLift, and
+- **Only Finder can handle folders.** `NSFileViewer` in `forklift.ts` is what sends Reveal in Finder to ForkLift, and
   folders opened from the Desktop or Dock still go to Finder. ForkLift's docs still suggest the `LSHandlers` trick, but
   it never takes effect.
 - **Put a macOS setting that's there because of an app in that app's module, not in `macos`,** like the hotkeys turned off
-  for Shottr, `NSFileViewer` for ForkLift, and each app's file handlers. Calling `macosDefaults` and `fileHandlers` once
-  per app is fine, but tsinfra has to let each call name its step first, because a host can't have two steps with the
-  same name.
+  for Shottr, `NSFileViewer` for ForkLift, and each app's file handlers. Give each app's `macosDefaults` and
+  `fileHandlers` calls a `label`, because a host can't have two steps with the same name.
+- **Don't list an extension in two apps' modules.** Nothing catches it, and each apply would switch it back and forth.

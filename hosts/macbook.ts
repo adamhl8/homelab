@@ -6,11 +6,24 @@ import { bunGlobals } from "tsinfra/integrations/bun"
 
 import { secret } from "#hosts/lib/sops.ts"
 import { setupAgentBrowser } from "#hosts/macbook/agent-browser.ts"
+import { setup1Password } from "#hosts/macbook/apps/1password.ts"
+import { setupAdobeAcrobat } from "#hosts/macbook/apps/adobe-acrobat.ts"
+import { setupAltTab } from "#hosts/macbook/apps/alt-tab.ts"
 import { setupArchon } from "#hosts/macbook/apps/archon.ts"
+import { setupAudioWrangler } from "#hosts/macbook/apps/audio-wrangler.ts"
+import { setupCameraController } from "#hosts/macbook/apps/camera-controller.ts"
+import { setupForkLift } from "#hosts/macbook/apps/forklift.ts"
 import { setupGhostty } from "#hosts/macbook/apps/ghostty.ts"
 import { setupIina } from "#hosts/macbook/apps/iina.ts"
+import { setupKeka } from "#hosts/macbook/apps/keka.ts"
 import { setupLinearMouse } from "#hosts/macbook/apps/linearmouse.ts"
+import { setupMenuBarCalendar } from "#hosts/macbook/apps/menu-bar-calendar.ts"
 import { setupOrbStack } from "#hosts/macbook/apps/orbstack.ts"
+import { setupProtonVpn } from "#hosts/macbook/apps/protonvpn.ts"
+import { setupPurePaste } from "#hosts/macbook/apps/pure-paste.ts"
+import { setupRaycast } from "#hosts/macbook/apps/raycast.ts"
+import { setupShottr } from "#hosts/macbook/apps/shottr.ts"
+import { setupTailscale } from "#hosts/macbook/apps/tailscale.ts"
 import { setupTinkerTool } from "#hosts/macbook/apps/tinkertool.ts"
 import { setupZed } from "#hosts/macbook/apps/zed.ts"
 import { setupAws } from "#hosts/macbook/aws.ts"
@@ -65,10 +78,23 @@ export default host(
     await setupCyberdropDl(h)
 
     await setupGhostty(h)
-    await setupZed(h)
-    await setupIina(h)
-    await setupLinearMouse(h)
+    await setupZed(h, { needs: [brewResult] })
     await setupOrbStack(h)
+    await setup1Password(h)
+    await setupRaycast(h)
+    await setupAltTab(h)
+    await setupShottr(h)
+    await setupForkLift(h)
+    await setupLinearMouse(h)
+    await setupPurePaste(h)
+    await setupMenuBarCalendar(h)
+    await setupAudioWrangler(h)
+    await setupCameraController(h)
+    await setupTailscale(h)
+    await setupProtonVpn(h)
+    await setupIina(h, { needs: [brewResult] })
+    await setupKeka(h, { needs: [brewResult] })
+    await setupAdobeAcrobat(h, { needs: [brewResult] })
     await setupTinkerTool(h)
     await setupArchon(h)
   },

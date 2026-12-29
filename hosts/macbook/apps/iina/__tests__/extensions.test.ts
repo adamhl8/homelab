@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test"
 
-import { toIinaExtensions, toKekaExtensions } from "#hosts/macbook/macos/file-handlers/rules.ts"
+import { toIinaExtensions } from "#hosts/macbook/apps/iina/extensions.ts"
 
 describe("toIinaExtensions", () => {
   it("should keep the extensions of imported types that are movies or audio", () => {
@@ -20,22 +20,5 @@ describe("toIinaExtensions", () => {
 
   it("should refuse a list of types in another shape", () => {
     expect(() => toIinaExtensions([{ UTTypeConformsTo: 1 }])).toThrow()
-  })
-})
-
-describe("toKekaExtensions", () => {
-  it("should keep the extensions Keka ranks as default or owner, once each", () => {
-    const documentTypes = [
-      { LSHandlerRank: "Default", CFBundleTypeExtensions: ["zip", "ZIP"] },
-      { LSHandlerRank: "Owner", CFBundleTypeExtensions: ["kekaextraction"] },
-      { LSHandlerRank: "Alternate", CFBundleTypeExtensions: ["iso"] },
-      { CFBundleTypeExtensions: ["unranked"] },
-    ]
-
-    expect(toKekaExtensions(documentTypes)).toStrictEqual(["zip", "kekaextraction"])
-  })
-
-  it("should skip an entry with no extensions", () => {
-    expect(toKekaExtensions([{ LSHandlerRank: "Default", LSItemContentTypes: ["public.data"] }])).toStrictEqual([])
   })
 })

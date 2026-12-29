@@ -22,7 +22,7 @@ below is something the script doesn't cover, not something it gets wrong here.
     because it skips App Store apps.
 - [x] **1.2 Say what the macOS account has to be.** It's in the same two lists.
   - Problem: the script uses `homelab_password` from sops as the sudo password, so an account with another password
-    fails. Shottr's `defaultFolder` in `macos/defaults.ts` is `/Users/adam/Documents`, so the account has to be named
+    fails. Shottr's `defaultFolder` in `apps/shottr.ts` is `/Users/adam/Documents`, so the account has to be named
     `adam`.
 
 ## 2. Gaps to fix in the script
@@ -36,7 +36,7 @@ below is something the script doesn't cover, not something it gets wrong here.
       adds new settings to the file by itself, and keeps the link when it does.
 - [x] **2.3 Default browser.** Left as a manual step in the README. tsinfra's `fileHandlers` takes file extensions, not
       `http` and `https`, and macOS would ask to confirm the change anyway.
-- [x] **2.4 Text files in Zed.** Added to `macos/file-handlers.ts`: CSS, JavaScript, JSON, log, Markdown, shell, text, XML,
+- [x] **2.4 Text files in Zed.** Added to `apps/zed.ts`: CSS, JavaScript, JSON, log, Markdown, shell, text, XML,
       and YAML files. `.ts` stays with IINA. macOS has no type for some extensions, like `.toml` and `.tsx`, so they
       can't be set.
 - [x] **2.5 "Show menu bar background".** Added as `SLSMenuBarUseBlurredAppearance` in `macos/defaults.ts`. Confirmed
@@ -45,7 +45,7 @@ below is something the script doesn't cover, not something it gets wrong here.
 ## 3. Things to decide
 
 - [x] **3.1 Adobe Digital Editions.** Removed on purpose.
-- [x] **3.2 CameraController.** Its "Default" profile, which sets the white balance to 4000, is in `macos/defaults.ts`.
+- [x] **3.2 CameraController.** Its "Default" profile, which sets the white balance to 4000, is in `apps/camera-controller.ts`.
       The app never applies a profile by itself, so that's a manual step in the README.
 - [x] **3.3 LosslessCut.** Left out, because its settings don't matter.
 - [x] **3.4 Zen.** Copy the whole `~/Library/Application Support/zen` folder before a wipe, with Zen closed. The commands
