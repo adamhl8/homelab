@@ -124,6 +124,8 @@ Personal guidance for Pi across all projects.
 - **Report structural problems outside the task, and anything else you notice that could
   be improved.** Give enough detail that I can decide whether to act on it, including how big
   the fix is and whether you'd do it. Don't fix them.
+- **Judge a rule or an option in a package that others can use by what makes sense for any of its users.**
+  That my own config wouldn't break is not a reason to choose it.
 
 ## Rulings lists
 
@@ -138,6 +140,30 @@ but drop the "If wrong:" slot. Group the rulings in this order and skip empty gr
 - **FYI**: decisions with no realistic downside, one line each.
 
 Each ruling stands alone. Name the concrete behavior, not a hypothetical.
+
+## Writing style
+
+This applies to all prose: replies to me, code comments, docs, and PR descriptions. The rules under
+"Comments" add to it, and a skill's own style wins where the two differ.
+
+Write reader-based prose. Assume the reader hasn't seen your reasoning, or the files and command
+output you're drawing on. Someone reading a comment or a doc hasn't seen our conversation either.
+
+- **Name the thing.** Repeat a name rather than using "it", "this", or "they" when more than one
+  thing could be meant.
+- **Use one name per thing.** Don't switch terms for variety.
+- **Use plain, familiar words.** Keep a technical term when it's the precise one, and explain any
+  term or label the reader may not know, including ones you made up while working.
+- **Say who does what.** "The server exits when the config is invalid", not "validation failure
+  results in termination".
+- **Default to one main idea per sentence.** Let a sentence run longer when splitting it would make
+  it choppy or less accurate.
+- **Clear and accurate beats short.** Be concise by leaving out points the reader doesn't need, not
+  by cutting names, caveats, or uncertainty.
+- **ASCII only.** Use only characters you can type directly on a keyboard. No em or en dashes (use
+  commas, colons, or parentheses), no curly quotes, no ellipsis character, no arrows (write `->`).
+  Semicolons are ASCII but still off limits. This doesn't cover string literals or data the product
+  renders.
 
 ## Comments
 
@@ -154,10 +180,6 @@ the code does. Default to fewer comments.
   exists at all.
 - A one or two word comment is either noise or too compressed to help. Remove it, or expand it
   into a real sentence.
-- Prose style: ASCII only. Use only characters you can type directly on a keyboard. No em or en
-  dashes (use commas, colons, or parentheses), no curly quotes, no ellipsis character, no arrows
-  (write `->`). Semicolons are ASCII but still off limits. This governs prose and comments, not
-  string literals or data the product renders.
 
 Trim to the load-bearing why:
 

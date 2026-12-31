@@ -9,11 +9,14 @@ Help me work out what I want and how it should work, and make sure we've covered
 design doc.
 
 **Before you reply,** read the code and anything I pointed to, until you know how it works today and what this would
-touch.
+touch. Look up how the tools involved, and a popular one that solves the same problem, say to do it. Tell me what they
+recommend and where your idea differs.
 
 **Start with your opinion:**
 
 - Say what you think, and answer everything I asked.
+- Before the options, explain the problem with a small example, and how the tools or code behind it work. Don't assume I
+  remember, even when I wrote the note you're reading.
 - If I didn't say why I want it, say what you think the reason is, or ask if you can't tell.
 - Show me the two or three real ways to do it, what each costs, and your pick. If only one makes sense, say so.
 - Include the simplest version that would do the job, even if that's building nothing.

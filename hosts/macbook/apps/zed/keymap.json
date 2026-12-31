@@ -1,4 +1,19 @@
 [
+  // Hide and show the right dock and the threads sidebar together.
+  // Check whether the dock is open instead of toggling both, so that they can't end up opposite.
+  {
+    "context": "Workspace && right_dock",
+    "bindings": {
+      "cmd-r": ["action::Sequence", ["multi_workspace::CloseWorkspaceSidebar", "workspace::ToggleRightDock"]]
+    }
+  },
+  {
+    // `FocusWorkspaceSidebar` opens the sidebar when it's closed, and never closes it.
+    "context": "Workspace && !right_dock",
+    "bindings": {
+      "cmd-r": ["action::Sequence", ["multi_workspace::FocusWorkspaceSidebar", "workspace::ToggleRightDock"]]
+    }
+  },
   {
     "context": "Editor || Terminal",
     "bindings": {

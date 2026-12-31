@@ -44,4 +44,5 @@ You may have written this code, so don't reject a finding without a reason you c
 
 For a bug, say what goes wrong for someone using it, where it is, what triggers it, and how you'd fix it. For a
 suggestion, say where it is, what gets better, and show the simpler version. Then tell me which ones you'd do, and wait
-for me to pick.
+for me to pick. Don't pass over a confirmed bug only because it's unlikely. When the fix is small, recommend it, and
+name any downside it has.

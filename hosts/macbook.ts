@@ -56,22 +56,20 @@ export default host(
   async (h) => {
     // Install packages first because later steps use what they install, like `fnm`, `fish`, and the apps.
     const brewResult = await brewPackages(h, BREW_PACKAGES, { upgrade: true, greedy: true, force: true })
-    const bunResult = await bunGlobals(h, BUN_GLOBALS)
-
-    // Set up Node before Pi, because `skills` and `pi` are Node programs.
-    await setupNode(h, { needs: [brewResult] })
 
     await setupMacos(h, { needs: [brewResult] })
-    await setupFonts(h)
-
-    // Write the SSH keys before the git config, because it signs commits with one.
+    // Write the SSH keys before setting up git, because it clones my repos over SSH.
     await setupSsh(h)
     await setupGit(h)
-    await setupAws(h)
-
+    // Set up Node before Pi, because `skills` and `pi` are Node programs.
+    await setupNode(h, { needs: [brewResult] })
     await setupFish(h)
-    await setupBin(h)
     await setupMicro(h)
+    await setupBin(h)
+    await setupFonts(h)
+
+    const bunResult = await bunGlobals(h, BUN_GLOBALS)
+    await setupAws(h)
     await setupPi(h, { needs: [bunResult] })
     await setupAgentBrowser(h)
     await setupGetbook(h)
@@ -80,22 +78,24 @@ export default host(
     await setupGhostty(h)
     await setupZed(h, { needs: [brewResult] })
     await setupOrbStack(h)
+
     await setup1Password(h)
+    await setupTailscale(h)
+    await setupProtonVpn(h)
+    await setupForkLift(h)
+    await setupKeka(h, { needs: [brewResult] })
+    await setupIina(h, { needs: [brewResult] })
     await setupRaycast(h)
     await setupAltTab(h)
     await setupShottr(h)
-    await setupForkLift(h)
+    await setupAdobeAcrobat(h, { needs: [brewResult] })
+    await setupArchon(h)
+
+    await setupTinkerTool(h)
     await setupLinearMouse(h)
     await setupPurePaste(h)
     await setupMenuBarCalendar(h)
     await setupAudioWrangler(h)
     await setupCameraController(h)
-    await setupTailscale(h)
-    await setupProtonVpn(h)
-    await setupIina(h, { needs: [brewResult] })
-    await setupKeka(h, { needs: [brewResult] })
-    await setupAdobeAcrobat(h, { needs: [brewResult] })
-    await setupTinkerTool(h)
-    await setupArchon(h)
   },
 )
