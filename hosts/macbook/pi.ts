@@ -21,12 +21,6 @@ export const setupPi = async (h: Host, options: SetupOptions) => {
     "~/.pi/agent/AGENTS.md": `${PI}/AGENTS.md`,
     "~/.pi/agent/keybindings.json": `${PI}/keybindings.json`,
     "~/.pi/agent/mcp.json": `${PI}/mcp.json`,
-    "~/.pi/agent/extensions/dictation.ts": `${PI}/extensions/dictation.ts`,
-    "~/.pi/agent/extensions/footer.ts": `${PI}/extensions/footer.ts`,
-    "~/.pi/agent/extensions/learn.ts": `${PI}/extensions/learn.ts`,
-    "~/.pi/agent/extensions/notify.ts": `${PI}/extensions/notify.ts`,
-    "~/.pi/agent/extensions/separator.ts": `${PI}/extensions/separator.ts`,
-    "~/.pi/agent/extensions/workflow.ts": `${PI}/extensions/workflow.ts`,
     "~/.pi/agent/extensions/subagent/config.json": `${PI}/subagents.json`,
     "~/.pi-lens/config.json": `${PI}/pi-lens-global.json`,
     // Use owner-only because Pi Voice writes it 600.
@@ -35,7 +29,7 @@ export const setupPi = async (h: Host, options: SetupOptions) => {
     "~/.pi/agent/configs/session-name.json": `${PI}/session-name.json`,
     "~/.pi/agent/skills": `${PI}/skills`,
     "~/.pi/agent/prompts": `${PI}/prompts`,
-    "~/.pi/agent/workflows": `${PI}/workflows`,
+    "~/.pi/agent/guided-workflows": `${PI}/guided-workflows`,
   })
 
   await piSkills(

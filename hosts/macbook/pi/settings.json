@@ -1,6 +1,7 @@
 {
   "lastChangelogVersion": "1.12.0",
   "packages": [
+    "npm:pi-chat-divider",
     "npm:@gotgenes/pi-anthropic-auth",
     {
       "source": "npm:pi-subagents",
@@ -35,13 +36,17 @@
     },
     "npm:@nicknisi/pi-save-md",
     "npm:pi-compress",
-    "npm:pi-away"
+    "npm:pi-away",
+    "npm:pi-dictation-cleanup",
+    "npm:pi-guided-workflows",
+    "npm:@adamhl8/pi-footer",
+    "npm:@adamhl8/pi-notify",
+    "npm:@adamhl8/pi-session-learnings"
   ],
-  "extensions": ["extensions/separator.ts"],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@gotgenes/pi-anthropic-auth\",\"scope\":\"user\"}": "3.9.1",
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.91.0",
-    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.9.0",
+    "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.9.1",
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0",
     "{\"source\":\"npm:pi-context-view\",\"scope\":\"user\"}": "0.11.1",
     "{\"source\":\"npm:pi-plan-limits\",\"scope\":\"user\"}": "0.5.0",
@@ -50,7 +55,13 @@
     "{\"source\":\"npm:@pi-kaush/pi-double-paste\",\"scope\":\"user\"}": "0.1.2",
     "{\"source\":\"npm:@patrick-lindemann/pi-abort-edit\",\"scope\":\"user\"}": "0.2.3",
     "{\"source\":\"npm:@nicknisi/pi-pin-last-prompt\",\"scope\":\"user\"}": "0.1.4",
-    "{\"source\":\"npm:@nicknisi/pi-save-md\",\"scope\":\"user\"}": "0.1.4"
+    "{\"source\":\"npm:@nicknisi/pi-save-md\",\"scope\":\"user\"}": "0.1.4",
+    "{\"source\":\"npm:pi-chat-divider\",\"scope\":\"user\"}": "0.1.0",
+    "{\"source\":\"npm:pi-dictation-cleanup\",\"scope\":\"user\"}": "0.1.0",
+    "{\"source\":\"npm:pi-guided-workflows\",\"scope\":\"user\"}": "0.1.0",
+    "{\"source\":\"npm:@adamhl8/pi-footer\",\"scope\":\"user\"}": "0.1.0",
+    "{\"source\":\"npm:@adamhl8/pi-notify\",\"scope\":\"user\"}": "0.1.0",
+    "{\"source\":\"npm:@adamhl8/pi-session-learnings\",\"scope\":\"user\"}": "0.1.0"
   },
   "compaction": {
     "reserveTokens": 600000

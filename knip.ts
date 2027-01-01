@@ -8,7 +8,6 @@ const config = knipConfig({
     "archive/incus-update/index.ts!",
     "hosts/*.ts!",
     "hosts/macbook/bin/*.ts!",
-    "hosts/macbook/pi/extensions/*.ts!",
     "incus/homepage/env.ts!",
     "metal/serve.ts!",
     "tv/build.ts!",

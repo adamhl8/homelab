@@ -23,16 +23,13 @@
   "dependencies": {
     "arktype": "^3.0.11",
     "es-toolkit": "^1.54.0",
-    "ts-explicit-errors": "^5.0.1",
-    "yaml": "^2.9.1"
+    "ts-explicit-errors": "^5.0.1"
   },
   "devDependencies": {
-    "@adamhl8/bask": "^0.9.0",
-    "@adamhl8/configs": "^4.3.1",
+    "@adamhl8/bask": "^0.10.0",
+    "@adamhl8/configs": "^4.4.0",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "@earendil-works/pi-coding-agent": "^1.12.0",
-    "@earendil-works/pi-tui": "^1.12.0",
     "@types/bun": "^1.5.0",
     "knip": "^6.59.0",
     "markdown-toc": "^1.2.0",

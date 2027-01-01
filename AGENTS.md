@@ -44,8 +44,8 @@
   module names its own folder in a constant, like `ZED`, and builds the rest from that. Don't use `import.meta.dir`, except
   in a test that loads its own fixtures, or a standalone script outside `hosts/` that needs its own folder.
 - **Put anything with a window in `apps/`,** including development tools like Ghostty and Zed.
-- **Keep other files out of `pi/skills/`, `pi/prompts/`, `pi/workflows/`, and `bin/`,** because everything in them is linked
-  into the home folder.
+- **Keep other files out of `pi/skills/`, `pi/prompts/`, `pi/guided-workflows/`, and `bin/`,** because everything in them is
+  linked into the home folder.
 
 ## Command keys in the terminal
 
@@ -66,13 +66,13 @@
   reply instead of the selection.
 - **Pi comes from `bunGlobals`, so tsinfra updates it, not `pi update`.**
 - **Keep Pi's config in the repo and link it into `~/.pi/agent` with `linkFiles`,** so changes Pi writes land in the
-  repo. `skills/`, `prompts/`, and `workflows/` are linked as whole folders, so a new file in them lands in the repo too.
-- **Link each of our own Pi extensions as a file, not the `extensions/` folder,** because packages keep files in
-  `~/.pi/agent/extensions` too. The `@earendil-works/*` dev dependencies are only for type checking, because Pi supplies
-  those modules itself.
-- **`separator.ts` is also listed under `extensions` in `settings.json`, so that it loads before everything else.** Pi shows
-  widgets in the order they were set, and the line has to be above all of them. Pi loads the extensions listed there first,
-  and doesn't load them again from the folder.
+  repo. `skills/`, `prompts/`, and `guided-workflows/` are linked as whole folders, so a new file in them lands in the repo too.
+- **Our own Pi extensions are npm packages from `~/dev/pi-extensions`, so change them there.** They're `pi-chat-divider`,
+  `pi-dictation-cleanup`, `pi-guided-workflows`, `@adamhl8/pi-footer`, `@adamhl8/pi-notify`, and
+  `@adamhl8/pi-session-learnings`.
+- **Keep `npm:pi-chat-divider` first under `packages` in `settings.json`.** Pi shows widgets in the order their extensions
+  load, and the line has to be above all of them. Extensions in `~/.pi/agent/extensions` load before packages, so don't put
+  one with a widget there.
 - **Add a Pi package with `pi install`, which lists it under `packages` in the linked `settings.json`.** Pi installs a
   missing package at startup, and tsinfra runs `pi update --extensions` on every apply to update them.
 - **Subagents come from the `pi-subagents` package, and its settings are in two files.** `subagents` in `settings.json`
@@ -92,27 +92,18 @@
   `pi-subagents` then closes the subagent and kills the command.
 - **After changing something in `/voice-settings`, move `~/.pi/agent/pi-voice.json` over the repo's copy and apply.** Pi
   Voice saves by replacing the link with a new file, and tsinfra fails on that file until it's moved.
-- **`dictation.ts` treats any text an extension pastes into the prompt as dictation, and sends it to Haiku to clean up.**
+- **`pi-dictation-cleanup` treats any text an extension pastes into the prompt as dictation, and sends it to Haiku to clean up.**
   Only Pi Voice does that now. Check a new Pi package for `pasteToEditor` before adding it, because Pi doesn't say which
   extension the text came from.
 - **When dictation keeps getting a name wrong, put the name in backticks in that project's `AGENTS.md`.** Cleanup learns
   names from the project's file names and from the text in backticks in the agent's instructions and the recent
   conversation, so there's no word list to keep up.
-- **Give the dictation cleanup model only names, never the agent's instructions or the conversation.** With those, it
-  answers the dictation as if it were the agent, and `pi-anthropic-auth` prints a warning over the screen.
-- **`learn.ts` runs `/learn` by itself after 200k tokens of new context,** counted from its own hidden message in the
-  session, across compactions. Change `LEARN_TOKEN_LIMIT` if it comes up too often. Its instructions for Pi and
-  the subagent are in `learn/instructions.ts`.
-- **`/learn` shows its suggestions in its own checklist, not `ask_user_question`.** That dialog draws every description in
-  gray, and needs two to four options per question. The checklist opens from a `tool_result` handler, which waits for the
-  picks and hands them to Pi as the subagent's result.
-- **`/workflow` guides the agent through the stages of a workflow in `workflows/`, like `feature.yaml`, and never enforces
-  them.** When to ask, commit, or skip a stage is up to the prompts, which are in that file or in the folder named after
-  it. Add checks to the code only if the agent often moves on without asking. The only check so far is that a run needs
-  a name before its stages can change, because it has no folder to save them in until then.
+- **`/workflow` runs the workflows in `guided-workflows/`, like `feature.yaml`.** When to ask, commit, or skip a stage is up
+  to the prompts, which are in that file or in the folder named after it. Nothing in this repo checks these files, so a
+  mistake only shows up when a workflow starts.
 - **Try a changed workflow prompt on real work.** Running a whole workflow with a real model only to test it takes a lot of
   time and tokens. The automated tests use a scripted model.
-- **Keep `workflow.ts` out of `defaultExtensions`.** Only the main session moves through the stages.
+- **Keep `pi-guided-workflows` out of `defaultExtensions`.** Only the main session moves through the stages.
 - **Pi Voice's model isn't in the repo.** On a new Mac, `/voice-settings` offers to download it again.
 - **Keep `rpiv-ask-user-question` out of `defaultExtensions`.** Subagents have no way to show you a question.
 - **`defaultTools` keeps codemode on even without MCP servers.** Pi turns it on by itself only while a server is enabled in
